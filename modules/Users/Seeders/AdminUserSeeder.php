@@ -40,7 +40,7 @@ class AdminUserSeeder extends Seeder
         if (app()->environment('local')) {
             $demoPassword = (string) env('DEMO_PASSWORD', 'Delta-Demo-2026');
 
-            foreach (['admin' => 'Demo Administrator', 'reviewer' => 'Demo Reviewer', 'editor' => 'Demo Content Editor', 'community' => 'Demo Community Lead'] as $role => $name) {
+            foreach (['admin' => 'Demo Administrator', 'reviewer' => 'Demo Reviewer', 'editor' => 'Demo Content Editor', 'community' => 'Demo Community Lead', 'board_director' => 'Demo Board Director', 'member' => 'Demo Team Member'] as $role => $name) {
                 User::query()->firstOrCreate(['email' => "{$role}@delta.test"], [
                     'name' => $name,
                     'password' => $demoPassword,
@@ -49,7 +49,7 @@ class AdminUserSeeder extends Seeder
                 ]);
             }
 
-            $this->command?->getOutput()->writeln("  <info>Local demo accounts:</info> admin@ / reviewer@ / editor@ / community@delta.test  password: <comment>{$demoPassword}</comment>");
+            $this->command?->getOutput()->writeln("  <info>Local demo accounts:</info> admin@ / reviewer@ / editor@ / community@ / board_director@ / member@delta.test  password: <comment>{$demoPassword}</comment>");
         }
     }
 }

@@ -25,6 +25,11 @@ return [
         'audit.view' => 'View the audit log',
         'settings.manage' => 'Change site settings (contact details, social links, brochure, analytics)',
         'backups.manage' => 'Create and download database and file backups',
+        'posts.create' => 'Write feed posts and submit them for approval',
+        'posts.approve' => 'Approve or reject submitted posts (and publish without review)',
+        'messages.use' => 'Use internal direct messages and group channels',
+        'tasks.use' => 'Use the shared task boards you belong to',
+        'tasks.manage' => 'Create task boards, edit columns and manage board members',
     ],
 
     'roles' => [
@@ -39,6 +44,7 @@ return [
             'permissions' => [
                 'dashboard.view', 'ideas.view', 'ideas.score', 'ideas.status', 'ideas.export', 'ideas.notify',
                 'content.manage', 'programmes.manage', 'inbox.manage', 'newsletter.manage', 'audit.view', 'settings.manage',
+                'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage',
             ],
         ],
         'reviewer' => [
@@ -55,6 +61,16 @@ return [
             'label' => 'Community & Partnerships',
             'description' => 'Handles messages, partner inquiries, Join Us applications, registrations and the newsletter.',
             'permissions' => ['dashboard.view', 'programmes.manage', 'inbox.manage', 'newsletter.manage'],
+    ],
+        'board_director' => [
+            'label' => 'Board of Directors',
+            'description' => 'Internal workspace: posts and approves them, messages, and manages the shared task boards.',
+            'permissions' => ['dashboard.view', 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage'],
+        ],
+        'member' => [
+            'label' => 'Team Member',
+            'description' => 'Internal workspace: drafts posts for approval, messages and works on shared tasks.',
+            'permissions' => ['dashboard.view', 'posts.create', 'messages.use', 'tasks.use'],
         ],
     ],
 ];

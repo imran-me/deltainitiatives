@@ -11,6 +11,13 @@
                     @foreach($roles as $key => $role)<option value="{{ $key }}" @selected(request('role') === $key)>{{ $role['label'] }}</option>@endforeach
                 </select>
             </label>
+            <label class="sm:w-40"><span class="sr-only">Status</span>
+                <select name="status" class="field-control mt-0 py-2 text-sm" data-autosubmit>
+                    <option value="">Active and inactive</option>
+                    <option value="active" @selected(request('status') === 'active')>Active only</option>
+                    <option value="inactive" @selected(request('status') === 'inactive')>Deactivated only</option>
+                </select>
+            </label>
         </x-admin::filters>
         <x-admin::table>
             <thead class="bg-navy-50/60"><tr><th>Name</th><th>Role</th><th>Status</th><th>Last sign-in</th><th class="text-right"><span class="sr-only">Actions</span></th></tr></thead>

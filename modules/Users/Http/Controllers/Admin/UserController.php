@@ -21,6 +21,8 @@ class UserController extends Controller
                 ->where('name', 'like', '%'.$request->input('q').'%')
                 ->orWhere('email', 'like', '%'.$request->input('q').'%')))
             ->when($request->filled('role'), fn ($q) => $q->where('role', $request->input('role')))
+            ->when($request->input('status') === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($request->input('status') === 'inactive', fn ($q) => $q->where('is_active', false))
             ->orderByDesc('is_active')
             ->orderBy('name')
             ->paginate(25)
