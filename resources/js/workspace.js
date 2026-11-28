@@ -37,7 +37,7 @@ function initChat() {
     let busy = false;
 
     const render = (messages) => {
-        const sig = JSON.stringify(messages.map((m) => [m.id, m.body, m.edited]));
+        const sig = JSON.stringify(messages.map((m) => [m.id, m.html, m.edited]));
         if (sig === signature) return;
         const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 40;
         signature = sig;
@@ -64,7 +64,7 @@ function initChat() {
                 if (m.body) {
                     const p = document.createElement('p');
                     p.className = 'text-sm whitespace-pre-line text-navy-900';
-                    p.textContent = m.body;
+                    p.innerHTML = m.html; // server-escaped, mentions highlighted
                     col.append(p);
                 }
                 if (m.attachment) {
@@ -296,7 +296,103 @@ function initPush() {
     });
 }
 
+
+/* ---------- @mention autocomplete (chat + task comments) ---------- */
+function initMentions() {
+    let menu = null;
+    let state = null; // { area, options, index, start }
+
+    const close = () => {
+        menu?.remove();
+        menu = null;
+        state = null;
+    };
+
+    const insert = (option) => {
+        const { area, start } = state;
+        const end = area.selectionStart;
+        const token = `@[${option.name}](user:${option.id}) `;
+        area.value = area.value.slice(0, start) + token + area.value.slice(end);
+        area.selectionStart = area.selectionEnd = start + token.length;
+        area.focus();
+        close();
+    };
+
+    const draw = () => {
+        if (!menu) {
+            menu = document.createElement('ul');
+            menu.setAttribute('role', 'listbox');
+            menu.className = 'fixed z-[70] max-h-56 overflow-y-auto rounded-xl bg-white py-1 text-sm shadow-xl ring-1 ring-navy-200';
+            document.body.append(menu);
+        }
+        const r = state.area.getBoundingClientRect();
+        menu.style.left = `${Math.max(8, r.left)}px`;
+        menu.style.width = `${Math.min(r.width, window.innerWidth - 16)}px`;
+        const below = r.bottom + 230 < window.innerHeight;
+        menu.style.top = below ? `${r.bottom + 4}px` : '';
+        menu.style.bottom = below ? '' : `${window.innerHeight - r.top + 4}px`;
+        menu.replaceChildren(
+            ...state.options.map((o, i) => {
+                const li = document.createElement('li');
+                li.setAttribute('role', 'option');
+                li.className = `cursor-pointer px-3 py-2 ${i === state.index ? 'bg-river-50 font-medium' : ''}`;
+                li.textContent = o.name;
+                // pointerdown (not click) keeps focus in the textarea and works for touch.
+                li.addEventListener('pointerdown', (e) => {
+                    e.preventDefault();
+                    insert(o);
+                });
+                return li;
+            }),
+        );
+    };
+
+    document.addEventListener('input', (e) => {
+        const area = e.target;
+        if (!(area instanceof HTMLTextAreaElement) || !area.dataset.mentions) return;
+        let list = [];
+        try {
+            list = JSON.parse(area.dataset.mentions);
+        } catch {
+            return;
+        }
+        const before = area.value.slice(0, area.selectionStart);
+        const m = before.match(/(?:^|\s)@([^\s@\[\]()]{0,30})$/u);
+        if (!m) return close();
+        const q = m[1].toLowerCase();
+        const options = list
+            .filter((o) => o.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || o.name.toLowerCase().startsWith(q))
+            .slice(0, 8);
+        if (!options.length) return close();
+        state = { area, options, index: 0, start: area.selectionStart - m[1].length - 1 };
+        draw();
+    });
+
+    document.addEventListener(
+        'keydown',
+        (e) => {
+            if (!state || e.target !== state.area) return;
+            if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                e.preventDefault();
+                const n = state.options.length;
+                state.index = (state.index + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+                draw();
+            } else if (e.key === 'Enter' || e.key === 'Tab') {
+                e.preventDefault();
+                e.stopPropagation();
+                insert(state.options[state.index]);
+            } else if (e.key === 'Escape') {
+                e.stopPropagation();
+                close();
+            }
+        },
+        true,
+    );
+    document.addEventListener('focusout', (e) => state && e.target === state.area && setTimeout(close, 150));
+}
+
 initChat();
+initMentions();
 initDirectPicker();
 initKanban();
 initPush();

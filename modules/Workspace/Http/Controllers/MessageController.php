@@ -43,6 +43,8 @@ class MessageController extends Controller
         return view('workspace::messages.show', $this->sidebar($request) + [
             'channel' => $channel->load('members'),
             'messages' => $messages,
+            'mentionable' => $channel->audienceUsers(),
+            'mentionOptions' => Mentions::options($channel->audienceUsers(), $request->user()),
             'people' => User::query()->active()->orderBy('name')->get()->filter(fn ($u) => $u->hasPermission('messages.use') || $u->isSuperAdmin()),
         ]);
     }
@@ -53,8 +55,10 @@ class MessageController extends Controller
 
         Messenger::markRead($channel, $request->user());
 
+        $mentionable = $channel->audienceUsers();
+
         return response()->json([
-            'messages' => $this->latest($channel)->map(fn (Message $m) => $m->toPayload($request->user()))->values(),
+            'messages' => $this->latest($channel)->map(fn (Message $m) => $m->toPayload($request->user(), $mentionable))->values(),
             'unread_total' => Messenger::unreadTotal($request->user()),
         ]);
     }
@@ -166,7 +170,7 @@ class MessageController extends Controller
     protected function notifyAudience(Channel $channel, Message $message, User $sender): void
     {
         $url = route('admin.messages.show', $channel);
-        $preview = $message->body ?: 'Sent a file: '.$message->attachment_name;
+        $preview = Mentions::plain($message->body) ?: 'Sent a file: '.$message->attachment_name;
 
         if ($channel->isDirect()) {
             $other = $channel->otherUser($sender) ?? $channel->load('members')->otherUser($sender);

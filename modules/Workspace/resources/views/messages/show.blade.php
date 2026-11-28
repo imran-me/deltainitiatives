@@ -51,12 +51,12 @@
                          data-edit="{{ route('admin.messages.update', ['message' => 0]) }}" data-delete="{{ route('admin.messages.destroy', ['message' => 0]) }}">
                         <div id="chat-log" class="flex-1 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
                             @foreach($messages as $m)
-                                @php($p = $m->toPayload($me))
+                                @php($p = $m->toPayload($me, $mentionable))
                                 <div class="flex gap-3" data-message="{{ $m->id }}">
                                     <x-avatar :name="$p['author']" size="size-8" class="rounded-lg text-[0.65rem]" />
                                     <div class="min-w-0">
                                         <p class="text-xs text-navy-500"><span class="font-semibold text-navy-900">{{ $p['author'] }}</span> · {{ $p['time'] }}@if($p['edited']) · edited @endif</p>
-                                        @if($m->body)<p class="text-sm whitespace-pre-line text-navy-900">{{ $m->body }}</p>@endif
+                                        @if($m->body)<p class="text-sm whitespace-pre-line text-navy-900">{!! $p['html'] !!}</p>@endif
                                         @if($p['attachment'])<a class="text-sm text-river-700 underline" href="{{ $p['attachment']['url'] }}">{{ $p['attachment']['name'] }}</a>@endif
                                     </div>
                                 </div>
@@ -64,7 +64,7 @@
                         </div>
                         <form id="chat-form" method="POST" action="{{ route('admin.messages.store', $channel) }}" enctype="multipart/form-data" class="flex flex-wrap items-end gap-2 border-t border-navy-100 p-3">
                             @csrf
-                            <textarea name="body" rows="2" maxlength="4000" placeholder="Write a message… use @@Name to mention someone" class="field-control mt-0 min-w-0 flex-1 py-2 text-sm" aria-label="Message"></textarea>
+                            <textarea name="body" data-mentions="{{ json_encode($mentionOptions) }}" rows="2" maxlength="4000" placeholder="Write a message… use @@Name to mention someone" class="field-control mt-0 min-w-0 flex-1 py-2 text-sm" aria-label="Message"></textarea>
                             <input type="file" name="file" class="max-w-[12rem] text-xs" aria-label="Attach a file">
                             <x-button variant="dark" size="sm" icon-left="send">Send</x-button>
                         </form>

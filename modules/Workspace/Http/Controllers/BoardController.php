@@ -24,7 +24,11 @@ class BoardController extends Controller
             ->whereHas('members', fn ($q) => $q->where('users.id', $user->id))
             ->withCount(['tasks', 'members'])->orderBy('name')->get();
 
-        return view('workspace::tasks.boards', ['boards' => $boards]);
+        $archived = $user->can('tasks.manage')
+            ? Board::query()->whereNotNull('archived_at')->whereHas('members', fn ($q) => $q->where('users.id', $user->id))->orderBy('name')->get()
+            : collect();
+
+        return view('workspace::tasks.boards', ['boards' => $boards, 'archived' => $archived]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -70,6 +74,15 @@ class BoardController extends Controller
         audit('board.archived', $board, "Archived board {$board->name}");
 
         return redirect()->route('admin.boards.index')->with('success', 'Board archived.');
+    }
+
+    public function restore(Board $board): RedirectResponse
+    {
+        Gate::authorize('manage', $board);
+        $board->update(['archived_at' => null]);
+        audit('board.restored', $board, "Restored board {$board->name}");
+
+        return redirect()->route('admin.boards.show', $board)->with('success', 'Board restored.');
     }
 
     public function addMember(Request $request, Board $board): RedirectResponse

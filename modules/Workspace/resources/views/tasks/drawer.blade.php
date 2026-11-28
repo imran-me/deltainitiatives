@@ -62,8 +62,8 @@
         @endforeach
     </ul>
     <form method="POST" action="{{ route('admin.tasks.comments.store', $task) }}" class="mt-3 space-y-2">@csrf
-        <textarea name="body" required rows="2" maxlength="4000" class="field-control mt-0 text-sm" placeholder="Comment… type @@Name to mention a board member" aria-label="Comment"></textarea>
-        <p class="text-xs text-navy-500">Members: {{ $members->pluck('name')->implode(', ') }}</p>
+        <textarea name="body" data-mentions="{{ json_encode(\Modules\Workspace\Services\Mentions::options($members, $me)) }}" required rows="2" maxlength="4000" class="field-control mt-0 text-sm" placeholder="Comment… type @@Name to mention a board member" aria-label="Comment"></textarea>
+        <p class="text-xs text-navy-500">Type @@ to pick a board member.</p>
         <x-button variant="dark" size="xs">Comment</x-button>
     </form>
 

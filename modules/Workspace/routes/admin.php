@@ -69,6 +69,7 @@ Route::middleware('can:tasks.use')->group(function () {
 Route::middleware('can:tasks.manage')->group(function () {
     Route::post('boards', [BoardController::class, 'store'])->name('boards.store');
     Route::put('boards/{board}', [BoardController::class, 'update'])->whereNumber('board')->name('boards.update');
+    Route::post('boards/{board}/restore', [BoardController::class, 'restore'])->whereNumber('board')->name('boards.restore');
     Route::delete('boards/{board}', [BoardController::class, 'destroy'])->whereNumber('board')->name('boards.destroy');
     Route::post('boards/{board}/members', [BoardController::class, 'addMember'])->whereNumber('board')->name('boards.members.store');
     Route::delete('boards/{board}/members/{user}', [BoardController::class, 'removeMember'])->whereNumber(['board', 'user'])->name('boards.members.destroy');

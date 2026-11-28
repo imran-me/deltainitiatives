@@ -29,7 +29,7 @@ class Message extends Model
     }
 
     /** JSON shape used by the polling endpoint. */
-    public function toPayload(User $viewer): array
+    public function toPayload(User $viewer, ?\Illuminate\Support\Collection $mentionable = null): array
     {
         return [
             'id' => $this->id,
@@ -38,6 +38,7 @@ class Message extends Model
             'initials' => initials((string) $this->user?->name),
             'mine' => $this->user_id === $viewer->id,
             'body' => $this->body,
+            'html' => (string) \Modules\Workspace\Services\Mentions::render($this->body, $mentionable ?? collect()),
             'edited' => (bool) $this->edited_at,
             'attachment' => $this->attachment_path ? [
                 'name' => $this->attachment_name,

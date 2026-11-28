@@ -208,8 +208,9 @@ class TaskController extends Controller
         $mentioned = Mentions::resolve($comment->body, $members);
         $url = route('admin.boards.show', [$task->board_id, 'task' => $task->id]);
 
-        $this->notifier->sendMany($mentioned, 'mention', "{$request->user()->name} mentioned you on a task", "{$task->title}: {$comment->body}", $url);
-        $this->notifier->sendMany($task->assignees->reject(fn ($u) => $u->is($request->user()))->diff($mentioned), 'task', "New comment on {$task->title}", $comment->body, $url);
+        $preview = Mentions::plain($comment->body);
+        $this->notifier->sendMany($mentioned, 'mention', "{$request->user()->name} mentioned you on a task", "{$task->title}: {$preview}", $url);
+        $this->notifier->sendMany($task->assignees->reject(fn ($u) => $u->is($request->user()))->diff($mentioned), 'task', "New comment on {$task->title}", $preview, $url);
 
         return $this->back($task);
     }

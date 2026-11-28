@@ -15,6 +15,19 @@
         @endforelse
     </div>
 
+    @if($archived->isNotEmpty())
+        <x-admin::panel title="Archived boards" class="mt-8 max-w-xl" :padding="false">
+            <ul class="divide-y divide-navy-100" role="list">
+                @foreach($archived as $board)
+                    <li class="flex items-center justify-between gap-3 px-5 py-3 text-sm">
+                        <span>{{ $board->name }} <span class="text-xs text-navy-400">archived {{ $board->archived_at->diffForHumans() }}</span></span>
+                        <form method="POST" action="{{ route('admin.boards.restore', $board) }}">@csrf <x-button variant="outline" size="xs">Restore</x-button></form>
+                    </li>
+                @endforeach
+            </ul>
+        </x-admin::panel>
+    @endif
+
     @can('tasks.manage')
         <x-admin::panel title="New board" class="mt-8 max-w-xl">
             <form method="POST" action="{{ route('admin.boards.store') }}" class="space-y-4">

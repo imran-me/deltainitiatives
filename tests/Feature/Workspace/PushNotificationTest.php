@@ -95,11 +95,6 @@ class PushNotificationTest extends WorkspaceTestCase
         $this->assertFileExists(public_path('sw.js'));
         $this->assertStringContainsString('"start_url": "/admin"', file_get_contents(public_path('manifest.webmanifest')));
         $this->assertStringContainsString('notificationclick', file_get_contents(public_path('sw.js')));
-        // The bundled Windows PHP needs OPENSSL_CONF to create EC keys; skip the command check there.
-        if (! @openssl_pkey_new(['curve_name' => 'prime256v1', 'private_key_type' => OPENSSL_KEYTYPE_EC])) {
-            $this->markTestIncomplete('OpenSSL cannot create EC keys in this PHP (set OPENSSL_CONF).');
-        }
-
         $this->artisan('workspace:vapid-keys')->expectsOutputToContain('VAPID_PUBLIC_KEY=')->assertSuccessful();
     }
 }
