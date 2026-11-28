@@ -27,6 +27,9 @@ class UserFactory extends Factory
             'role' => 'reviewer',
             'is_active' => true,
             'must_change_password' => false,
+            'push_dms' => true,
+            'push_mentions' => true,
+            'push_tasks' => true,
         ];
     }
 

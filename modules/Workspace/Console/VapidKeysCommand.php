@@ -19,7 +19,13 @@ class VapidKeysCommand extends Command
             return self::FAILURE;
         }
 
-        $keys = VAPID::createVapidKeys();
+        try {
+            $keys = VAPID::createVapidKeys();
+        } catch (\Throwable $e) {
+            $this->components->error('OpenSSL could not create an EC key: '.$e->getMessage().' (on Windows set OPENSSL_CONF to your openssl.cnf).');
+
+            return self::FAILURE;
+        }
 
         $this->components->info('Add these lines to .env (keep the private key secret, never commit it):');
         $this->line('VAPID_PUBLIC_KEY='.$keys['publicKey']);

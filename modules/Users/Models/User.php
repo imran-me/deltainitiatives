@@ -31,6 +31,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',
+            'push_dms' => 'boolean',
+            'push_mentions' => 'boolean',
+            'push_tasks' => 'boolean',
         ];
     }
 
