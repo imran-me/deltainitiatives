@@ -12,10 +12,10 @@ class RolesAndPostsTest extends WorkspaceTestCase
         $roles = config('users.roles');
 
         $this->assertEqualsCanonicalizing(
-            ['dashboard.view', 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage'],
+            ['dashboard.view', 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage', 'meetings.use', 'meetings.manage', 'polls.vote', 'polls.manage', 'documents.use', 'documents.manage'],
             $roles['board_director']['permissions'],
         );
-        $this->assertEqualsCanonicalizing(['dashboard.view', 'posts.create', 'messages.use', 'tasks.use'], $roles['member']['permissions']);
+        $this->assertEqualsCanonicalizing(['dashboard.view', 'posts.create', 'messages.use', 'tasks.use', 'meetings.use', 'polls.vote', 'documents.use'], $roles['member']['permissions']);
         $this->assertContains('posts.approve', $roles['admin']['permissions']);
         $this->assertSame(['*'], $roles['super_admin']['permissions']);
     }

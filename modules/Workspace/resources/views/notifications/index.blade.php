@@ -13,6 +13,7 @@
             @csrf @method('PUT')
             <label class="flex items-center gap-2"><input type="checkbox" name="push_dms" value="1" @checked(auth()->user()->push_dms) class="accent-river-600"> Messages and direct messages</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="push_mentions" value="1" @checked(auth()->user()->push_mentions) class="accent-river-600"> Mentions</label>
+            <label class="flex items-center gap-2"><input type="checkbox" name="digest_email" value="1" @checked(auth()->user()->digest_email) class="accent-river-600"> Daily task e-mail digest</label>
             <label class="flex items-center gap-2"><input type="checkbox" name="push_tasks" value="1" @checked(auth()->user()->push_tasks) class="accent-river-600"> Tasks</label>
             <x-button variant="outline" size="xs">Save</x-button>
         </form>

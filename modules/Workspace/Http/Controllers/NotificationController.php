@@ -46,6 +46,7 @@ class NotificationController extends Controller
             'push_dms' => $request->boolean('push_dms'),
             'push_mentions' => $request->boolean('push_mentions'),
             'push_tasks' => $request->boolean('push_tasks'),
+            'digest_email' => $request->boolean('digest_email'),
         ])->save();
 
         return back()->with('success', 'Notification settings saved.');

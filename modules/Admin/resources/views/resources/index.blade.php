@@ -49,10 +49,11 @@
                         <th scope="col" class="text-right"><span class="sr-only">Actions</span></th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-navy-100 bg-white">
+                @php($sortable = \Illuminate\Support\Facades\Schema::hasColumn($records->first()?->getTable() ?? 'x', 'sort_order') && ! request()->filled('q'))
+                <tbody class="divide-y divide-navy-100 bg-white" @if($sortable) data-reorder="{{ route('admin.resources.reorder', $res::$slug) }}" @endif>
                     @foreach($records as $record)
                         @php($url = $res->rowUrl($record))
-                        <tr>
+                        <tr @if($sortable) draggable="true" data-id="{{ $record->getKey() }}" title="Drag to reorder" class="cursor-grab" @endif>
                             @foreach($res->indexFields() as $i => $field)
                                 <td class="{{ $i === 0 ? 'font-medium text-navy-900' : 'text-navy-600' }}">
                                     @if($i === 0 && $url)

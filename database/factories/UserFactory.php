@@ -30,6 +30,11 @@ class UserFactory extends Factory
             'push_dms' => true,
             'push_mentions' => true,
             'push_tasks' => true,
+            'digest_email' => false,
+            'title' => null,
+            'phone' => null,
+            'photo_path' => null,
+            'last_seen_at' => null,
         ];
     }
 

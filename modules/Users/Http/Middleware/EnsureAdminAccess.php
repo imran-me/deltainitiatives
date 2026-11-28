@@ -32,6 +32,11 @@ class EnsureAdminAccess
                 ->with('warning', 'Please choose a new password before continuing.');
         }
 
+        // "Online / last seen" for the team directory, written at most every 2 minutes.
+        if (! $user->last_seen_at || $user->last_seen_at->lt(now()->subMinutes(2))) {
+            $user->forceFill(['last_seen_at' => now()])->saveQuietly();
+        }
+
         $response = $next($request);
 
         $response->headers->set('Cache-Control', 'no-store, no-cache, must-revalidate, private');

@@ -31,8 +31,14 @@ class WorkspaceServiceProvider extends ModuleServiceProvider
         $this->app->bind(PushSender::class, WebPushSender::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([VapidKeysCommand::class]);
+            $this->commands([VapidKeysCommand::class, \Modules\Workspace\Console\RemindCommand::class, \Modules\Workspace\Console\DigestCommand::class]);
         }
+
+        $this->app->booted(function () {
+            $schedule = $this->app->make(\Illuminate\Console\Scheduling\Schedule::class);
+            $schedule->command('workspace:remind')->everyThirtyMinutes()->withoutOverlapping();
+            $schedule->command('workspace:digest')->dailyAt('07:00')->timezone('Asia/Dhaka')->withoutOverlapping();
+        });
     }
 
     public function boot(): void
@@ -42,6 +48,8 @@ class WorkspaceServiceProvider extends ModuleServiceProvider
         Gate::policy(Board::class, BoardPolicy::class);
         Gate::policy(Channel::class, ChannelPolicy::class);
 
+        AdminNav::add(['group' => 'Workspace', 'label' => 'Directory', 'route' => 'admin.directory.index', 'active' => 'admin.directory.*',
+            'icon' => 'users-round', 'permission' => 'dashboard.view', 'order' => 60]);
         AdminNav::add(['group' => 'Workspace', 'label' => 'Messages', 'route' => 'admin.messages.index', 'active' => 'admin.messages.*',
             'icon' => 'messages-square', 'permission' => 'messages.use', 'order' => 10,
             'badge' => fn () => ($u = auth()->user()) ? Messenger::unreadTotal($u) : 0]);

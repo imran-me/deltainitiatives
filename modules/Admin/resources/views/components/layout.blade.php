@@ -37,6 +37,12 @@
             </a>
         </div>
 
+        @if(\Illuminate\Support\Facades\Route::has('admin.search'))
+            <form method="GET" action="{{ route('admin.search') }}" role="search" class="px-3 pt-4">
+                <label class="sr-only" for="admin-search">Search</label>
+                <input id="admin-search" name="q" type="search" minlength="2" placeholder="Search…" class="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 outline-none focus:bg-white/15">
+            </form>
+        @endif
         <nav class="flex-1 overflow-y-auto px-3 py-5">
             @foreach($groups as $group => $items)
                 <div class="mb-6">
@@ -92,11 +98,29 @@
             <a href="{{ route('admin.notifications.index') }}" class="relative" aria-label="Notifications"><x-icon name="bell" class="size-6 text-navy-700" />@if($unreadNotifications)<span class="absolute -top-1 -right-1 rounded-full bg-river-500 px-1.5 text-[0.6rem] font-semibold text-navy-950">{{ $unreadNotifications }}</span>@endif</a>
         </div>
 
-        <main id="admin-main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 outline-none sm:px-6 lg:px-10 lg:py-10">
+        <main id="admin-main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 pb-24 outline-none sm:px-6 lg:px-10 lg:py-10 lg:pb-10">
             <x-flash class="mb-6" />
             {{ $slot }}
         </main>
     </div>
+    {{-- Phone bottom navigation --}}
+    <nav class="fixed inset-x-0 bottom-0 z-30 grid grid-flow-col auto-cols-fr border-t border-navy-100 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden" aria-label="Quick navigation">
+        @php($quick = [
+            ['admin.dashboard', 'Home', 'layout-dashboard', 'dashboard.view', 'admin.dashboard'],
+            ['admin.messages.index', 'Messages', 'messages-square', 'messages.use', 'admin.messages.*'],
+            ['admin.boards.index', 'Tasks', 'columns', 'tasks.use', 'admin.boards.*'],
+            ['admin.notifications.index', 'Alerts', 'bell', null, 'admin.notifications.*'],
+        ])
+        @foreach($quick as [$route, $label, $icon, $perm, $active])
+            @if(\Illuminate\Support\Facades\Route::has($route) && (! $perm || $user->can($perm)))
+                <a href="{{ route($route) }}" @class(['relative flex flex-col items-center gap-0.5 py-2 text-[0.68rem] font-medium', 'text-river-700' => request()->routeIs($active), 'text-navy-500' => ! request()->routeIs($active)]) @if(request()->routeIs($active)) aria-current="page" @endif>
+                    <x-icon :name="$icon" class="size-5" />{{ $label }}
+                    @if($route === 'admin.notifications.index' && $unreadNotifications)<span class="absolute top-1 left-1/2 ml-2 rounded-full bg-river-500 px-1.5 text-[0.58rem] font-semibold text-navy-950">{{ $unreadNotifications }}</span>@endif
+                </a>
+            @endif
+        @endforeach
+    </nav>
+    <button type="button" data-install hidden class="fixed right-4 bottom-20 z-30 rounded-full bg-navy-900 px-4 py-2 text-xs font-semibold text-white shadow-lg lg:bottom-6">Install app</button>
     @stack('scripts')
 </body>
 </html>

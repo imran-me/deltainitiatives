@@ -155,6 +155,29 @@ class ResourceController extends Controller
         return Exporter::download($res::$slug, array_keys($columns), $rows, $format);
     }
 
+    /** Drag-and-drop ordering for resources whose table has a sort_order column. */
+    public function reorder(Request $request, string $resource): \Illuminate\Http\JsonResponse
+    {
+        $res = $this->resolve($resource);
+        $model = $res->query()->getModel();
+        abort_unless(\Illuminate\Support\Facades\Schema::hasColumn($model->getTable(), 'sort_order'), 404);
+
+        $ids = $request->validate(['ids' => ['required', 'array', 'max:500'], 'ids.*' => ['integer']])['ids'];
+        $rows = $res->query()->whereIn($model->getQualifiedKeyName(), $ids)->get()->keyBy(fn ($m) => $m->getKey());
+        abort_unless($rows->count() === count($ids), 422);
+
+        $slots = $rows->pluck('sort_order')->map(fn ($v) => (int) $v)->sort()->values()->all();
+        $base = $slots ? min($slots) : 0;
+        $slots = count(array_unique($slots)) === count($slots) ? $slots : range($base, $base + count($ids) - 1);
+
+        foreach (array_values($ids) as $i => $id) {
+            $rows[$id]->forceFill(['sort_order' => $slots[$i]])->saveQuietly();
+        }
+        audit('resource.reordered', null, "Reordered {$res::$label}", ['ids' => $ids]);
+
+        return response()->json(['ok' => true]);
+    }
+
     protected function resolve(string $slug): Resource
     {
         $class = ResourceRegistry::find($slug) ?? abort(404);

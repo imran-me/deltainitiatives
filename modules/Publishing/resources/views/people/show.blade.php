@@ -3,10 +3,10 @@
     <section class="phead short"><div class="wrap profile-head">
         <x-publishing::avatar :person="$person" class="av-xl" />
         <div>
-            <nav class="crumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> / <a href="{{ route('people') }}">People</a> / {{ $person->name }}</nav>
+            <nav class="crumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> / <a href="{{ route('people') }}">People</a> / {{ $person->loc('name') }}</nav>
             <div class="eyebrow">{{ \Modules\Publishing\Models\Person::KINDS[$person->kind] ?? $person->kind }} @if($person->is_demo)<span class="sample">Sample profile</span>@endif</div>
-            <h1>{{ $person->name }}</h1>
-            <p class="lead">{{ $person->role }}</p>
+            <h1>{{ $person->loc('name') }}</h1>
+            <p class="lead">{{ $person->loc('role') }}</p>
             @if($title)<span class="badge-inline"><span class="bdg bdg-{{ array_search($title, \Modules\Publishing\Models\Person::TITLES, true) }}" aria-hidden="true">{{ array_search($title, \Modules\Publishing\Models\Person::TITLES, true) + 1 }}</span>{{ $title }}</span>@endif
         </div>
     </div></section>
@@ -18,7 +18,7 @@
             <div class="stat"><b>{{ number_format($points) }}</b><small>points</small></div>
             <div class="stat"><b>{{ $person->ideas->max('stage') !== null ? \Modules\Publishing\Models\PublicIdea::STAGES[$person->ideas->max('stage')] : '—' }}</b><small>furthest stage</small></div>
         </div>
-        @if($person->bio)<p class="lead profile-bio">{{ $person->bio }}</p>@endif
+        @if($person->bio)<p class="lead profile-bio">{{ $person->loc('bio') }}</p>@endif
     </div></section>
 
     @if($person->ideas->isNotEmpty())

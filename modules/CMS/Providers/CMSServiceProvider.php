@@ -41,6 +41,15 @@ class CMSServiceProvider extends ModuleServiceProvider
     {
         parent::boot();
 
+        if ($this->app->runningInConsole()) {
+            $this->commands([\Modules\CMS\Console\ScanTextCommand::class]);
+        }
+
+        \Modules\Admin\Support\AdminNav::add([
+            'group' => 'Content', 'label' => 'Page text', 'route' => 'admin.page-text.index', 'active' => 'admin.page-text.*',
+            'icon' => 'pencil', 'permission' => 'content.manage', 'order' => 5,
+        ]);
+
         DemoContent::register(TeamMember::class);
         DemoContent::register(Partner::class);
 

@@ -12,11 +12,11 @@ class Task extends Model
 {
     public const PRIORITIES = ['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'];
 
-    protected $fillable = ['board_id', 'column_id', 'title', 'description', 'notes', 'priority', 'due_date', 'labels', 'position', 'created_by', 'completed_at'];
+    protected $fillable = ['board_id', 'column_id', 'title', 'description', 'notes', 'priority', 'due_date', 'labels', 'position', 'created_by', 'completed_at', 'due_reminded_on', 'overdue_reminded_on'];
 
     protected function casts(): array
     {
-        return ['due_date' => 'date', 'labels' => 'array', 'completed_at' => 'datetime'];
+        return ['due_date' => 'date', 'labels' => 'array', 'completed_at' => 'datetime', 'due_reminded_on' => 'date', 'overdue_reminded_on' => 'date'];
     }
 
     public function board(): BelongsTo

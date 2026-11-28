@@ -30,6 +30,12 @@ return [
         'messages.use' => 'Use internal direct messages and group channels',
         'tasks.use' => 'Use the shared task boards you belong to',
         'tasks.manage' => 'Create task boards, edit columns and manage board members',
+        'meetings.use' => 'See meetings you are invited to and RSVP',
+        'meetings.manage' => 'Schedule meetings, write minutes and turn action items into tasks',
+        'polls.vote' => 'Vote on resolutions and polls you are eligible for',
+        'polls.manage' => 'Create resolutions and polls, close them and see who voted what',
+        'documents.use' => 'Browse the document library and upload documents',
+        'documents.manage' => 'Manage folders and create board-only documents',
     ],
 
     'roles' => [
@@ -45,6 +51,7 @@ return [
                 'dashboard.view', 'ideas.view', 'ideas.score', 'ideas.status', 'ideas.export', 'ideas.notify',
                 'content.manage', 'programmes.manage', 'inbox.manage', 'newsletter.manage', 'audit.view', 'settings.manage',
                 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage',
+                'meetings.use', 'meetings.manage', 'polls.vote', 'polls.manage', 'documents.use', 'documents.manage',
             ],
         ],
         'reviewer' => [
@@ -65,12 +72,13 @@ return [
         'board_director' => [
             'label' => 'Board of Directors',
             'description' => 'Internal workspace: posts and approves them, messages, and manages the shared task boards.',
-            'permissions' => ['dashboard.view', 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage'],
+            'permissions' => ['dashboard.view', 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage',
+                'meetings.use', 'meetings.manage', 'polls.vote', 'polls.manage', 'documents.use', 'documents.manage'],
         ],
         'member' => [
             'label' => 'Team Member',
             'description' => 'Internal workspace: drafts posts for approval, messages and works on shared tasks.',
-            'permissions' => ['dashboard.view', 'posts.create', 'messages.use', 'tasks.use'],
+            'permissions' => ['dashboard.view', 'posts.create', 'messages.use', 'tasks.use', 'meetings.use', 'polls.vote', 'documents.use'],
         ],
     ],
 ];

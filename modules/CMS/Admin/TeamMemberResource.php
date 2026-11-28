@@ -37,8 +37,11 @@ class TeamMemberResource extends Resource
             Field::text('role')->label('Role / title')->required()->half()->onIndex(),
             Field::select('group')->options(TeamMember::GROUPS)->required()->default('team')->half()->onIndex(),
             Field::url('linkedin_url')->label('LinkedIn URL')->half(),
-            Field::textarea('bio')->rows(3)->maxLength(600)->help('One or two sentences.'),
-            Field::image('photo_path')->label('Photo')->directory('team')->help('Square, at least 600×600 px.'),
+            Field::textarea('bio')->label('Bio (English)')->rows(3)->maxLength(600)->help('One or two sentences.'),
+            Field::text('name_bn')->label('Name (বাংলা)')->half(),
+            Field::text('role_bn')->label('Role / title (বাংলা)')->half(),
+            Field::textarea('bio_bn')->label('Bio (বাংলা)')->rows(3)->maxLength(600),
+            Field::image('photo_path')->label('Photo')->directory('team')->squareCrop()->help('Square, at least 600×600 px.'),
             Field::number('sort_order')->default(0)->half(),
             Field::boolean('is_published')->label('Published')->default(true)->half()->onIndex(),
         ];

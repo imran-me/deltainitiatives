@@ -49,6 +49,9 @@ class Field
 
     public bool $readonly = false;
 
+    /** Crop uploaded images to a centred square (face-friendly, slightly top-biased) of at most this many px. */
+    public ?int $crop = null;
+
     public bool $hideOnForm = false;
 
     public bool $hideOnDetail = false;
@@ -103,6 +106,7 @@ class Field
     public function disk(string $disk): static { $this->disk = $disk; return $this; }
     public function mimes(array $mimes): static { $this->mimes = $mimes; return $this; }
     public function maxKb(int $kb): static { $this->maxKb = $kb; return $this; }
+    public function squareCrop(int $size = 800): static { $this->crop = $size; return $this; }
     public function hideOnForm(bool $hide = true): static { $this->hideOnForm = $hide; return $this; }
     public function hideOnDetail(bool $hide = true): static { $this->hideOnDetail = $hide; return $this; }
     public function half(): static { $this->span = 'half'; return $this; }
@@ -170,6 +174,7 @@ class Field
                 if ($request->hasFile($this->name)) {
                     $this->deleteStored($record);
                     $record->{$this->name} = $request->file($this->name)->store($this->directory, $this->disk);
+                    $this->cropStored($record->{$this->name});
                 } elseif ($request->boolean('remove_'.$this->name)) {
                     $this->deleteStored($record);
                     $record->{$this->name} = null;
@@ -243,5 +248,43 @@ class Field
             'date' => Carbon::parse($value)->format('j M Y'),
             default => Str::limit((string) $value, $full ? 5000 : 80),
         };
+    }
+
+    /** Centre-crop a stored raster image to a square with GD. Silently keeps the original if GD cannot read it. */
+    protected function cropStored(string $path): void
+    {
+        if (! $this->crop || ! function_exists('imagecreatefromstring')) {
+            return;
+        }
+
+        try {
+            $disk = Storage::disk($this->disk);
+            $src = @imagecreatefromstring($disk->get($path));
+
+            if (! $src) {
+                return;
+            }
+
+            $w = imagesx($src);
+            $h = imagesy($src);
+            $side = min($w, $h);
+            $x = intdiv($w - $side, 2);
+            $y = (int) round(($h - $side) * 0.3); // keep heads: bias towards the top of tall photos
+            $out = $this->crop && $side > $this->crop ? $this->crop : $side;
+            $dst = imagecreatetruecolor($out, $out);
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+            imagecopyresampled($dst, $src, 0, 0, $x, $y, $out, $out, $side, $side);
+
+            ob_start();
+            match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+                'png' => imagepng($dst),
+                'webp' => imagewebp($dst, null, 88),
+                default => imagejpeg($dst, null, 88),
+            };
+            $disk->put($path, (string) ob_get_clean());
+        } catch (\Throwable) {
+            // keep the uploaded original
+        }
     }
 }

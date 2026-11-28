@@ -32,6 +32,7 @@ Route::prefix('manage/{resource}')->name('resources.')->group(function () {
     Route::get('create', [ResourceController::class, 'create'])->name('create');
     Route::post('/', [ResourceController::class, 'store'])->name('store');
     Route::get('export', [ResourceController::class, 'export'])->name('export');
+    Route::post('reorder', [ResourceController::class, 'reorder'])->name('reorder');
     Route::get('{id}', [ResourceController::class, 'show'])->whereNumber('id')->name('show');
     Route::get('{id}/edit', [ResourceController::class, 'edit'])->whereNumber('id')->name('edit');
     Route::put('{id}', [ResourceController::class, 'update'])->whereNumber('id')->name('update');

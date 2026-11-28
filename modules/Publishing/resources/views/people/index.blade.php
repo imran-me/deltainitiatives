@@ -5,7 +5,7 @@
         <div class="row-head"><div><div class="eyebrow">Leadership</div><h2>Team</h2></div></div>
         <div class="grid g4 team-grid">
             @foreach($team as $i => $person)
-                <a class="pcard rv" href="{{ route('people.show', $person) }}"><x-publishing::avatar :person="$person" :i="$i" /><b>{{ $person->name }}</b><span>{{ \Illuminate\Support\Str::limit((string) $person->bio, 60) }}</span>@if($person->is_demo)<span class="sample">Sample</span>@endif</a>
+                <a class="pcard rv" href="{{ route('people.show', $person) }}"><x-publishing::avatar :person="$person" :i="$i" /><b>{{ $person->loc('name') }}</b><span>{{ \Illuminate\Support\Str::limit((string) $person->bio, 60) }}</span>@if($person->is_demo)<span class="sample">Sample</span>@endif</a>
             @endforeach
         </div>
     </div></section>
@@ -48,7 +48,7 @@
         <div class="row-head"><div><div class="eyebrow">Governance</div><h2>Board</h2></div></div>
         <div class="grid g4">
             @foreach($board as $i => $person)
-                <a class="pcard rv" href="{{ route('people.show', $person) }}"><x-publishing::avatar :person="$person" :i="$i + 2" /><b>{{ $person->name }}</b><span>{{ \Illuminate\Support\Str::limit((string) $person->bio, 60) }}</span>@if($person->is_demo)<span class="sample">Sample</span>@endif</a>
+                <a class="pcard rv" href="{{ route('people.show', $person) }}"><x-publishing::avatar :person="$person" :i="$i + 2" /><b>{{ $person->loc('name') }}</b><span>{{ \Illuminate\Support\Str::limit((string) $person->bio, 60) }}</span>@if($person->is_demo)<span class="sample">Sample</span>@endif</a>
             @endforeach
         </div>
     </div></section>

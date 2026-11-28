@@ -391,7 +391,60 @@ function initMentions() {
     document.addEventListener('focusout', (e) => state && e.target === state.area && setTimeout(close, 150));
 }
 
+/* ---------- Drag-to-reorder rows in admin lists with a sort_order ---------- */
+function initReorder() {
+    const body = $('tbody[data-reorder]');
+    if (!body) return;
+    let row = null;
+    body.addEventListener('dragstart', (e) => {
+        row = e.target.closest('tr[data-id]');
+        row?.classList.add('opacity-50');
+        e.dataTransfer.effectAllowed = 'move';
+    });
+    body.addEventListener('dragover', (e) => {
+        if (!row) return;
+        e.preventDefault();
+        const over = e.target.closest('tr[data-id]');
+        if (over && over !== row) {
+            const after = e.clientY > over.getBoundingClientRect().top + over.offsetHeight / 2;
+            over.parentNode.insertBefore(row, after ? over.nextSibling : over);
+        }
+    });
+    body.addEventListener('dragend', async () => {
+        row?.classList.remove('opacity-50');
+        row = null;
+        try {
+            await api(body.dataset.reorder, { method: 'POST', json: { ids: $$('tr[data-id]', body).map((r) => Number(r.dataset.id)) } });
+        } catch {
+            alert('The new order could not be saved. The page will reload.');
+            location.reload();
+        }
+    });
+}
+
+/* ---------- PWA install prompt ---------- */
+function initInstall() {
+    const btn = $('[data-install]');
+    if (!btn) return;
+    let deferred = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferred = e;
+        btn.hidden = false;
+    });
+    btn.addEventListener('click', async () => {
+        if (!deferred) return;
+        deferred.prompt();
+        await deferred.userChoice;
+        deferred = null;
+        btn.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => (btn.hidden = true));
+}
+
 initChat();
+initInstall();
+initReorder();
 initMentions();
 initDirectPicker();
 initKanban();

@@ -15,6 +15,14 @@ Route::put('notifications/preferences', [NotificationController::class, 'prefere
 Route::post('push/subscribe', [NotificationController::class, 'subscribe'])->name('push.subscribe');
 Route::post('push/unsubscribe', [NotificationController::class, 'unsubscribe'])->name('push.unsubscribe');
 
+// Search and directory: any signed-in account (results are filtered by what the user may see).
+Route::get('search', \Modules\Workspace\Http\Controllers\SearchController::class)->name('search');
+Route::middleware('can:dashboard.view')->prefix('directory')->name('directory.')->group(function () {
+    Route::get('/', [\Modules\Workspace\Http\Controllers\DirectoryController::class, 'index'])->name('index');
+    Route::put('me', [\Modules\Workspace\Http\Controllers\DirectoryController::class, 'update'])->name('update');
+    Route::get('{user}/photo', [\Modules\Workspace\Http\Controllers\DirectoryController::class, 'photo'])->whereNumber('user')->name('photo');
+});
+
 // Posts: write + submit.
 Route::middleware('can:posts.create')->group(function () {
     Route::get('posts', [PostController::class, 'index'])->name('posts.index');

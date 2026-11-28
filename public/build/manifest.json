@@ -64,7 +64,7 @@
     "src": "node_modules/@fontsource-variable/inter/files/inter-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-C_E0fC7t.css",
+    "file": "assets/app-Bv97_Cxa.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -94,7 +94,7 @@
     "isEntry": true
   },
   "resources/js/workspace.js": {
-    "file": "assets/workspace-Nj0JeDOq.js",
+    "file": "assets/workspace-BxY1RRD-.js",
     "name": "workspace",
     "src": "resources/js/workspace.js",
     "isEntry": true
