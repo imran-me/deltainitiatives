@@ -2,6 +2,7 @@
 @props(['title' => 'Admin'])
 @php($user = auth()->user())
 @php($groups = \Modules\Admin\Support\AdminNav::groupsFor($user))
+@php($unreadNotifications = $user->unreadNotifications()->count())
 <!DOCTYPE html>
 <html lang="en" class="h-full bg-[#f5f7fa]">
 <head>
@@ -14,7 +15,10 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=20261128" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=20261128">
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.documentElement.classList.add('js')</script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <meta name="theme-color" content="#0B1F3A">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/workspace.js'])
 </head>
 <body class="h-full text-navy-900">
     <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold">Skip to content</a>
@@ -67,7 +71,8 @@
                     <p class="truncate text-xs text-white/50">{{ $user->roleLabel() }}</p>
                 </div>
             </div>
-            <div class="mt-3 grid grid-cols-2 gap-2">
+            <a href="{{ route('admin.notifications.index') }}" class="mt-3 flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/70 ring-1 ring-white/15 hover:bg-white/5 hover:text-white"><span class="inline-flex items-center gap-1.5"><x-icon name="bell" class="size-3.5" /> Notifications</span>@if($unreadNotifications)<span class="rounded-full bg-river-500 px-2 py-0.5 text-[0.68rem] font-semibold text-navy-950 tabular-nums">{{ $unreadNotifications }}</span>@endif</a>
+            <div class="mt-2 grid grid-cols-2 gap-2">
                 <a href="{{ route('admin.profile.edit') }}" class="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs text-white/70 ring-1 ring-white/15 hover:bg-white/5 hover:text-white"><x-icon name="user" class="size-3.5" /> Profile</a>
                 <form method="POST" action="{{ route('admin.logout') }}">
                     @csrf
@@ -84,7 +89,7 @@
                 <x-icon name="menu" class="size-6" />
             </button>
             <span class="flex items-center gap-2 text-sm font-semibold"><x-delta-mark class="h-6 w-auto" lines="#0B1F3A" /> Admin</span>
-            <x-avatar :name="$user->name" size="size-8" class="rounded-lg text-[0.65rem]" />
+            <a href="{{ route('admin.notifications.index') }}" class="relative" aria-label="Notifications"><x-icon name="bell" class="size-6 text-navy-700" />@if($unreadNotifications)<span class="absolute -top-1 -right-1 rounded-full bg-river-500 px-1.5 text-[0.6rem] font-semibold text-navy-950">{{ $unreadNotifications }}</span>@endif</a>
         </div>
 
         <main id="admin-main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 outline-none sm:px-6 lg:px-10 lg:py-10">

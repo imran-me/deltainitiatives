@@ -1,0 +1,79 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use Modules\Workspace\Http\Controllers\BoardController;
+use Modules\Workspace\Http\Controllers\MessageController;
+use Modules\Workspace\Http\Controllers\NotificationController;
+use Modules\Workspace\Http\Controllers\PostController;
+use Modules\Workspace\Http\Controllers\TaskController;
+
+// Notifications + push: every signed-in account.
+Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+Route::post('notifications/read-all', [NotificationController::class, 'readAll'])->name('notifications.read-all');
+Route::get('notifications/{id}/open', [NotificationController::class, 'open'])->name('notifications.open');
+Route::put('notifications/preferences', [NotificationController::class, 'preferences'])->name('notifications.preferences');
+Route::post('push/subscribe', [NotificationController::class, 'subscribe'])->name('push.subscribe');
+Route::post('push/unsubscribe', [NotificationController::class, 'unsubscribe'])->name('push.unsubscribe');
+
+// Posts: write + submit.
+Route::middleware('can:posts.create')->group(function () {
+    Route::get('posts', [PostController::class, 'index'])->name('posts.index');
+    Route::get('posts/create', [PostController::class, 'create'])->name('posts.create');
+    Route::post('posts', [PostController::class, 'store'])->name('posts.store');
+    Route::get('posts/{post}/edit', [PostController::class, 'edit'])->whereNumber('post')->name('posts.edit');
+    Route::put('posts/{post}', [PostController::class, 'update'])->whereNumber('post')->name('posts.update');
+    Route::post('posts/{post}/submit', [PostController::class, 'submit'])->whereNumber('post')->name('posts.submit');
+    Route::delete('posts/{post}', [PostController::class, 'destroy'])->whereNumber('post')->name('posts.destroy');
+});
+
+// Posts: approval queue.
+Route::middleware('can:posts.approve')->group(function () {
+    Route::get('posts/approval-queue', [PostController::class, 'queue'])->name('posts.queue');
+    Route::post('posts/{post}/approve', [PostController::class, 'approve'])->whereNumber('post')->name('posts.approve');
+    Route::post('posts/{post}/reject', [PostController::class, 'reject'])->whereNumber('post')->name('posts.reject');
+});
+
+// Messaging.
+Route::middleware('can:messages.use')->prefix('messages')->name('messages.')->group(function () {
+    Route::get('/', [MessageController::class, 'index'])->name('index');
+    Route::post('channels', [MessageController::class, 'storeChannel'])->name('channels.store');
+    Route::post('dm/{user}', [MessageController::class, 'direct'])->whereNumber('user')->name('dm');
+    Route::get('c/{channel}', [MessageController::class, 'show'])->whereNumber('channel')->name('show');
+    Route::get('c/{channel}/poll', [MessageController::class, 'poll'])->whereNumber('channel')->name('poll');
+    Route::post('c/{channel}', [MessageController::class, 'store'])->whereNumber('channel')->name('store');
+    Route::post('c/{channel}/members', [MessageController::class, 'addMembers'])->whereNumber('channel')->name('members.store');
+    Route::put('m/{message}', [MessageController::class, 'update'])->whereNumber('message')->name('update');
+    Route::delete('m/{message}', [MessageController::class, 'destroy'])->whereNumber('message')->name('destroy');
+    Route::get('m/{message}/attachment', [MessageController::class, 'attachment'])->whereNumber('message')->name('attachment');
+});
+
+// Task boards.
+Route::middleware('can:tasks.use')->group(function () {
+    Route::get('boards', [BoardController::class, 'index'])->name('boards.index');
+    Route::get('boards/{board}', [BoardController::class, 'show'])->whereNumber('board')->name('boards.show');
+    Route::get('my-tasks', [TaskController::class, 'mine'])->name('tasks.mine');
+    Route::post('boards/{board}/tasks', [TaskController::class, 'store'])->whereNumber('board')->name('tasks.store');
+    Route::post('tasks/move', [TaskController::class, 'move'])->name('tasks.move');
+    Route::get('tasks/{task}', [TaskController::class, 'show'])->whereNumber('task')->name('tasks.show');
+    Route::put('tasks/{task}', [TaskController::class, 'update'])->whereNumber('task')->name('tasks.update');
+    Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->whereNumber('task')->name('tasks.destroy');
+    Route::post('tasks/{task}/checklist', [TaskController::class, 'addChecklist'])->whereNumber('task')->name('tasks.checklist.store');
+    Route::post('checklist/{item}/toggle', [TaskController::class, 'toggleChecklist'])->whereNumber('item')->name('tasks.checklist.toggle');
+    Route::delete('checklist/{item}', [TaskController::class, 'destroyChecklist'])->whereNumber('item')->name('tasks.checklist.destroy');
+    Route::post('tasks/{task}/comments', [TaskController::class, 'comment'])->whereNumber('task')->name('tasks.comments.store');
+    Route::post('tasks/{task}/attachments', [TaskController::class, 'addAttachment'])->whereNumber('task')->name('tasks.attachments.store');
+    Route::get('attachments/{attachment}', [TaskController::class, 'attachment'])->whereNumber('attachment')->name('tasks.attachments.show');
+    Route::delete('attachments/{attachment}', [TaskController::class, 'destroyAttachment'])->whereNumber('attachment')->name('tasks.attachments.destroy');
+});
+
+Route::middleware('can:tasks.manage')->group(function () {
+    Route::post('boards', [BoardController::class, 'store'])->name('boards.store');
+    Route::put('boards/{board}', [BoardController::class, 'update'])->whereNumber('board')->name('boards.update');
+    Route::delete('boards/{board}', [BoardController::class, 'destroy'])->whereNumber('board')->name('boards.destroy');
+    Route::post('boards/{board}/members', [BoardController::class, 'addMember'])->whereNumber('board')->name('boards.members.store');
+    Route::delete('boards/{board}/members/{user}', [BoardController::class, 'removeMember'])->whereNumber(['board', 'user'])->name('boards.members.destroy');
+    Route::post('boards/{board}/columns', [BoardController::class, 'storeColumn'])->whereNumber('board')->name('boards.columns.store');
+    Route::put('columns/{column}', [BoardController::class, 'updateColumn'])->whereNumber('column')->name('columns.update');
+    Route::post('columns/{column}/move', [BoardController::class, 'moveColumn'])->whereNumber('column')->name('columns.move');
+    Route::delete('columns/{column}', [BoardController::class, 'destroyColumn'])->whereNumber('column')->name('columns.destroy');
+});

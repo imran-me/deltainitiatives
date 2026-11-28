@@ -19,7 +19,7 @@ use Throwable;
 class AdminNav
 {
     /** Display order of sidebar groups. */
-    public const GROUPS = ['Overview', 'Idea Portal', 'Inbox', 'Programmes', 'Content', 'Community', 'System'];
+    public const GROUPS = ['Overview', 'Idea Portal', 'Workspace', 'Inbox', 'Programmes', 'Content', 'Community', 'System'];
 
     /** @var array<int, array<string, mixed>> */
     protected static array $items = [];

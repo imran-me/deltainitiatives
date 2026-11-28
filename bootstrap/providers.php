@@ -15,4 +15,5 @@ return [
     Modules\Contact\Providers\ContactServiceProvider::class,
     Modules\Newsletter\Providers\NewsletterServiceProvider::class,
     Modules\Publishing\Providers\PublishingServiceProvider::class,
+    Modules\Workspace\Providers\WorkspaceServiceProvider::class,
 ];
