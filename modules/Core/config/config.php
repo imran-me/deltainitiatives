@@ -41,6 +41,7 @@ return [
         'ideas_open' => '1',
         'ideas_notify_emails' => 'deltainitiativesbd@gmail.com',
         'agreement_version' => '1.0',
+        'logo_path' => null,                     // uploaded from Admin → Settings (replaces the built-in Δ mark)
         'brochure_path' => null,                 // uploaded from Admin → Settings
         'cf_analytics_token' => null,            // Cloudflare Web Analytics beacon token
         'google_site_verification' => null,      // Google Search Console

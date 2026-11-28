@@ -11,7 +11,7 @@
                     <div class="grid gap-6 sm:grid-cols-2">
                         @foreach($fields as $key => $def)
                             @php($value = $values[$key] ?? config('core.settings_defaults.'.$key))
-                            <div @class(['sm:col-span-2' => in_array($def['type'], ['textarea', 'file', 'boolean'])])>
+                            <div @class(['sm:col-span-2' => in_array($def['type'], ['textarea', 'file', 'image', 'boolean'])])>
                                 @switch($def['type'])
                                     @case('textarea')
                                         <x-form.textarea :name="$key" :label="$def['label']" :hint="$def['help'] ?? null" :value="$value" rows="3" maxlength="2000" />
@@ -21,6 +21,18 @@
                                             <input type="hidden" name="{{ $key }}" value="0">
                                             <x-form.checkbox :name="$key" :checked="filter_var($value, FILTER_VALIDATE_BOOLEAN)"><span class="font-medium text-navy-800">{{ $def['label'] }}</span>@isset($def['help'])<span class="block text-navy-500">{{ $def['help'] }}</span>@endisset</x-form.checkbox>
                                         </div>
+                                        @break
+                                    @case('image')
+                                        <x-form.label :for="'f_'.$key">{{ $def['label'] }}</x-form.label>
+                                        @if(filled($values[$key] ?? null))
+                                            <div class="mt-2 flex items-center gap-3 rounded-xl bg-navy-50/60 p-3 text-sm ring-1 ring-navy-100">
+                                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($values[$key]) }}" alt="Current logo" class="h-10 w-auto max-w-40 rounded bg-white object-contain p-1 ring-1 ring-navy-100">
+                                                <label class="ml-auto flex items-center gap-2 text-xs"><input type="checkbox" name="remove_{{ $key }}" value="1" class="field-check"> Remove (use the built-in mark)</label>
+                                            </div>
+                                        @endif
+                                        <input type="file" name="{{ $key }}" id="f_{{ $key }}" accept=".svg,.png,.jpg,.jpeg,.webp" class="mt-2 block w-full text-sm text-navy-600">
+                                        @isset($def['help'])<p class="mt-2 text-xs text-navy-400">{{ $def['help'] }}</p>@endisset
+                                        <x-form.error :for="$key" />
                                         @break
                                     @case('file')
                                         <x-form.label :for="'f_'.$key">{{ $def['label'] }}</x-form.label>

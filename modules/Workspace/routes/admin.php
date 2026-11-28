@@ -86,3 +86,46 @@ Route::middleware('can:tasks.manage')->group(function () {
     Route::post('columns/{column}/move', [BoardController::class, 'moveColumn'])->whereNumber('column')->name('columns.move');
     Route::delete('columns/{column}', [BoardController::class, 'destroyColumn'])->whereNumber('column')->name('columns.destroy');
 });
+
+// Meetings.
+Route::middleware('can:meetings.use')->prefix('meetings')->name('meetings.')->group(function () {
+    Route::get('/', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'index'])->name('index');
+    Route::get('{meeting}', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'show'])->whereNumber('meeting')->name('show');
+    Route::post('{meeting}/rsvp', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'rsvp'])->whereNumber('meeting')->name('rsvp');
+    Route::post('{meeting}/documents', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'linkDocument'])->whereNumber('meeting')->name('documents.link');
+    Route::middleware('can:meetings.manage')->group(function () {
+        Route::get('create', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'create'])->name('create');
+        Route::post('/', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'store'])->name('store');
+        Route::get('{meeting}/edit', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'edit'])->whereNumber('meeting')->name('edit');
+        Route::put('{meeting}', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'update'])->whereNumber('meeting')->name('update');
+        Route::delete('{meeting}', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'destroy'])->whereNumber('meeting')->name('destroy');
+        Route::put('{meeting}/minutes', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'minutes'])->whereNumber('meeting')->name('minutes');
+        Route::post('{meeting}/actions', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'addAction'])->whereNumber('meeting')->name('actions.store');
+        Route::post('actions/{action}/task', [\Modules\Workspace\Http\Controllers\MeetingController::class, 'actionToTask'])->whereNumber('action')->name('actions.task');
+    });
+});
+
+// Resolutions and polls.
+Route::prefix('polls')->name('polls.')->group(function () {
+    Route::middleware('can:polls.manage')->group(function () {
+        Route::get('create', [\Modules\Workspace\Http\Controllers\PollController::class, 'create'])->name('create');
+        Route::post('/', [\Modules\Workspace\Http\Controllers\PollController::class, 'store'])->name('store');
+        Route::post('{poll}/close', [\Modules\Workspace\Http\Controllers\PollController::class, 'close'])->whereNumber('poll')->name('close');
+    });
+    Route::get('/', [\Modules\Workspace\Http\Controllers\PollController::class, 'index'])->middleware('can:polls.vote')->name('index');
+    Route::get('{poll}', [\Modules\Workspace\Http\Controllers\PollController::class, 'show'])->whereNumber('poll')->name('show');
+    Route::post('{poll}/vote', [\Modules\Workspace\Http\Controllers\PollController::class, 'vote'])->middleware('can:polls.vote')->whereNumber('poll')->name('vote');
+});
+
+// Document library.
+Route::middleware('can:documents.use')->prefix('documents')->name('documents.')->group(function () {
+    Route::get('/', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'index'])->name('index');
+    Route::post('/', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'store'])->name('store');
+    Route::post('folders', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'storeFolder'])->middleware('can:documents.manage')->name('folders.store');
+    Route::get('{document}', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'show'])->whereNumber('document')->name('show');
+    Route::put('{document}', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'update'])->whereNumber('document')->name('update');
+    Route::post('{document}/versions', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'newVersion'])->whereNumber('document')->name('versions.store');
+    Route::post('{document}/unlink', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'unlink'])->whereNumber('document')->name('unlink');
+    Route::get('versions/{version}/download', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'download'])->whereNumber('version')->name('download');
+    Route::post('tasks/{task}', [\Modules\Workspace\Http\Controllers\DocumentController::class, 'linkTask'])->whereNumber('task')->name('tasks.link');
+});

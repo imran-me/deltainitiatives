@@ -27,7 +27,7 @@
 @endphp
 <header class="hdr"><div class="wrap">
     <a class="logo" href="{{ route('home') }}" aria-label="{{ setting('site_name', 'Delta Initiatives') }}, home">
-        <img src="{{ asset('images/brand/delta-initiatives-logo.svg') }}" width="134" height="52" alt="Delta Initiatives" decoding="async" fetchpriority="high">
+        <img src="{{ filled(setting('logo_path')) ? \Illuminate\Support\Facades\Storage::disk('public')->url(setting('logo_path')) : asset('images/brand/delta-initiatives-logo.svg') }}" width="134" height="52" alt="Delta Initiatives" decoding="async" fetchpriority="high">
     </a>
     <div class="tools-m">
         <button class="icon-btn" type="button" data-open-search aria-label="Search">{!! $searchIcon !!}</button>

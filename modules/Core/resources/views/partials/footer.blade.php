@@ -21,7 +21,7 @@
 <footer class="ftr"><div class="wrap"><div class="ftr-grid">
     <div>
         <a class="logo" href="{{ route('home') }}">
-            <img src="{{ asset('images/brand/delta-initiatives-logo.svg') }}" width="134" height="52" alt="Delta Initiatives" loading="lazy" decoding="async">
+            <img src="{{ filled(setting('logo_path')) ? \Illuminate\Support\Facades\Storage::disk('public')->url(setting('logo_path')) : asset('images/brand/delta-initiatives-logo.svg') }}" width="134" height="52" alt="Delta Initiatives" loading="lazy" decoding="async">
         </a>
         <p class="bn ftr-bn" lang="bn">আমরা আইডিয়া দিই না — আমরা আইডিয়াকে বাস্তবে রূপ দিই</p>
         <p class="hint">Delta Initiatives is a youth-led think tank, research and venture studio from Bangladesh. We research problems, then engineer the solutions.</p>

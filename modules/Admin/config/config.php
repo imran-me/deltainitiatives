@@ -33,6 +33,9 @@ return [
             'ideas_notify_emails' => ['label' => 'Extra alert addresses', 'type' => 'text', 'help' => 'Comma-separated. Added to every active account with the "Receive new idea alerts" permission.'],
             'agreement_version' => ['label' => 'Contributor Agreement version', 'type' => 'text', 'help' => 'Recorded with every submission. Bump it whenever the agreement text changes.'],
         ],
+        'Branding' => [
+            'logo_path' => ['label' => 'Site logo (SVG or PNG)', 'type' => 'image', 'help' => 'Replaces the logo in the website header and footer (shown about 52 px high). Leave empty to keep the current logo. Max 1 MB.'],
+        ],
         'Partnerships' => [
             'brochure_path' => ['label' => 'Partnership brochure (PDF)', 'type' => 'file', 'help' => 'Offered on Partner with Us. Max 20 MB.'],
         ],

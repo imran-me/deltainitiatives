@@ -48,6 +48,12 @@ class WorkspaceServiceProvider extends ModuleServiceProvider
         Gate::policy(Board::class, BoardPolicy::class);
         Gate::policy(Channel::class, ChannelPolicy::class);
 
+        AdminNav::add(['group' => 'Workspace', 'label' => 'Meetings', 'route' => 'admin.meetings.index', 'active' => 'admin.meetings.*',
+            'icon' => 'calendar-days', 'permission' => 'meetings.use', 'order' => 25]);
+        AdminNav::add(['group' => 'Workspace', 'label' => 'Resolutions & polls', 'route' => 'admin.polls.index', 'active' => 'admin.polls.*',
+            'icon' => 'scale', 'permission' => 'polls.vote', 'order' => 27]);
+        AdminNav::add(['group' => 'Workspace', 'label' => 'Documents', 'route' => 'admin.documents.index', 'active' => 'admin.documents.*',
+            'icon' => 'archive', 'permission' => 'documents.use', 'order' => 35]);
         AdminNav::add(['group' => 'Workspace', 'label' => 'Directory', 'route' => 'admin.directory.index', 'active' => 'admin.directory.*',
             'icon' => 'users-round', 'permission' => 'dashboard.view', 'order' => 60]);
         AdminNav::add(['group' => 'Workspace', 'label' => 'Messages', 'route' => 'admin.messages.index', 'active' => 'admin.messages.*',

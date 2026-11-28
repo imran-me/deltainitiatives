@@ -17,7 +17,7 @@ class SearchController extends Controller
     {
         $user = $request->user();
         $term = trim((string) $request->input('q'));
-        $results = ['posts' => collect(), 'tasks' => collect(), 'messages' => collect()];
+        $results = ['posts' => collect(), 'tasks' => collect(), 'messages' => collect(), 'meetings' => collect(), 'documents' => collect()];
 
         if (mb_strlen($term) >= 2) {
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $term).'%';
@@ -34,6 +34,17 @@ class SearchController extends Controller
                     ->whereHas('board', fn ($b) => $b->whereNull('archived_at')->whereHas('members', fn ($m) => $m->where('users.id', $user->id)))
                     ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like))
                     ->latest('id')->limit(10)->get();
+            }
+
+            if ($user->can('meetings.use')) {
+                $results['meetings'] = \Modules\Workspace\Models\Meeting::query()->visibleTo($user)
+                    ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like)->orWhere('minutes', 'like', $like))
+                    ->orderByDesc('starts_at')->limit(10)->get();
+            }
+
+            if ($user->can('documents.use')) {
+                $results['documents'] = \Modules\Workspace\Models\Document::query()->visibleTo($user)
+                    ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('description', 'like', $like))->orderBy('title')->limit(10)->get();
             }
 
             if ($user->can('messages.use')) {

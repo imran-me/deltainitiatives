@@ -54,6 +54,16 @@
         <input type="file" name="file" required class="text-xs" aria-label="File"><x-button variant="outline" size="xs">Upload</x-button>
     </form>
 
+    @php($linkedDocs = \Modules\Workspace\Models\Document::query()->visibleTo($me)->whereIn('id', \Modules\Workspace\Models\DocumentLink::query()->where('linkable_type', 'task')->where('linkable_id', $task->id)->pluck('document_id'))->get())
+    @if($me->can('documents.use'))
+        <h3 class="mt-8 text-sm font-semibold text-navy-900">Library documents</h3>
+        <ul class="mt-2 space-y-1 text-sm" role="list">@foreach($linkedDocs as $d)<li><a class="text-river-700 underline" href="{{ route('admin.documents.show', $d) }}">{{ $d->title }}</a></li>@endforeach</ul>
+        <form method="POST" action="{{ route('admin.documents.tasks.link', $task) }}" class="mt-2 flex gap-2">@csrf
+            <select name="document_id" class="field-control mt-0 py-1.5 text-sm" aria-label="Document">@foreach(\Modules\Workspace\Models\Document::query()->visibleTo($me)->orderBy('title')->get() as $d)<option value="{{ $d->id }}">{{ $d->title }}</option>@endforeach</select>
+            <x-button variant="outline" size="xs">Link</x-button>
+        </form>
+    @endif
+
     <h3 class="mt-8 text-sm font-semibold text-navy-900">Conversation</h3>
     <ul class="mt-2 space-y-3" role="list">
         @foreach($task->comments as $c)

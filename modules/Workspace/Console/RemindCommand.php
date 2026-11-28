@@ -17,6 +17,16 @@ class RemindCommand extends Command
     {
         $now = now('Asia/Dhaka');
 
+        // Always on: polls reaching their deadline lock, and meetings starting within the hour.
+        \Modules\Workspace\Models\Poll::query()->whereNull('closed_at')->where('deadline_at', '<=', now())->get()->each->finalize();
+
+        \Modules\Workspace\Models\Meeting::query()->whereNull('reminded_at')->where('starts_at', '>', now())->where('starts_at', '<=', now()->addHour())
+            ->with(['invitees', 'creator'])->each(function ($meeting) use ($notifier) {
+                $people = $meeting->invitees->reject(fn ($u) => $u->pivot->rsvp === 'no')->push($meeting->creator)->filter()->unique('id');
+                $notifier->sendMany($people, 'meeting', 'Meeting in about an hour', "{$meeting->title}, ".dhaka_time($meeting->starts_at), route('admin.meetings.show', $meeting));
+                $meeting->forceFill(['reminded_at' => now()])->saveQuietly();
+            });
+
         // Quiet hours: nobody gets a push at night.
         if (! $this->option('force') && ($now->hour < 8 || $now->hour >= 21)) {
             return self::SUCCESS;

@@ -14,7 +14,7 @@ use Modules\Workspace\Notifications\WorkspaceNotification;
 class Notifier
 {
     /** kind => users column that mutes the push */
-    public const MUTE_COLUMN = ['dm' => 'push_dms', 'message' => 'push_dms', 'mention' => 'push_mentions', 'task' => 'push_tasks'];
+    public const MUTE_COLUMN = ['dm' => 'push_dms', 'message' => 'push_dms', 'mention' => 'push_mentions', 'task' => 'push_tasks', 'meeting' => 'push_tasks', 'poll' => 'push_tasks'];
 
     public function send(User $to, string $kind, string $title, string $body, string $url): void
     {
