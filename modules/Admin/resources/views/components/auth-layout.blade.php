@@ -1,7 +1,7 @@
 {{-- Split-screen layout for sign-in and password screens. --}}
 @props(['title' => 'Sign in', 'heading' => null, 'intro' => null])
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-white">
+<html lang="en" data-theme="light" class="h-full bg-white">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

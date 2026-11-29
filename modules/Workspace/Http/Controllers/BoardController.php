@@ -46,7 +46,7 @@ class BoardController extends Controller
         Gate::authorize('view', $board);
 
         $board->load(['columns.tasks' => fn ($q) => $q->orderBy('position'), 'members']);
-        $board->columns->each(fn ($c) => $c->tasks->load(['assignees', 'checklist']));
+        $board->columns->each(fn ($c) => $c->tasks->load(['assignees', 'checklist'])->loadCount(['comments', 'attachments']));
 
         return view('workspace::tasks.board', [
             'board' => $board,
@@ -54,6 +54,9 @@ class BoardController extends Controller
             'candidates' => User::query()->active()->orderBy('name')->get()
                 ->filter(fn ($u) => ($u->hasPermission('tasks.use') || $u->isSuperAdmin()) && ! $board->members->contains($u)),
             'openTask' => $request->integer('task') ?: null,
+            'boards' => Board::query()->whereNull('archived_at')
+                ->whereHas('members', fn ($q) => $q->where('users.id', $request->user()->id))->orderBy('name')->get(['id', 'name']),
+            'boardLabels' => $board->tasks()->pluck('labels')->flatten()->filter()->unique()->sort()->values(),
         ]);
     }
 

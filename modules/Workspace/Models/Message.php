@@ -44,8 +44,13 @@ class Message extends Model
                 'name' => $this->attachment_name,
                 'size' => $this->attachment_size,
                 'url' => route('admin.messages.attachment', $this),
+                'image' => (bool) preg_match('/\.(png|jpe?g|webp)$/i', (string) $this->attachment_name),
             ] : null,
             'time' => dhaka_time($this->created_at),
+            'clock' => $this->created_at?->timezone('Asia/Dhaka')->format('g:i a'),
+            'day' => $this->created_at?->timezone('Asia/Dhaka')->isToday() ? 'Today'
+                : ($this->created_at?->timezone('Asia/Dhaka')->isYesterday() ? 'Yesterday' : $this->created_at?->timezone('Asia/Dhaka')->format('D, j M Y')),
+            'ts' => $this->created_at?->getTimestamp(),
         ];
     }
 }

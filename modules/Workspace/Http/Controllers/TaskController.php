@@ -27,6 +27,75 @@ class TaskController extends Controller
 {
     public function __construct(protected Notifier $notifier) {}
 
+    /** Inline edit from a board card (EON-style dropdowns): one field at a time, JSON back. */
+    public function field(Request $request, Task $task): JsonResponse
+    {
+        Gate::authorize('view', $task->board);
+        $board = $task->board;
+        $data = $request->validate([
+            'field' => ['required', Rule::in(['priority', 'due_date', 'assignees', 'labels', 'title'])],
+            'value' => ['nullable'],
+        ]);
+        $value = $data['value'] ?? null;
+
+        switch ($data['field']) {
+            case 'priority':
+                abort_unless(array_key_exists((string) $value, Task::PRIORITIES), 422);
+                $task->update(['priority' => $value]);
+                $task->log($request->user(), 'Set priority to '.Task::PRIORITIES[$value]);
+                break;
+            case 'due_date':
+                $date = $value ? \Illuminate\Support\Carbon::parse((string) $value)->toDateString() : null;
+                $task->update(['due_date' => $date]);
+                $task->log($request->user(), $date ? "Set due date to {$date}" : 'Cleared the due date');
+                break;
+            case 'title':
+                $title = trim((string) $value);
+                abort_if($title === '' || mb_strlen($title) > 255, 422);
+                $task->update(['title' => $title]);
+                break;
+            case 'labels':
+                $labels = collect(is_array($value) ? $value : explode(',', (string) $value))
+                    ->map(fn ($l) => Str::limit(trim((string) $l), 30, ''))->filter()->unique()->take(10)->values()->all();
+                $task->update(['labels' => $labels ?: null]);
+                break;
+            case 'assignees':
+                $ids = collect(is_array($value) ? $value : [])->map(fn ($v) => (int) $v)->all();
+                $allowed = $board->members()->pluck('users.id')->all();
+                abort_if(array_diff($ids, $allowed), 422);
+                $before = $task->assignees()->pluck('users.id')->all();
+                $task->assignees()->sync($ids);
+                foreach (User::query()->whereIn('id', array_diff($ids, $before))->get() as $user) {
+                    $task->log($request->user(), "Assigned {$user->name}");
+                    if (! $user->is($request->user())) {
+                        $this->notifier->send($user, 'task', 'Task assigned to you', "{$task->title} ({$board->name})", route('admin.boards.show', [$board, 'task' => $task->id]));
+                    }
+                }
+                break;
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** EON "Duplicate" from the card menu: same fields, new card right under the original. */
+    public function duplicate(Request $request, Task $task): JsonResponse
+    {
+        Gate::authorize('view', $task->board);
+        $copy = $task->replicate(['completed_at']);
+        $copy->title = Str::limit('Copy of '.$task->title, 255, '');
+        $copy->created_by = $request->user()->id;
+        $copy->position = $task->position + 1;
+        Task::query()->where('column_id', $task->column_id)->where('position', '>', $task->position)->increment('position');
+        $copy->save();
+        $copy->assignees()->sync($task->assignees()->pluck('users.id'));
+        foreach ($task->checklist as $item) {
+            $copy->checklist()->create(['title' => $item->title, 'is_done' => false, 'position' => $item->position]);
+        }
+        $copy->log($request->user(), "Duplicated from DLT-{$task->id}");
+
+        return response()->json(['ok' => true, 'id' => $copy->id]);
+    }
+
     public function mine(Request $request): View
     {
         $tasks = WorkspaceServiceProvider::openTasksFor($request->user())

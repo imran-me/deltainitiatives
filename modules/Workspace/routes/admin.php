@@ -44,6 +44,7 @@ Route::middleware('can:posts.approve')->group(function () {
 // Messaging.
 Route::middleware('can:messages.use')->prefix('messages')->name('messages.')->group(function () {
     Route::get('/', [MessageController::class, 'index'])->name('index');
+    Route::get('widget', [MessageController::class, 'widget'])->name('widget');
     Route::post('channels', [MessageController::class, 'storeChannel'])->name('channels.store');
     Route::post('dm/{user}', [MessageController::class, 'direct'])->whereNumber('user')->name('dm');
     Route::get('c/{channel}', [MessageController::class, 'show'])->whereNumber('channel')->name('show');
@@ -64,6 +65,8 @@ Route::middleware('can:tasks.use')->group(function () {
     Route::post('tasks/move', [TaskController::class, 'move'])->name('tasks.move');
     Route::get('tasks/{task}', [TaskController::class, 'show'])->whereNumber('task')->name('tasks.show');
     Route::put('tasks/{task}', [TaskController::class, 'update'])->whereNumber('task')->name('tasks.update');
+    Route::post('tasks/{task}/field', [TaskController::class, 'field'])->whereNumber('task')->name('tasks.field');
+    Route::post('tasks/{task}/duplicate', [TaskController::class, 'duplicate'])->whereNumber('task')->name('tasks.duplicate');
     Route::delete('tasks/{task}', [TaskController::class, 'destroy'])->whereNumber('task')->name('tasks.destroy');
     Route::post('tasks/{task}/checklist', [TaskController::class, 'addChecklist'])->whereNumber('task')->name('tasks.checklist.store');
     Route::post('checklist/{item}/toggle', [TaskController::class, 'toggleChecklist'])->whereNumber('item')->name('tasks.checklist.toggle');

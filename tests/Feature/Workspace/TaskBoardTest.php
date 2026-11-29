@@ -179,7 +179,7 @@ class TaskBoardTest extends WorkspaceTestCase
         $board = $this->boardFor($director);
         $task = $this->task($board, 'Budget');
 
-        $this->actingAs($director)->get(route('admin.tasks.show', $task), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee('Budget')->assertSee('Checklist');
+        $this->actingAs($director)->get(route('admin.tasks.show', $task), ['X-Requested-With' => 'XMLHttpRequest'])->assertOk()->assertSee('Budget')->assertSee('Sub-tasks');
         $this->actingAs($director)->get(route('admin.tasks.show', $task))->assertRedirect(route('admin.boards.show', [$board, 'task' => $task->id]));
 
         $this->actingAs($director)->post(route('admin.tasks.attachments.store', $task), ['file' => UploadedFile::fake()->create('budget.xlsx', 10)])->assertRedirect();

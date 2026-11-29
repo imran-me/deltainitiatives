@@ -24,13 +24,12 @@ class MessageController extends Controller
 
     public function index(Request $request): View|RedirectResponse
     {
-        $channels = Messenger::channelsFor($request->user());
-
-        if ($first = $channels->first(fn ($c) => ! $c->isDirect())) {
-            return redirect()->route('admin.messages.show', $first);
-        }
-
-        return view('workspace::messages.show', $this->sidebar($request) + ['channel' => null, 'messages' => collect()]);
+        // Messenger-style: the list is the home screen (on a phone the back arrow lands here).
+        return view('workspace::messages.show', $this->sidebar($request) + [
+            'channel' => null,
+            'messages' => collect(),
+            'people' => User::query()->active()->orderBy('name')->get()->filter(fn ($u) => $u->hasPermission('messages.use') || $u->isSuperAdmin()),
+        ]);
     }
 
     public function show(Request $request, Channel $channel): View
@@ -160,11 +159,53 @@ class MessageController extends Controller
         return back()->with('success', 'Members added.');
     }
 
-    public function direct(Request $request, User $user): RedirectResponse
+    public function direct(Request $request, User $user): RedirectResponse|JsonResponse
     {
         abort_if($user->is($request->user()) || ! $user->is_active || ! ($user->hasPermission('messages.use')), 404);
+        $channel = Channel::directBetween($request->user(), $user);
 
-        return redirect()->route('admin.messages.show', Channel::directBetween($request->user(), $user));
+        if ($request->wantsJson()) {
+            return response()->json(['channel' => $this->widgetChannel($channel, $request->user())]);
+        }
+
+        return redirect()->route('admin.messages.show', $channel);
+    }
+
+    /** EON-style floating "Messaging" panel: people (online / offline) + groups, as JSON. */
+    public function widget(Request $request): JsonResponse
+    {
+        $me = $request->user();
+        $s = $this->sidebar($request);
+        $directByUser = $s['directs']->mapWithKeys(fn ($c) => [optional($c->otherUser($me))->id => $c]);
+
+        $people = User::query()->active()->where('id', '!=', $me->id)->orderBy('name')->get()
+            ->filter(fn ($u) => $u->hasPermission('messages.use') || $u->isSuperAdmin())
+            ->map(function ($u) use ($directByUser, $s) {
+                $c = $directByUser[$u->id] ?? null;
+                $last = $c ? ($s['lastMessages'][$c->id] ?? null) : null;
+
+                return [
+                    'user_id' => $u->id, 'name' => $u->name, 'initials' => initials($u->name), 'title' => $u->title ?: $u->roleLabel(),
+                    'online' => (bool) ($u->last_seen_at && $u->last_seen_at->gt(now()->subMinutes(5))),
+                    'seen' => $u->last_seen_at ? $u->last_seen_at->diffForHumans(short: true) : null,
+                    'channel' => $c?->id, 'unread' => $c ? ($s['unread'][$c->id] ?? 0) : 0,
+                    'preview' => $last ? Str::limit(Mentions::plain($last->body) ?: '📎 '.$last->attachment_name, 40) : null,
+                    'ts' => $last?->id ?? 0,
+                ];
+            })->sortByDesc('ts')->values();
+
+        $groups = $s['groups']->map(fn ($c) => $this->widgetChannel($c, $me) + ['unread' => $s['unread'][$c->id] ?? 0])->values();
+
+        return response()->json(['people' => $people, 'groups' => $groups, 'unread_total' => Messenger::unreadTotal($me)]);
+    }
+
+    /** @return array<string, mixed> */
+    protected function widgetChannel(Channel $c, User $me): array
+    {
+        return [
+            'id' => $c->id, 'name' => $c->titleFor($me), 'direct' => $c->isDirect(),
+            'poll' => route('admin.messages.poll', $c), 'send' => route('admin.messages.store', $c), 'url' => route('admin.messages.show', $c),
+        ];
     }
 
     protected function notifyAudience(Channel $channel, Message $message, User $sender): void
@@ -205,9 +246,17 @@ class MessageController extends Controller
     {
         $channels = Messenger::channelsFor($request->user());
 
+        // Messenger-style list: last message per conversation, newest conversation first.
+        $lastIds = Message::query()->whereIn('channel_id', $channels->pluck('id'))
+            ->selectRaw('MAX(id) as id')->groupBy('channel_id')->pluck('id');
+        $last = Message::query()->with('user')->whereIn('id', $lastIds)->get()->keyBy('channel_id');
+        $conversations = $channels->sortByDesc(fn ($c) => $last[$c->id]->id ?? 0)->values();
+
         return [
             'groups' => $channels->reject->isDirect(),
             'directs' => $channels->filter->isDirect(),
+            'conversations' => $conversations,
+            'lastMessages' => $last,
             'unread' => Messenger::unreadByChannel($request->user()),
         ];
     }
