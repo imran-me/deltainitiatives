@@ -12,6 +12,9 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // Safe to re-run: a failed MySQL run (Nov 29) left talents/engagements and a
+        // half-made engagement_talent behind.
+        if (! Schema::hasTable('talents')) {
         Schema::create('talents', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id')->nullable()->index();
@@ -34,7 +37,9 @@ return new class extends Migration
             $table->unsignedBigInteger('join_application_id')->nullable()->index();
             $table->timestamps();
         });
+        }
 
+        if (! Schema::hasTable('engagements')) {
         Schema::create('engagements', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('service_request_id')->nullable()->index();
@@ -44,11 +49,13 @@ return new class extends Migration
             $table->date('end_date')->nullable();
             $table->timestamps();
         });
+        }
 
+        Schema::dropIfExists('engagement_talent');
         Schema::create('engagement_talent', function (Blueprint $table) {
             $table->id();
             $table->foreignId('engagement_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('talent_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('talent_id')->constrained('talents')->cascadeOnDelete();
             $table->string('role', 80)->nullable();
             $table->unique(['engagement_id', 'talent_id']);
         });
