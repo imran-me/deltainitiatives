@@ -40,10 +40,18 @@
     <x-ui.section tone="mist" id="name" number="02" :eyebrow="$bn ? 'নাম' : 'The name'" :title="$bn ? 'Δ মানে পরিবর্তন' : 'Δ means change'">
         <div class="grid gap-6 md:grid-cols-2">
             <div class="card p-6 md:p-8">
+                {{-- Plain geometric figure (not the logo): an outlined triangle, "Δ is change". --}}
+                <svg class="mb-4 h-16 w-20 text-[var(--heading)]" viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M40 4 76 60H4Z"/></svg>
                 <p class="micro">Δ</p>
                 <p class="mt-3">{{ $bn ? 'গণিত ও বিজ্ঞানে ডেল্টা (Δ) মানে পরিবর্তন: আগে আর পরের পার্থক্য। আমরা সেই পার্থক্যটুকু মাপি, তালির শব্দ নয়।' : 'In maths and science, delta (Δ) is the symbol for change: the difference between before and after. That difference is what we count, not the applause.' }}</p>
             </div>
             <div class="card p-6 md:p-8">
+                {{-- A triangle built grain by grain: solid at the core, hollow at the edge ("a delta is land"). Not the logo. --}}
+                <div class="mb-4 flex h-16 flex-col items-center justify-end gap-[3px]" aria-hidden="true">
+                    @foreach([1, 3, 5, 7] as $row => $n)
+                        <div class="flex gap-[3px]">@for($i = 0; $i < $n; $i++)<i @class(['block size-3', 'bg-[var(--px-on)]' => $i > 0 && $i < $n - 1 || $n === 1, 'shadow-[inset_0_0_0_1.5px_var(--px-off)]' => ! ($i > 0 && $i < $n - 1 || $n === 1)])></i>@endfor</div>
+                    @endforeach
+                </div>
                 <p class="micro">{{ $bn ? 'ব-দ্বীপ' : 'The delta' }}</p>
                 <p class="mt-3">{{ $bn ? 'বাংলাদেশ পৃথিবীর সবচেয়ে বড় ব-দ্বীপের ওপর দাঁড়িয়ে। আমরা যে সমস্যাগুলো নিয়ে কাজ করি, সেগুলো এই মাটির, এই মানুষের।' : 'Bangladesh sits on the largest river delta in the world. The problems we work on belong to this land and the people who live on it.' }}</p>
             </div>
@@ -52,14 +60,29 @@
 
     {{-- How we work: four arms --}}
     <x-ui.section id="how-we-work" number="03" :eyebrow="$bn ? 'কীভাবে কাজ করি' : 'How we work'" :title="$bn ? 'চারটি শাখা, একটি লক্ষ্য' : 'Four arms, one aim'">
-        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" role="list">
+        {{-- Four things, one loop: ruled rows, a link per row --}}
+        <ul class="border-t border-[var(--border)]" role="list">
             @foreach($arms as [$en, $bnName, $enBody, $bnBody, $href])
-                <li class="card flex flex-col p-6">
+                <li class="group relative grid items-baseline gap-2 border-b border-[var(--border)] py-6 md:grid-cols-[4rem_12rem_minmax(0,1fr)_2rem] md:gap-6">
                     <p class="micro" lang="en">{{ sprintf('%02d', $loop->iteration) }}</p>
-                    <h3 class="mt-3 text-h3">{{ $bn ? $bnName : $en }}</h3>
-                    <p class="mt-3 flex-1 text-[var(--muted)]">{{ $bn ? $bnBody : $enBody }}</p>
-                    <a class="link mt-5 text-small" href="{{ $href }}">{{ $bn ? 'আরও দেখুন' : 'See more' }} <span aria-hidden="true">→</span></a>
+                    <h3 class="text-h3"><a href="{{ $href }}" class="after:absolute after:inset-0 hover:underline hover:underline-offset-4">{{ $bn ? $bnName : $en }}</a></h3>
+                    <p class="text-[var(--text)]">{{ $bn ? $bnBody : $enBody }}</p>
+                    <span class="hidden text-xl text-[var(--heading)] transition group-hover:translate-x-1 md:block" aria-hidden="true">→</span>
                 </li>
+            @endforeach
+        </ul>
+    </x-ui.section>
+
+    {{-- House rules: every line is a spec rule, so it is safe to state --}}
+    <x-ui.section tone="navy" id="rules" :eyebrow="$bn ? 'আমাদের নিয়ম' : 'House rules'" :title="$bn ? 'যে নিয়মে আমরা চলি' : 'The rules we keep'">
+        <ul class="grid gap-x-10 gap-y-6 sm:grid-cols-2" role="list">
+            @foreach([
+                ['Wow factor: 0 points.', 'চমকের জন্য: ০ নম্বর।'],
+                ['We list a partner only after an agreement is signed.', 'চুক্তি সই হওয়ার পরই আমরা কোনো অংশীদারের নাম দিই।'],
+                ['We count outcomes, not applause.', 'আমরা ফল গুনি, হাততালি নয়।'],
+                ['You keep the credit.', 'কৃতিত্ব আপনারই থাকে।'],
+            ] as [$enRule, $bnRule])
+                <li class="flex gap-4"><span class="mt-2 size-3 shrink-0 bg-current" aria-hidden="true"></span><p class="text-xl font-bold leading-snug">{{ $bn ? $bnRule : $enRule }}</p></li>
             @endforeach
         </ul>
     </x-ui.section>
@@ -72,27 +95,55 @@
                 'photo' => asset('images/people/md-imran-hossain.webp'), 'linkedin_url' => 'https://www.linkedin.com/in/msgimran/',
             ]]);
         @endphp
-        <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
-            @foreach($members as $member)
-                @php
-                    $photo = $member->photo ?? (method_exists($member, 'photoUrl') ? $member->photoUrl() : null);
-                    $name = ($bn ? ($member->name_bn ?? null) : null) ?: $member->name;
-                    $role = ($bn ? ($member->role_bn ?? null) : null) ?: $member->role;
-                @endphp
-                <li class="card overflow-hidden">
-                    @if($photo)
-                        <img src="{{ $photo }}" alt="{{ $name }}" width="600" height="600" class="aspect-square w-full object-cover" loading="lazy" decoding="async">
+        @php
+            $photoOf = fn ($m) => $m->photo ?? (method_exists($m, 'photoUrl') ? $m->photoUrl() : null);
+            $nameOf = fn ($m) => (($bn ? ($m->name_bn ?? null) : null) ?: $m->name);
+            $roleOf = fn ($m) => (($bn ? ($m->role_bn ?? null) : null) ?: ($m->role ?? null));
+            $founder = $members->first(fn ($m) => str_contains(strtolower((string) ($m->role ?? '')), 'founder')) ?? $members->first();
+            $rest = $members->reject(fn ($m) => $m === $founder)->values();
+        @endphp
+
+        {{-- Founder block: duotone portrait with the earned green wedge, the thesis beside it --}}
+        @if($founder)
+            <div class="card grid overflow-hidden md:grid-cols-[minmax(0,22rem)_1fr]">
+                <div class="portrait">
+                    @if($photoOf($founder))<img src="{{ $photoOf($founder) }}" alt="{{ $nameOf($founder) }}" width="600" height="600" loading="lazy" decoding="async">@endif
+                    <span class="wedge" aria-hidden="true"></span>
+                </div>
+                <div class="flex flex-col justify-center p-8 md:p-12">
+                    <p class="text-h2 leading-tight text-[var(--heading)]">{{ $bn ? '“চমক নয়, কাজের আইডিয়া।”' : '“Not the wow idea. The one that works.”' }}</p>
+                    <p class="mt-6 text-lg font-bold text-[var(--heading)]">{{ $nameOf($founder) }}</p>
+                    <p class="micro mt-1">{{ $roleOf($founder) ?: ($bn ? 'প্রতিষ্ঠাতা' : 'Founder') }} · Delta Initiatives</p>
+                    @if(filled($founder->linkedin_url ?? null))
+                        <a class="link mt-4 inline-block text-small" href="{{ $founder->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     @endif
-                    <div class="p-6">
-                        <h3 class="text-h3">{{ $name }}</h3>
-                        @if($role)<p class="mt-1 text-[var(--muted)]">{{ $role }}</p>@endif
-                        @if(filled($member->linkedin_url ?? null))
-                            <a class="link mt-3 inline-block text-small" href="{{ $member->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                </div>
+            </div>
+        @endif
+
+        {{-- The rest of the team: duotone portraits, hollow monograms until a consented photo exists --}}
+        @if($rest->isNotEmpty())
+            <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
+                @foreach($rest as $member)
+                    <li class="card overflow-hidden">
+                        @if($photoOf($member))
+                            <div class="portrait"><img src="{{ $photoOf($member) }}" alt="{{ $nameOf($member) }}" width="600" height="600" loading="lazy" decoding="async"></div>
+                        @else
+                            <div class="grid aspect-square place-items-center bg-[var(--surface-alt)]" aria-hidden="true">
+                                <span class="hollow text-7xl font-extrabold tracking-tight">{{ initials($nameOf($member)) }}</span>
+                            </div>
                         @endif
-                    </div>
-                </li>
-            @endforeach
-        </ul>
+                        <div class="p-6">
+                            <h3 class="text-h3">{{ $nameOf($member) }}</h3>
+                            @if($roleOf($member))<p class="mt-1 text-[var(--muted)]">{{ $roleOf($member) }}</p>@endif
+                            @if(filled($member->linkedin_url ?? null))
+                                <a class="link mt-3 inline-block text-small" href="{{ $member->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                            @endif
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
         {{-- OWNER: add team members (with photo consent) in Admin → Team. Demo rows are never shown here. --}}
 
         @if($advisorsReal->isNotEmpty())
