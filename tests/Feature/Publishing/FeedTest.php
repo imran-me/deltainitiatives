@@ -29,6 +29,17 @@ class FeedTest extends TestCase
         $this->get(route('bn.feed.index'))->assertOk()->assertDontSee('Sample post');
     }
 
+    public function test_bangla_feed_shows_the_bangla_paragraph_first(): void
+    {
+        $this->post_(['body' => "English paragraph here.
+
+বাংলা অনুচ্ছেদ এখানে।", 'is_demo' => false]);
+        $en = $this->get('/feed')->assertOk()->getContent();
+        $bn = $this->get('/bn/feed')->assertOk()->getContent();
+        $this->assertLessThan(strpos($en, 'বাংলা অনুচ্ছেদ'), strpos($en, 'English paragraph'));
+        $this->assertLessThan(strpos($bn, 'English paragraph'), strpos($bn, 'বাংলা অনুচ্ছেদ'));
+    }
+
     public function test_feed_shows_only_published_past_posts(): void
     {
         FeedPost::query()->delete();

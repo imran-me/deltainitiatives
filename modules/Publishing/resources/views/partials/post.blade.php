@@ -24,8 +24,21 @@
         </div>
     </header>
 
+    @php
+        // /bn/feed: when a body holds both languages (split on the blank line), show the Bangla paragraph(s) first. /feed keeps the stored order.
+        $bodyText = (string) $post->body;
+        if ($bn ?? false) {
+            $parts = preg_split('/\R\s*\R/u', trim($bodyText)) ?: [];
+            $isBn = fn ($p) => (bool) preg_match('/\p{Bengali}/u', $p);
+            if (count($parts) > 1 && collect($parts)->contains($isBn)) {
+                $bodyText = collect($parts)->sortBy(fn ($p) => $isBn($p) ? 0 : 1)->values()->implode("
+
+"); // stable: keeps order inside each group
+            }
+        }
+    @endphp
     @if($post->body)
-        <div class="post-body whitespace-pre-line px-5 pt-3 text-[0.97rem] leading-relaxed text-[var(--text)]">{{ $post->body }}</div>
+        <div class="post-body whitespace-pre-line px-5 pt-3 text-[0.97rem] leading-relaxed text-[var(--text)]">{{ $bodyText }}</div>
     @endif
 
     @if($post->image_key || $post->image_path)
