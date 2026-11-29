@@ -13,20 +13,24 @@ class ServicesTest extends TestCase
 
     public function test_services_hub_and_pages_render_with_real_forms(): void
     {
-        $this->get(route('services.index'))->assertOk()->assertSee('action="'.route('services.proposal').'"', false);
-        $this->get(route('services.business-systems'))->assertOk()->assertSee('EON');
-        $this->get(route('services.expert-network'))->assertOk()->assertSee('action="'.route('services.expert').'"', false);
+        // Per-service pages were folded into /services (301); the quote form lives at /hire.
+        $this->get(route('services.index'))->assertOk()->assertSee('Get a fixed quote');
+        $this->get('/services/business-systems')->assertStatus(301)->assertRedirect('/services/custom-systems-erp');
+        $this->get(route('services.expert-network'))->assertStatus(301)->assertRedirect('/services');
+        $this->get(route('hire'))->assertOk()->assertSee('action="'.route('hire.store').'"', false);
     }
 
     public function test_proposal_request_is_stored(): void
     {
-        $this->from(route('services.brand'))->post(route('services.proposal'), [
-            'service' => 'brand',
+        $this->from(route('hire'))->post(route('hire.store'), [
+            'service' => 'brand-to-market',
+            'engagement_type' => 'project',
             'name' => 'Nadia Karim',
             'organization' => 'River Foods',
             'email' => 'Nadia@Example.org',
             'message' => 'We need a new brand for our export range next year.',
-        ] + $this->formProtection())->assertRedirect(route('services.brand').'#proposal')->assertSessionHas('success');
+            'consent' => '1',
+        ] + $this->formProtection())->assertRedirect(route('hire').'#hire-form')->assertSessionHas('success');
 
         $request = ServiceRequest::query()->sole();
         $this->assertSame('nadia@example.org', $request->email);
@@ -65,9 +69,9 @@ class ServicesTest extends TestCase
 
     public function test_idea_bank_and_eon_pages_render(): void
     {
-        $this->get(route('public-ideas.index'))->assertOk()->assertSee('EON');
-        $this->get(route('public-ideas.show', 'eon'))->assertOk()->assertSee('Reading mode')->assertSee('SHA-256');
-        $this->get(route('initiatives.eon'))->assertOk();
-        $this->get(route('people'))->assertOk()->assertSee('Top contributors');
+        $this->get(route('public-ideas.index'))->assertOk();
+        $this->get(route('initiatives.eon'))->assertStatus(301)->assertRedirect('/impact/eon');
+        $this->get('/impact/eon')->assertOk()->assertSee('EON');
+        $this->get(route('people'))->assertStatus(301)->assertRedirect('/about#team');
     }
 }
