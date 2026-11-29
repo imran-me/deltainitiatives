@@ -51,9 +51,9 @@ class VerifyReceiptController extends Controller
                     'match' => $match,
                 ];
             } elseif ($match === false) {
-                $result += ['found' => true, 'private' => true, 'match' => false];
+                $result = array_merge($result, ['found' => true, 'private' => true, 'match' => false]);
             } else {
-                $result += ['found' => true, 'private' => true, 'match' => null];
+                $result = array_merge($result, ['found' => true, 'private' => true, 'match' => null]);
             }
         }
 
