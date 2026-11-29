@@ -614,9 +614,19 @@
 /* Team portraits: always full natural colour (owner 30 Nov: greyscale + corner ribbon read as a memorial - never on people).
    Taller 4:5 frame anchored at the top so a chest-up photo shows face and shoulders. */
 .portrait { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface-alt); }
-.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transition: transform 0.4s ease; }
-.card:hover .portrait img { transform: scale(1.02); }
-@media (prefers-reduced-motion: reduce) { .portrait img { transition: none; } }
+.portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+/* Hover A (creative review 30 Nov): card lifts, photo breathes, a green underline sweeps under the name. Full colour always. */
+.card:has(> .portrait) { transition: transform 250ms var(--ease-di), box-shadow 250ms var(--ease-di); }
+.card:has(> .portrait):hover, .card:has(> .portrait):focus-within { transform: translateY(-4px); box-shadow: 0 8px 24px rgb(10 31 78 / .08); }
+.portrait img { transition: transform .45s var(--ease-di), filter .45s var(--ease-di); }
+.card:hover .portrait img, .card:focus-within .portrait img { transform: scale(1.03); filter: brightness(1.04) saturate(1.06); }
+.person-name { position: relative; display: inline-block; }
+.person-name::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 100%; height: 2px; background: var(--link, var(--color-green-600)); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-di); }
+.card:hover .person-name::after, .card:focus-within .person-name::after { transform: scaleX(1); }
+@media (prefers-reduced-motion: reduce) {
+  .card:has(> .portrait), .portrait img, .person-name::after { transition: none; }
+  .card:has(> .portrait):hover, .card:has(> .portrait):focus-within { transform: none; }
+}
 /* Feed post photo fills the card width whatever wrapper x-publishing::picture renders. */
 .post picture, .post .post-pic, .post .post-pic img, .post picture img { display: block; width: 100%; height: auto; max-height: 34rem; object-fit: cover; }
 
