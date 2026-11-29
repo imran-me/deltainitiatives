@@ -42,10 +42,10 @@
     @endif
 
     <div class="flex items-center justify-between px-5 pt-3 text-xs text-[var(--muted)]">
-        <span class="post-stats inline-flex items-center gap-1.5">
+        <span class="post-stats inline-flex items-center gap-1.5" @if($total === 0) hidden @endif>
             <span class="flex -space-x-1" aria-hidden="true">
                 <span class="grid size-[1.15rem] place-items-center rounded-full bg-[var(--link)] text-white ring-2 ring-[var(--surface)]"><svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor">{!! $reactIcons['like'] !!}</svg></span>
-                <span class="grid size-[1.15rem] place-items-center rounded-full bg-[#F42A41] text-white ring-2 ring-[var(--surface)]"><svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor">{!! $reactIcons['support'] !!}</svg></span>
+                <span class="grid size-[1.15rem] place-items-center rounded-full bg-[var(--color-green-600)] text-white ring-2 ring-[var(--surface)]"><svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor">{!! $reactIcons['support'] !!}</svg></span>
             </span>
             <b data-total class="font-semibold text-[var(--text)]">{{ bn_digits($total) }}</b> {{ $t('likes and support', 'পছন্দ ও সমর্থন') }}
         </span>
@@ -57,7 +57,7 @@
             <button type="button" data-react="{{ $type }}" aria-pressed="false"
                     class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)] aria-pressed:text-[var(--link)] disabled:opacity-60">
                 <svg class="size-[1.15rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $reactIcons[$type] !!}</svg>
-                <span>{{ $bn ? $reactLabels[$type] : $label }}</span> <b data-n class="text-xs font-semibold tabular-nums">{{ bn_digits($counts[$type] ?? 0) }}</b>
+                <span>{{ $bn ? $reactLabels[$type] : $label }}</span> <b data-n class="text-xs font-semibold tabular-nums">{{ ($counts[$type] ?? 0) > 0 ? bn_digits($counts[$type]) : '' }}</b>
             </button>
         @endforeach
         <a href="{{ $shareUrl }}" data-copy-link data-url="{{ $shareUrl }}"

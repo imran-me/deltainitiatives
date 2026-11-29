@@ -129,7 +129,10 @@
   /* ---------- feed: reactions ---------- */
   function tally(post) {
     var t = $('[data-total]', post); if (!t) return;
-    t.textContent = $$('[data-react] [data-n]', post).reduce(function (a, c) { return a + (+c.textContent || 0); }, 0);
+    var sum = $$('[data-react] [data-n]', post).reduce(function (a, c) { return a + (+c.textContent || 0); }, 0);
+    t.textContent = sum;
+    var stats = t.closest('.post-stats'); if (stats) stats.hidden = sum === 0; /* no "0 likes" line */
+    $$('[data-react] [data-n]', post).forEach(function (c) { if (c.textContent === '0') c.textContent = ''; }); /* counts only when > 0 */
   }
   function bindReactions(scope) {
     $$('.post', scope).forEach(function (post) {
