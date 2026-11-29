@@ -15,6 +15,8 @@ use Modules\IdeaPortal\Models\IdeaAuthor;
  */
 class Talent extends Model
 {
+    protected $table = 'talents';
+
     public const AVAILABILITY = ['project' => 'Project', 'monthly' => 'Monthly', 'busy' => 'Busy'];
 
     /** Below this many visible talents, public grids and strips hide. */
