@@ -19,7 +19,7 @@
 
     <x-ui.section id="talent">
         @if(! $showGrid)
-            <x-ui.empty-state
+            <x-ui.empty-state heading="h2"
                 :title="$bn ? 'আমাদের প্রথম যাচাইকৃত ট্যালেন্টদের যুক্ত করা হচ্ছে।' : 'Our first verified talents are being onboarded.'"
                 :body="$bn ? 'এখনই একটি টিম দরকার? জানান, আমরা একটি নির্দিষ্ট কোটেশনসহ উত্তর দেব।' : 'Need a team now? Tell us what you need and we will reply with a fixed quote.'"
                 :cta="$bn ? 'ট্যালেন্ট হিসেবে যোগ দিন' : 'Join as talent'" :href="$join"
@@ -38,13 +38,13 @@
             @endif
 
             @if($talents->isEmpty())
-                <x-ui.empty-state
+                <x-ui.empty-state heading="h2"
                     :title="$bn ? 'এই ফিল্টারে কেউ নেই।' : 'No one matches this filter yet.'"
                     :cta="$bn ? 'সব ট্যালেন্ট দেখুন' : 'See all talent'" :href="$base" />
             @else
                 <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     @foreach($talents as $talent)
-                        <li><x-ui.talent-card :talent="$talent" /></li>
+                        <li><x-ui.talent-card :talent="$talent" heading="h2" /></li>
                     @endforeach
                 </ul>
             @endif

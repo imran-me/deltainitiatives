@@ -21,7 +21,7 @@
     @empty
         @if($judging->isEmpty() && $past->isEmpty())
             <x-ui.section tone="mist" id="challenges">
-                <x-ui.empty-state
+                <x-ui.empty-state heading="h2"
                     :title="$bn ? 'আমাদের প্রথম চ্যালেঞ্জ তৈরি হচ্ছে।' : 'Our first challenge is being set up.'"
                     :body="$bn ? 'আপনার প্রতিষ্ঠানের কি এমন একটি সমস্যা আছে যা সমাধান করা দরকার?' : 'Want to bring a problem?'"
                     :cta="$bn ? 'একটি সমস্যা নিয়ে আসুন' : 'Bring a problem'"
@@ -34,7 +34,7 @@
         <x-ui.section id="judging" :eyebrow="$bn ? 'বিচার চলছে' : 'Judging'" :title="$bn ? 'এখন বিচার চলছে' : 'Being judged now'">
             <ul class="grid gap-6 md:grid-cols-2" role="list">
                 @foreach($judging as $challenge)
-                    @include('programmes::hackathons.partials.card', ['challenge' => $challenge])
+                    @include('programmes::hackathons.partials.card', ['challenge' => $challenge, 'heading' => 'h2'])
                 @endforeach
             </ul>
         </x-ui.section>
@@ -45,7 +45,7 @@
             :lead="$bn ? 'প্রতিটি বিজয়ীর পরে কী হয়েছিল।' : 'What happened next for each winner.'">
             <ul class="grid gap-6 md:grid-cols-2" role="list">
                 @foreach($past as $challenge)
-                    @include('programmes::hackathons.partials.card', ['challenge' => $challenge, 'showOutcome' => true])
+                    @include('programmes::hackathons.partials.card', ['challenge' => $challenge, 'heading' => 'h2', 'showOutcome' => true])
                 @endforeach
             </ul>
         </x-ui.section>

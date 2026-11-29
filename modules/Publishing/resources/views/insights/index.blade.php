@@ -44,7 +44,7 @@
             @else
                 <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" role="list">
                     @foreach($realArticles as $article)
-                        <li>@include('publishing::insights.card', ['article' => $article])</li>
+                        <li>@include('publishing::insights.card', ['article' => $article, 'heading' => 'h2'])</li>
                     @endforeach
                 </ul>
             @endif

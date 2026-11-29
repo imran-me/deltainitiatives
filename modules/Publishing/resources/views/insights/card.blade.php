@@ -6,7 +6,7 @@
             <x-ui.chip :mono="true">{{ $article->categoryName() }}</x-ui.chip>
             @if($article->status_label)<x-ui.chip tone="green">{{ $article->status_label }}</x-ui.chip>@endif
         </div>
-        <h3 class="mt-4 text-h3">{{ $article->title }}</h3>
+        <{{ $heading ?? 'h3' }} class="mt-4 text-h3">{{ $article->title }}</{{ $heading ?? 'h3' }}>
         <p class="mt-3 flex-1 text-[var(--muted)]">{{ \Illuminate\Support\Str::limit(implode(' ', $article->summaryLines()), 140) }}</p>
         <p class="micro mt-5" lang="en">{{ $article->minutes() }} min read</p>
     </div>

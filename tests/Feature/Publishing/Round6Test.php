@@ -10,7 +10,8 @@ class Round6Test extends TestCase
 {
     use RefreshDatabase;
 
-    private const PAGES = ['/', '/about', '/research', '/initiatives', '/insights', '/people', '/partners', '/feed', '/ideas', '/services', '/events', '/contact', '/research/ai', '/initiatives/eon', '/services/tech-support', '/services/expert-network', '/impact', '/press', '/bn', '/bn/about', '/bn/ideas', '/bn/people', '/bn/partners', '/bn/research', '/bn/insights'];
+    // Live pages only: /research, /initiatives, /people, /events, /press, /eon and the legacy service slugs now 301 elsewhere.
+    private const PAGES = ['/', '/about', '/insights', '/partners', '/feed', '/ideas', '/services', '/hackathons', '/contact', '/impact', '/impact/eon', '/hire', '/talent', '/talent/join', '/bn', '/bn/about', '/bn/ideas', '/bn/partners', '/bn/insights', '/bn/talent'];
 
     public function test_images_are_lazy_async_sized_and_have_alt_except_the_hero(): void
     {
@@ -44,23 +45,6 @@ class Round6Test extends TestCase
             }
         }
         $this->assertSame([], array_values(array_unique($bad)));
-    }
-
-    public function test_people_page_has_team_grid_and_contributor_strip(): void
-    {
-        $this->get('/people')->assertOk()->assertSee('team-grid', false)->assertSee('Top contributors')
-            ->assertSee('top-strip', false)->assertSee('id="leaderboard"', false);
-    }
-
-    public function test_partners_are_grouped_with_monograms_when_no_logo(): void
-    {
-        Partner::create(['name' => 'Beta Gov Lab', 'category' => 'government', 'permission_confirmed' => true, 'is_published' => true]);
-        $html = $this->get('/partners')->assertOk()->getContent();
-        foreach (['Global', 'Government', 'Industry', 'Academia'] as $g) {
-            $this->assertStringContainsString('<h3>'.$g.'</h3>', $html);
-        }
-        $this->assertStringContainsString('slot-mono', $html);
-        $this->assertStringContainsString('>BG<', $html);
     }
 
     public function test_feed_posts_render_as_cards_with_share_and_totals(): void

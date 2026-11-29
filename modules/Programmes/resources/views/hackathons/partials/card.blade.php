@@ -18,9 +18,9 @@
             <span class="micro" lang="en">{{ $last->localStart()->format('M Y') }}</span>
         @endif
     </div>
-    <h3 class="mt-4 text-h3">
+    <{{ $heading ?? 'h3' }} class="mt-4 text-h3">
         <a class="link" href="{{ route('hackathons.show', $challenge->slug) }}">{{ $challenge->name }}</a>
-    </h3>
+    </{{ $heading ?? 'h3' }}>
     @if($challenge->problem())
         <p class="mt-3 text-[var(--muted)]">{{ $challenge->problem() }}</p>
     @endif
