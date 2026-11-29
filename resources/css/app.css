@@ -615,6 +615,7 @@
    Taller 4:5 frame anchored at the top so a chest-up photo shows face and shoulders. */
 .portrait { position: relative; aspect-ratio: 4 / 5; overflow: hidden; background: var(--surface-alt); }
 .portrait img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+.portrait.portrait-sq { aspect-ratio: 1 / 1; }
 /* Hover A (creative review 30 Nov): card lifts, photo breathes, a green underline sweeps under the name. Full colour always. */
 .card:has(> .portrait) { transition: transform 250ms var(--ease-di), box-shadow 250ms var(--ease-di); }
 .card:has(> .portrait):hover, .card:has(> .portrait):focus-within { transform: translateY(-4px); box-shadow: 0 8px 24px rgb(10 31 78 / .08); }

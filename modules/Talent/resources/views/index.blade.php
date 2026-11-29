@@ -15,7 +15,26 @@
         :ctas="[
             ['label' => $bn ? 'টিম চাই' : 'Request a team', 'href' => $hire],
             ['label' => $bn ? 'ট্যালেন্ট হিসেবে যোগ দিন' : 'Join as talent', 'href' => $join, 'variant' => 'secondary'],
-        ]" />
+        ]">
+        <x-slot:aside>
+            {{-- How hiring works: three plain steps, navy squares, the last one green (done). --}}
+            <div class="mx-auto max-w-md">
+                <p class="micro">{{ $bn ? 'নিয়োগ যেভাবে কাজ করে' : 'How hiring works' }}</p>
+                <ol class="mt-4 space-y-4" role="list">
+                    @foreach([
+                        [$bn ? 'আমাদের বলুন কী দরকার।' : 'Tell us what you need.'],
+                        [$bn ? 'আমরা একটি টিম ও নির্দিষ্ট কোটেশনসহ উত্তর দিই।' : 'We reply with a team and a fixed quote.'],
+                        [$bn ? 'ডেল্টা ডেলিভারি পরিচালনা করে।' : 'Delta manages delivery.'],
+                    ] as $i => [$step])
+                        <li class="flex items-start gap-3">
+                            <i aria-hidden="true" @class(['mt-1.5 block size-3 shrink-0', 'bg-[var(--px-on)]' => ! $loop->last, 'bg-[var(--px-done)]' => $loop->last])></i>
+                            <span class="text-[var(--text)]"><span class="micro mr-2" lang="en">{{ sprintf('%02d', $i + 1) }}</span>{{ $step }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        </x-slot:aside>
+    </x-ui.page-hero>
 
     <x-ui.section id="talent">
         @if(! $showGrid)
@@ -51,12 +70,28 @@
         @endif
     </x-ui.section>
 
+    {{-- Dashed = not yet proven: nothing here is invented (spec §10.5). --}}
+    <x-ui.section id="paid" :eyebrow="$bn ? 'ট্যালেন্টদের জন্য' : 'For talent'" :title="$bn ? 'আপনি কীভাবে আয় করবেন' : 'How you get paid'">
+        <dl class="grid gap-4 border-2 border-dashed border-[var(--border)] p-6 sm:grid-cols-2">
+            <div><dt class="micro">{{ $bn ? 'আয়ের ভাগ' : 'Revenue share' }}</dt><dd class="mt-1 text-[var(--muted)]">{{ $bn ? 'প্রকাশ করা হবে' : 'To be published' }}</dd></div>
+            <div><dt class="micro">{{ $bn ? 'পেমেন্টের সময়' : 'Payment timing' }}</dt><dd class="mt-1 text-[var(--muted)]">{{ $bn ? 'প্রকাশ করা হবে' : 'To be published' }}</dd></div>
+        </dl>
+    </x-ui.section>
+
     <x-ui.section tone="mist" align="center"
         :title="$bn ? 'ফ্রিল্যান্সার নয়, কোম্পানি হিসেবে নিয়োগ দিন' : 'Hire us as a company, not a freelancer'"
         :lead="$bn ? 'ডেল্টা চুক্তির পক্ষ। মান যাচাই ও ডেলিভারি আমাদের দায়িত্ব।' : 'Delta is the contract party. We check the quality and manage the delivery.'">
         <div class="flex flex-wrap justify-center gap-3">
             <x-ui.button :href="$hire">{{ $bn ? 'নির্দিষ্ট কোটেশন নিন' : 'Get a fixed quote' }}</x-ui.button>
             <x-ui.button :href="$join" variant="secondary">{{ $bn ? 'ট্যালেন্ট হিসেবে যোগ দিন' : 'Join as talent' }}</x-ui.button>
+        </div>
+    </x-ui.section>
+
+    {{-- Coming next: not live, so dashed with hollow squares. --}}
+    <x-ui.section>
+        <div class="flex flex-wrap items-center gap-4 border-2 border-dashed border-[var(--border)] p-6">
+            <span class="flex gap-1" aria-hidden="true">@for($i = 0; $i < 5; $i++)<i class="block size-3 shadow-[inset_0_0_0_1.5px_var(--px-off)]"></i>@endfor</span>
+            <p class="font-semibold text-[var(--heading)]">{{ $bn ? 'আসছে: মাসিক ভিত্তিতে নির্দিষ্ট টিম নিয়োগ' : 'Coming next: hire a dedicated team monthly' }}</p>
         </div>
     </x-ui.section>
 </x-layouts.public>
