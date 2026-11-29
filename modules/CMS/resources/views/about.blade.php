@@ -108,7 +108,7 @@
         @if($founder)
             <div class="card grid overflow-hidden md:grid-cols-[minmax(0,22rem)_1fr]">
                 <div class="portrait">
-                    @if($photoOf($founder))<img src="{{ $photoOf($founder) }}" alt="{{ $nameOf($founder) }}" width="960" height="1200" decoding="async">@endif
+                    @if($photoOf($founder))<img src="{{ $photoOf($founder) }}" alt="{{ $nameOf($founder) }}" width="960" height="1200" loading="lazy" decoding="async">@endif
                 </div>
                 <div class="flex flex-col justify-center p-8 md:p-12">
                     <p class="text-h2 leading-tight text-[var(--heading)]"><span class="person-name">{{ $nameOf($founder) }}</span></p>
