@@ -152,6 +152,29 @@
     color-scheme: dark;
 }
 
+/* Proof-pixel tokens (Creative Upgrade "hollow until proven, solid once proven").
+   Done marks on navy/night use green-400 (4.6:1 on #0A1F4E, passes 3:1 for marks); green-300 awaits owner approval. */
+:root {
+    --px-on: var(--color-ink-900);
+    --px-off: var(--color-ink-400);
+    --px-done: var(--color-green-600);
+    --hollow-fill: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+        --px-on: var(--color-paper);
+        --px-off: rgb(220 232 247 / 0.6);
+        --px-done: var(--color-green-400);
+        --hollow-fill: var(--color-night);
+    }
+}
+:root[data-theme='dark'] {
+    --px-on: var(--color-paper);
+    --px-off: rgb(220 232 247 / 0.6);
+    --px-done: var(--color-green-400);
+    --hollow-fill: var(--color-night);
+}
+
 @layer base {
     html {
         -webkit-font-smoothing: antialiased;
@@ -242,7 +265,12 @@
         --muted: var(--color-mist);
         --border: rgb(220 232 247 / 0.16);
         --link: var(--color-mist);
+        --px-on: var(--color-paper);
+        --px-off: rgb(220 232 247 / 0.6);
+        --px-done: var(--color-green-400);
+        --hollow-fill: var(--color-ink-900);
     }
+    .tone-mist { --hollow-fill: var(--surface-alt); }
 
     .measure { max-width: var(--container-measure); }
 
@@ -280,6 +308,14 @@
 
     /* Signature: the single red full stop at the end of every H1. */
     .full-stop { color: var(--color-signal); }
+
+    /* Hollow (outlined) type: things that only sound good. Solid = proven. */
+    .hollow { color: var(--muted); }
+    @supports ((-webkit-text-stroke: 1px black) and (paint-order: stroke fill)) {
+        .hollow { color: var(--hollow-fill); -webkit-text-stroke: max(2px, 0.04em) var(--heading); paint-order: stroke fill; }
+    }
+    :lang(bn) .hollow { color: var(--muted); -webkit-text-stroke: 0; }
+    @media (forced-colors: active) { .hollow { color: CanvasText; -webkit-text-stroke: 0; } }
 
     /* Links in running text */
     .link {

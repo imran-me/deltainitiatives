@@ -23,6 +23,7 @@
     :display="! $bn"
     eyebrow="DELTA INITIATIVES · DHAKA"
     :title="$bn ? 'চমক নয়, কাজের আইডিয়া।' : 'Not the wow idea. The one that works.'"
+    :split="$bn ? null : 'The one that works.'"
     :lead="$bn
         ? 'আমরা সহজ, যুক্তিসঙ্গত আইডিয়া খুঁজি যা বাস্তব সমস্যার সমাধান করে, সেগুলো এমন মন্ত্রণালয় ও প্রতিষ্ঠানের কাছে নিয়ে যাই যারা তা বাস্তবায়ন করতে পারে, এবং এর পেছনের ট্যালেন্টদের কাজে ও আয়ে রাখি।'
         : 'We find simple, logical ideas that solve real problems, take them to the ministries and companies that can build them, and keep the talent behind them working and paid.'"
