@@ -14,27 +14,29 @@ class Round8Test extends TestCase
 
     public function test_eon_page_and_links(): void
     {
-        $this->get('/eon')->assertOk()->assertSee('How it works')->assertSee('<svg', false)
-            ->assertSee('topic=eon-pilot', false)->assertSee('Join the pilot');
-        $this->get('/')->assertOk()->assertSee(route('eon'), false);
-        $this->get(route('public-ideas.index'))->assertOk()->assertSee(route('eon'), false);
+        $this->get('/eon')->assertStatus(301)->assertRedirect('/impact/eon');
+        $this->get('/impact/eon')->assertOk()->assertSee('How it works')->assertSee('<svg', false)
+            ->assertSee(route('hire', ['service' => 'custom-systems-erp']), false)->assertSee('Join the pilot');
     }
 
     public function test_pilot_link_preselects_service(): void
     {
-        $this->get(route('partners', ['service' => 'business-systems', 'topic' => 'eon-pilot']))->assertOk()
-            ->assertSee('join the EON pilot')->assertSee('<option value="business-systems" selected', false);
-        $this->get(route('partners', ['service' => 'bogus']))->assertOk()
-            ->assertSee('<option value="business-systems" selected', false);
+        $slug = \Modules\CMS\Models\Service::query()->where('slug', 'custom-systems-erp')->value('slug');
+        $this->assertSame('custom-systems-erp', $slug);
+        $this->get(route('hire', ['service' => $slug]))->assertOk()
+            ->assertSee('<option value="custom-systems-erp" selected', false);
+        $this->get(route('hire', ['service' => 'bogus']))->assertOk()
+            ->assertDontSee('value="bogus"', false);
     }
 
     public function test_article_has_toc_share_author_and_neighbours(): void
     {
+        Article::query()->update(['is_demo' => false]); // demo articles are never public
         $article = Article::query()->visible()->orderBy('published_at')->first();
         $r = $this->get(route('insights.show', $article))->assertOk();
-        $r->assertSee('class="toc-box"', false)->assertSee('linkedin.com/sharing', false)
+        $r->assertSee('aria-label="Contents"', false)->assertSee('linkedin.com/sharing', false)
             ->assertSee('facebook.com/sharer', false)->assertSee('twitter.com/intent', false)
-            ->assertSee('data-copy-link', false)->assertSee('author-card', false);
+            ->assertSee('data-copy-link', false)->assertSee($article->author_name);
         $r->assertDontSee('platform.twitter.com', false);
         if (Article::query()->visible()->count() > 1) {
             $r->assertSee('rel="next"', false);

@@ -14,7 +14,7 @@ class Round9Test extends TestCase
     {
         $this->seed();
         $xml = $this->get('/sitemap.xml')->assertOk()->getContent();
-        foreach (['/eon', '/gallery', '/careers', '/bn/services', '/bn/eon'] as $p) {
+        foreach (['/impact', '/hackathons', '/talent/join', '/bn/services', '/bn/talent'] as $p) {
             $this->assertStringContainsString($p.'<', $xml, $p);
         }
         $this->assertStringNotContainsString('/search', $xml);
@@ -35,8 +35,8 @@ class Round9Test extends TestCase
     public function test_breadcrumb_jsonld_and_org_only_on_home(): void
     {
         $this->seed();
-        $this->get('/careers')->assertOk()->assertSee('BreadcrumbList', false)->assertDontSee('ResearchOrganization', false);
-        $this->get('/')->assertSee('ResearchOrganization', false);
+        $this->get('/hackathons')->assertOk()->assertSee('BreadcrumbList', false)->assertDontSee('ProfessionalService', false);
+        $this->get('/')->assertSee('ProfessionalService', false);
     }
 
     public function test_bangla_parity_pages_and_hreflang(): void
@@ -46,15 +46,15 @@ class Round9Test extends TestCase
             $this->get($p)->assertOk()->assertSee('lang="bn"', false)->assertSee('hreflang="en"', false);
         }
         $this->get('/services')->assertSee('hreflang="bn"', false);
-        $this->get('/eon')->assertSee('hreflang="bn"', false);
         $this->get('/feed')->assertSee('hreflang="bn"', false);
     }
 
-    public function test_careers_press_contact_render(): void
+    public function test_careers_press_redirect_and_contact_renders(): void
     {
         $this->seed();
-        $this->get('/careers')->assertOk()->assertSee('no advertised vacancies', false);
-        $this->get('/press')->assertOk()->assertSee('delta-logo.svg', false);
+        $this->get('/careers')->assertStatus(301)->assertRedirect('/talent/join');
+        $this->get('/press')->assertStatus(301)->assertRedirect('/about');
+        $this->get('/talent/join')->assertOk();
         $this->get('/contact')->assertOk()->assertSee('name="topic"', false);
     }
 
