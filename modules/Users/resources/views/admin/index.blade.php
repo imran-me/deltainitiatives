@@ -1,5 +1,7 @@
 <x-admin::layout title="Users & roles">
     <x-admin::page-header title="Users & roles" description="Every reviewer and team member has their own account — passwords are never shared. Deactivate accounts instead of deleting them so the audit trail stays intact.">
+        @php($pendingCount = \Modules\Users\Models\User::query()->where('approval_status', 'pending')->count())
+        <x-button :variant="$pendingCount ? 'dark' : 'outline'" size="sm" icon-left="inbox" :href="route('admin.users.requests')">Access requests{{ $pendingCount ? " ($pendingCount)" : '' }}</x-button>
         <x-button variant="dark" size="sm" icon-left="user-plus" :href="route('admin.users.create')">Add user</x-button>
     </x-admin::page-header>
 

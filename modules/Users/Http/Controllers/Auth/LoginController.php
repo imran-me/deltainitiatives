@@ -35,6 +35,16 @@ class LoginController extends Controller
             'is_active' => true,
         ];
 
+        // Right password on a self-registered account that is not approved yet: say so plainly.
+        $waiting = \Modules\Users\Models\User::query()->where('email', $attempt['email'])->whereIn('approval_status', ['pending', 'rejected'])->first();
+        if ($waiting && \Illuminate\Support\Facades\Hash::check($attempt['password'], $waiting->password)) {
+            throw ValidationException::withMessages([
+                'email' => $waiting->isPending()
+                    ? 'Your account is waiting for approval. You will get an e-mail as soon as an admin approves it.'
+                    : 'Your access request was not approved. Please contact the Delta Initiatives team.',
+            ]);
+        }
+
         if (! Auth::attempt($attempt, $request->boolean('remember'))) {
             throw ValidationException::withMessages([
                 'email' => 'Those details do not match an active account.',

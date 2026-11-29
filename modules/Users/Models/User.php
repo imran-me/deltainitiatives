@@ -19,7 +19,28 @@ class User extends Authenticatable
 
     protected $fillable = [
         'name', 'email', 'password', 'role', 'title', 'is_active', 'must_change_password',
+        'phone', 'approval_status', 'requested_role', 'request_note', 'reviewed_by', 'reviewed_at', 'review_note',
     ];
+
+    /** Roles a person may ask for on the public "Request access" form. */
+    public const REQUESTABLE_ROLES = ['member', 'board_director', 'editor', 'reviewer', 'community'];
+
+    public function reviewer(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(self::class, 'reviewed_by');
+    }
+
+    public function isPending(): bool
+    {
+        return $this->approval_status === 'pending';
+    }
+
+    /** Can $approver approve / assign this role? (protected roles need a Super Admin) */
+    public static function canAssign(User $approver, string $role): bool
+    {
+        return $approver->isSuperAdmin()
+            || ($approver->hasPermission('users.manage') && ! in_array($role, config('users.protected_roles', []), true));
+    }
 
     protected $hidden = ['password', 'remember_token'];
 
@@ -29,6 +50,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'last_login_at' => 'datetime',
             'last_seen_at' => 'datetime',
+            'reviewed_at' => 'datetime',
             'password' => 'hashed',
             'is_active' => 'boolean',
             'must_change_password' => 'boolean',

@@ -14,11 +14,12 @@ class UserManagementTest extends TestCase
 
     public function test_only_users_with_users_manage_can_open_user_management(): void
     {
-        foreach (['admin', 'reviewer', 'editor', 'community'] as $role) {
+        foreach (['reviewer', 'editor', 'community', 'member'] as $role) {
             $this->asRole($role)->get('/admin/users')->assertForbidden();
         }
 
         $this->asRole('super_admin')->get('/admin/users')->assertOk()->assertSee('Users &amp; roles', false);
+        $this->asRole('admin')->get('/admin/users')->assertOk();
     }
 
     public function test_super_admin_invites_a_reviewer_with_their_own_account(): void

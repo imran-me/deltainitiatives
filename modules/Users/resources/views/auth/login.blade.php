@@ -9,5 +9,6 @@
         <x-form.checkbox name="remember">Keep me signed in on this device</x-form.checkbox>
         <x-turnstile />
         <x-button variant="dark" class="w-full" icon="arrow-right" data-loading-text="Signing in…">Sign in</x-button>
+        <p class="text-center text-sm text-navy-600">New to the team? <a href="{{ route('admin.register') }}" class="font-semibold text-river-700 hover:underline">Request access</a></p>
     </form>
 </x-admin::auth-layout>

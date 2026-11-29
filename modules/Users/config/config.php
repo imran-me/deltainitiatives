@@ -41,7 +41,7 @@ return [
     /*
     | Only a Super Admin can create, edit, promote to, deactivate or reset these roles.
     */
-    'protected_roles' => ['super_admin', 'board_director'],
+    'protected_roles' => ['super_admin', 'admin', 'board_director'],
 
     'roles' => [
         'super_admin' => [
