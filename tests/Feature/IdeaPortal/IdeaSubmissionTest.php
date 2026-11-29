@@ -34,17 +34,15 @@ class IdeaSubmissionTest extends TestCase
     {
         $this->get(route('ideas.create'))
             ->assertOk()
-            ->assertSee('Submit an Idea')
-            ->assertSee('Your idea stays yours.')
+            ->assertSee('Bring us an idea that works')
             ->assertSee('name="agreement"', false)
-            ->assertSee('Climate &amp; Water Resilience', false)
             ->assertSee('hreflang="bn"', false);
 
         $this->get(route('bn.ideas.create'))
             ->assertOk()
             ->assertSee('<html lang="bn">', false)
             ->assertSee('আইডিয়া জমা দিন')
-            ->assertSee('আপনার আইডিয়া আপনারই থাকবে।')
+            ->assertSee('কাজের আইডিয়াটি নিয়ে আসুন')
             ->assertSee(route('bn.ideas.store'), false);
     }
 
@@ -144,8 +142,8 @@ class IdeaSubmissionTest extends TestCase
 
     public function test_required_answers_are_validated(): void
     {
-        $this->post(route('ideas.store'), $this->formPayload(['problem' => 'Too short', 'stage' => 'nonsense', 'lead_email' => 'not-an-email']))
-            ->assertSessionHasErrors(['problem', 'stage', 'lead_email']);
+        $this->post(route('ideas.store'), $this->formPayload(['problem' => 'Too short', 'cost_to_try' => '', 'lead_email' => 'not-an-email']))
+            ->assertSessionHasErrors(['problem', 'cost_to_try', 'lead_email']);
 
         $this->assertSame(0, IdeaSubmission::query()->count());
     }
@@ -214,14 +212,14 @@ class IdeaSubmissionTest extends TestCase
     {
         $idea = $this->makeIdea();
 
-        $this->get(route('ideas.verify'))->assertOk()->assertSee('Verify an idea receipt');
+        $this->get(route('ideas.verify'))->assertOk()->assertSee('Check a receipt');
 
         $this->post(route('ideas.verify.check'), ['code' => strtolower($idea->code), 'fingerprint' => strtoupper($idea->fingerprint)] + $this->formProtection())
             ->assertRedirect(route('ideas.verify'));
-        $this->get(route('ideas.verify'))->assertSee('Receipt verified')->assertDontSee($idea->title);
+        $this->get(route('ideas.verify'))->assertSee('Fingerprint matches this record.')->assertDontSee($idea->title);
 
         $this->post(route('ideas.verify.check'), ['code' => $idea->code, 'fingerprint' => str_repeat('a', 64)] + $this->formProtection());
-        $this->get(route('ideas.verify'))->assertSee('No match');
+        $this->get(route('ideas.verify'))->assertSee('Fingerprint does not match this record.');
     }
 
     public function test_failed_notifications_are_retried_by_the_command(): void
