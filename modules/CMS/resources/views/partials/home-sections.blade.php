@@ -44,15 +44,14 @@
                 @if($caseStudy)
                     <x-ui.case-card :case="$caseStudy" :number="1" heading="p" />
                 @endif
-                <div class="card p-6">
-                    <p class="micro">{{ $bn ? 'রিয়েল-প্রবলেম টেস্ট' : 'REAL-PROBLEM TEST' }}</p>
-                    <p class="mt-3 text-h3">{{ $bn ? 'পাঁচটি প্রশ্ন, প্রতিটি ২০ নম্বর।' : 'Five questions, 20 points each.' }}</p>
-                    <p class="mt-2">{{ $bn ? 'চমকের জন্য: ০ নম্বর।' : 'Wow factor: 0 points.' }}</p>
-                    <a href="{{ url('/ideas/how-we-judge') }}" class="link mt-4 inline-flex min-h-11 items-center">{{ $bn ? 'আমরা কীভাবে বিচার করি' : 'See how we judge' }} <span aria-hidden="true" class="ml-1">→</span></a>
-                </div>
             </div>
         @endif
     </x-slot:aside>
+    @unless($hasIdeas)
+        <x-slot:below>
+            @include('cms::partials.home-test-strip')
+        </x-slot:below>
+    @endunless
 </x-ui.page-hero>
 
 {{-- 2. Wow vs Works --}}

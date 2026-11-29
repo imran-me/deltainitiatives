@@ -46,4 +46,10 @@
             <div>{{ $aside }}</div>
         @endif
     </div>
+    @isset($below)
+        @if(trim((string) $below) !== '')
+            {{-- Slot "below": full width under the hero grid (e.g. the home Real-Problem Test strip). --}}
+            <div class="wrap">{{ $below }}</div>
+        @endif
+    @endisset
 </section>

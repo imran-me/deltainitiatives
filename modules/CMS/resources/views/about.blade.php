@@ -103,12 +103,11 @@
             $rest = $members->reject(fn ($m) => $m === $founder)->values();
         @endphp
 
-        {{-- Founder block: duotone portrait with the earned green wedge, the thesis beside it --}}
+        {{-- Founder block: full-colour portrait (never greyscale or ribbons on people), the thesis beside it --}}
         @if($founder)
             <div class="card grid overflow-hidden md:grid-cols-[minmax(0,22rem)_1fr]">
                 <div class="portrait">
                     @if($photoOf($founder))<img src="{{ $photoOf($founder) }}" alt="{{ $nameOf($founder) }}" width="600" height="600" loading="lazy" decoding="async">@endif
-                    <span class="wedge" aria-hidden="true"></span>
                 </div>
                 <div class="flex flex-col justify-center p-8 md:p-12">
                     <p class="text-h2 leading-tight text-[var(--heading)]">{{ $bn ? '“চমক নয়, কাজের আইডিয়া।”' : '“Not the wow idea. The one that works.”' }}</p>
@@ -121,7 +120,7 @@
             </div>
         @endif
 
-        {{-- The rest of the team: duotone portraits, hollow monograms until a consented photo exists --}}
+        {{-- The rest of the team: full-colour portraits, hollow monograms until a consented photo exists --}}
         @if($rest->isNotEmpty())
             <ul class="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" role="list">
                 @foreach($rest as $member)
