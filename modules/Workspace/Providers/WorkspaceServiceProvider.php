@@ -59,6 +59,8 @@ class WorkspaceServiceProvider extends ModuleServiceProvider
         AdminNav::add(['group' => 'Workspace', 'label' => 'Messages', 'route' => 'admin.messages.index', 'active' => 'admin.messages.*',
             'icon' => 'messages-square', 'permission' => 'messages.use', 'order' => 10,
             'badge' => fn () => ($u = auth()->user()) ? Messenger::unreadTotal($u) : 0]);
+        AdminNav::add(['group' => 'Workspace', 'label' => 'Group spaces', 'route' => 'admin.spaces.index', 'active' => 'admin.spaces.*',
+            'icon' => 'users-round', 'permission' => 'tasks.use', 'order' => 15]);
         AdminNav::add(['group' => 'Workspace', 'label' => 'Task boards', 'route' => 'admin.boards.index', 'active' => 'admin.boards.*',
             'icon' => 'columns', 'permission' => 'tasks.use', 'order' => 20]);
         AdminNav::add(['group' => 'Workspace', 'label' => 'My tasks', 'route' => 'admin.tasks.mine', 'active' => 'admin.tasks.*',

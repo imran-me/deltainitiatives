@@ -56,6 +56,15 @@ Route::middleware('can:messages.use')->prefix('messages')->name('messages.')->gr
     Route::get('m/{message}/attachment', [MessageController::class, 'attachment'])->whereNumber('message')->name('attachment');
 });
 
+// Group spaces (team = chat + board + members).
+Route::middleware(['can:tasks.use', 'can:messages.use'])->prefix('spaces')->name('spaces.')->group(function () {
+    Route::get('/', [\Modules\Workspace\Http\Controllers\SpaceController::class, 'index'])->name('index');
+    Route::post('/', [\Modules\Workspace\Http\Controllers\SpaceController::class, 'store'])->name('store');
+    Route::get('{space}', [\Modules\Workspace\Http\Controllers\SpaceController::class, 'show'])->whereNumber('space')->name('show');
+    Route::post('{space}/members', [\Modules\Workspace\Http\Controllers\SpaceController::class, 'addMember'])->whereNumber('space')->name('members.store');
+    Route::delete('{space}/members/{user}', [\Modules\Workspace\Http\Controllers\SpaceController::class, 'removeMember'])->whereNumber('space')->whereNumber('user')->name('members.destroy');
+});
+
 // Task boards.
 Route::middleware('can:tasks.use')->group(function () {
     Route::get('boards', [BoardController::class, 'index'])->name('boards.index');
