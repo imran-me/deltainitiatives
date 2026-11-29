@@ -33,9 +33,10 @@ class SecurityAndSeoTest extends TestCase
 
     public function test_pages_have_seo_metadata_and_structured_data(): void
     {
-        $this->get('/research')
+        $this->get('/research')->assertStatus(301)->assertRedirect('/ideas'); // research folded into Ideas
+        $this->get('/hackathons')
             ->assertOk()
-            ->assertSee('<title>Research · Delta Initiatives</title>', false)
+            ->assertSee('Delta Initiatives</title>', false)
             ->assertSee('<link rel="canonical"', false)
             ->assertSee('property="og:image"', false)
             ->assertSee('BreadcrumbList', false);
@@ -55,10 +56,11 @@ class SecurityAndSeoTest extends TestCase
         $this->get('/robots.txt')->assertOk()->assertSee('Disallow: /');
     }
 
-    public function test_settings_override_defaults_and_are_used_in_the_footer(): void
+    public function test_settings_override_defaults_and_are_used_on_the_contact_page(): void
     {
         app(SettingsService::class)->set(['contact_phone' => '+880 1700 000000']);
 
-        $this->get('/about')->assertSee('+880 1700 000000');
+        // The phone number now lives on the contact page and in the Organization JSON-LD.
+        $this->get('/contact')->assertSee('+880 1700 000000');
     }
 }
