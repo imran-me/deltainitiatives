@@ -35,17 +35,17 @@
                     <span class="block size-14 shadow-[inset_0_0_0_2px_var(--px-off)]"></span>
                     <figcaption class="mt-2 text-sm font-semibold text-[var(--heading)]">You</figcaption>
                 </div>
-                <div class="flex flex-col items-center px-1 sm:mt-6 sm:w-24">
+                <div class="flex flex-col items-center px-1 sm:mt-6 sm:w-28">
                     <span class="block h-8 w-px bg-[var(--heading)] sm:h-px sm:w-full"></span>
-                    <span class="micro mt-1 whitespace-nowrap">One contract</span>
+                    <span class="micro mt-1 whitespace-nowrap px-2">One contract</span>
                 </div>
                 <div class="flex flex-col items-center">
-                    <span class="block size-20 bg-[var(--px-on)]"></span>
+                    <span class="grid size-20 place-items-center bg-[var(--px-on)]"><span class="grid size-14 place-items-center bg-white"><x-delta-mark loading="lazy" class="size-10 w-auto" /></span></span>
                     <span class="mt-2 text-sm font-semibold text-[var(--heading)]">Delta Initiatives</span>
                 </div>
-                <div class="flex flex-col items-center px-1 sm:mt-9 sm:w-24">
+                <div class="flex flex-col items-center px-1 sm:mt-9 sm:w-28">
                     <span class="block h-8 w-0 border-l border-dotted border-[var(--heading)] sm:h-0 sm:w-full sm:border-l-0 sm:border-t-2"></span>
-                    <span class="micro mt-1 whitespace-nowrap">Many hands</span>
+                    <span class="micro mt-1 whitespace-nowrap px-2">Many hands</span>
                 </div>
                 <div class="flex flex-col items-center">
                     <span class="grid grid-cols-3 gap-1">@for($i = 0; $i < 9; $i++)<i class="block size-4 bg-[var(--px-on)]"></i>@endfor</span>
