@@ -27,6 +27,23 @@ class TaskController extends Controller
 {
     public function __construct(protected Notifier $notifier) {}
 
+    /**
+     * Bell + push to everyone involved in a task (assignees and its creator) when SOMEONE ELSE
+     * changes it. $skip = users already told something more specific (e.g. "assigned to you").
+     */
+    protected function notifyChange(Task $task, User $actor, string $what, iterable $skip = []): void
+    {
+        $skipIds = collect($skip)->map(fn ($u) => $u instanceof User ? $u->id : (int) $u)->all();
+        $people = $task->assignees()->get()->push($task->creator)->filter()
+            ->unique('id')->reject(fn (User $u) => $u->is($actor) || in_array($u->id, $skipIds, true));
+        if ($people->isEmpty()) {
+            return;
+        }
+        $board = $task->board;
+        $this->notifier->sendMany($people, 'task', "{$actor->name} {$what}", "DLT-{$task->id} · {$task->title} ({$board->name})",
+            route('admin.boards.show', [$board, 'task' => $task->id]));
+    }
+
     /** Inline edit from a board card (EON-style dropdowns): one field at a time, JSON back. */
     public function field(Request $request, Task $task): JsonResponse
     {
@@ -43,16 +60,19 @@ class TaskController extends Controller
                 abort_unless(array_key_exists((string) $value, Task::PRIORITIES), 422);
                 $task->update(['priority' => $value]);
                 $task->log($request->user(), 'Set priority to '.Task::PRIORITIES[$value]);
+                $this->notifyChange($task, $request->user(), 'set priority to '.Task::PRIORITIES[$value]);
                 break;
             case 'due_date':
                 $date = $value ? \Illuminate\Support\Carbon::parse((string) $value)->toDateString() : null;
                 $task->update(['due_date' => $date]);
                 $task->log($request->user(), $date ? "Set due date to {$date}" : 'Cleared the due date');
+                $this->notifyChange($task, $request->user(), $date ? 'set the due date to '.$task->due_date->format('j M') : 'cleared the due date');
                 break;
             case 'title':
                 $title = trim((string) $value);
                 abort_if($title === '' || mb_strlen($title) > 255, 422);
                 $task->update(['title' => $title]);
+                $this->notifyChange($task, $request->user(), 'renamed a task');
                 break;
             case 'labels':
                 $labels = collect(is_array($value) ? $value : explode(',', (string) $value))
@@ -187,17 +207,23 @@ class TaskController extends Controller
         $moved && $task->log($request->user(), "Moved to {$column->name}");
         $task->log($request->user(), 'Updated the task');
         audit('task.updated', $task, "Updated task {$task->title}");
+        $this->notifyChange($task, $request->user(), $moved ? "moved a task to {$column->name}" : 'updated a task', $added);
 
         return redirect()->route('admin.boards.show', [$board, 'task' => $task->id])->with('success', 'Task saved.');
     }
 
-    public function destroy(Task $task): RedirectResponse
+    public function destroy(Request $request, Task $task): RedirectResponse|JsonResponse
     {
         Gate::authorize('view', $task->board);
         $board = $task->board;
+        $this->notifyChange($task, $request->user(), 'deleted a task');
         $task->attachments->each(fn ($a) => Storage::delete($a->path));
         $task->delete();
         audit('task.deleted', null, "Deleted task {$task->title}", ['board' => $board->id]);
+
+        if ($request->wantsJson()) {
+            return response()->json(['ok' => true]);
+        }
 
         return redirect()->route('admin.boards.show', $board)->with('success', 'Task deleted.');
     }
@@ -233,6 +259,7 @@ class TaskController extends Controller
         if ($from->id !== $column->id) {
             $task->log($request->user(), "Moved from {$from->name} to {$column->name}");
             audit('task.moved', $task, "Moved task {$task->title} to {$column->name}", ['from' => $from->name, 'to' => $column->name]);
+            $this->notifyChange($task, $request->user(), $column->is_done ? 'completed a task' : "moved a task to {$column->name}");
         }
 
         return response()->json(['ok' => true]);
@@ -247,11 +274,15 @@ class TaskController extends Controller
         return $this->back($task);
     }
 
-    public function toggleChecklist(TaskChecklistItem $item): RedirectResponse
+    public function toggleChecklist(Request $request, TaskChecklistItem $item): RedirectResponse
     {
         $task = Task::query()->findOrFail($item->task_id);
         Gate::authorize('view', $task->board);
         $item->update(['is_done' => ! $item->is_done]);
+        if ($item->is_done) {
+            $task->log($request->user(), "Finished sub-task: {$item->title}");
+            $this->notifyChange($task, $request->user(), 'finished a sub-task: '.Str::limit($item->title, 60));
+        }
 
         return $this->back($task);
     }
@@ -279,7 +310,8 @@ class TaskController extends Controller
 
         $preview = Mentions::plain($comment->body);
         $this->notifier->sendMany($mentioned, 'mention', "{$request->user()->name} mentioned you on a task", "{$task->title}: {$preview}", $url);
-        $this->notifier->sendMany($task->assignees->reject(fn ($u) => $u->is($request->user()))->diff($mentioned), 'task', "New comment on {$task->title}", $preview, $url);
+        $this->notifier->sendMany($task->assignees->push($task->creator)->filter()->unique('id')
+            ->reject(fn ($u) => $u->is($request->user()) || $mentioned->contains('id', $u->id)), 'task', "{$request->user()->name} commented on {$task->title}", $preview, $url);
 
         return $this->back($task);
     }
@@ -295,6 +327,7 @@ class TaskController extends Controller
             'name' => Str::limit($file->getClientOriginalName(), 200, ''), 'size' => $file->getSize(),
         ]);
         $task->log($request->user(), 'Attached '.$file->getClientOriginalName());
+        $this->notifyChange($task, $request->user(), 'attached a file: '.Str::limit($file->getClientOriginalName(), 50));
 
         return $this->back($task);
     }

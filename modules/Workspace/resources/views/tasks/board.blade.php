@@ -82,6 +82,69 @@
         </div>
     </div>
 
+    {{-- View switch: Kanban | People (who is working on what) --}}
+    <div class="mb-3 inline-flex rounded-md border border-gray-300 bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Board view">
+        <button type="button" data-board-view="kanban" aria-pressed="true" class="rounded px-3 py-1.5 text-gray-600 hover:bg-gray-100 aria-pressed:bg-gray-800 aria-pressed:text-white">Kanban</button>
+        <button type="button" data-board-view="people" aria-pressed="false" class="rounded px-3 py-1.5 text-gray-600 hover:bg-gray-100 aria-pressed:bg-gray-800 aria-pressed:text-white">People · who is doing what</button>
+    </div>
+
+    @php
+        $allTasks = $board->columns->flatMap(fn ($c) => $c->tasks->map(fn ($t) => ['task' => $t, 'column' => $c]));
+        $byPerson = $board->members->map(fn ($m) => [
+            'user' => $m,
+            'items' => $allTasks->filter(fn ($row) => $row['task']->assignees->contains('id', $m->id))->values(),
+        ])->sortByDesc(fn ($g) => $g['items']->reject(fn ($r) => $r['column']->is_done)->count())->values();
+        $unassigned = $allTasks->filter(fn ($row) => $row['task']->assignees->isEmpty())->values();
+        $accentFor = $board->columns->values()->mapWithKeys(fn ($c, $i) => [$c->id => $kbcAccent($c, $i)]);
+    @endphp
+    <div id="people-view" class="hidden space-y-4 pb-6">
+        @foreach($byPerson->push(['user' => null, 'items' => $unassigned]) as $group)
+            @continue(! $group['user'] && $group['items']->isEmpty())
+            @php
+                $open = $group['items']->reject(fn ($r) => $r['column']->is_done);
+                $done = $group['items']->count() - $open->count();
+                $overdue = $open->filter(fn ($r) => $r['task']->isOverdue())->count();
+            @endphp
+            <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
+                <header class="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
+                    @if($group['user'])
+                        <span class="relative grid size-10 place-items-center rounded-full bg-indigo-500 text-xs font-semibold text-white">{{ initials($group['user']->name) }}
+                            <span class="absolute -bottom-0.5 -right-0.5 size-3 rounded-full ring-2 ring-white {{ $group['user']->last_seen_at && $group['user']->last_seen_at->gt(now()->subMinutes(5)) ? 'bg-emerald-500' : 'bg-gray-300' }}"></span></span>
+                        <div class="min-w-0"><p class="font-semibold text-gray-900">{{ $group['user']->name }}</p><p class="text-xs text-gray-500">{{ $group['user']->title ?: $group['user']->roleLabel() }}</p></div>
+                    @else
+                        <span class="grid size-10 place-items-center rounded-full bg-gray-200 text-gray-500"><svg class="size-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg></span>
+                        <div><p class="font-semibold text-gray-900">Not assigned yet</p><p class="text-xs text-gray-500">Pick these up or assign them</p></div>
+                    @endif
+                    <div class="ml-auto flex gap-2 text-xs font-semibold">
+                        <span class="rounded-full bg-blue-50 px-2.5 py-1 text-blue-700">{{ $open->count() }} open</span>
+                        <span class="rounded-full bg-green-50 px-2.5 py-1 text-green-700">{{ $done }} done</span>
+                        @if($overdue)<span class="rounded-full bg-red-50 px-2.5 py-1 text-red-700">{{ $overdue }} overdue</span>@endif
+                    </div>
+                </header>
+                @if($group['items']->isEmpty())
+                    <p class="px-4 py-4 text-sm text-gray-400">Nothing assigned.</p>
+                @else
+                    <ul class="divide-y divide-gray-100" role="list">
+                        @foreach($group['items']->sortBy(fn ($r) => [$r['column']->is_done ? 1 : 0, $r['task']->due_date?->timestamp ?? PHP_INT_MAX]) as $row)
+                            @php [$pl, $pc] = $prio[$row['task']->priority] ?? $prio['normal']; @endphp
+                            <li>
+                                <button type="button" data-people-open="{{ $row['task']->id }}" class="flex w-full flex-wrap items-center gap-3 px-4 py-2.5 text-left hover:bg-gray-50">
+                                    <span class="w-1 self-stretch rounded-full" style="background: {{ $accentFor[$row['column']->id] }}"></span>
+                                    <span class="w-16 shrink-0 font-mono text-[11px] text-gray-400">DLT-{{ $row['task']->id }}</span>
+                                    <span @class(['min-w-40 flex-1 text-sm font-medium text-gray-900', 'line-through text-gray-400' => $row['column']->is_done])>{{ $row['task']->title }}</span>
+                                    <span class="rounded-md px-2 py-0.5 text-[11px] font-semibold text-white" style="background: {{ $accentFor[$row['column']->id] }}">{{ $row['column']->name }}</span>
+                                    <span class="w-16 text-[11px] font-semibold {{ $pc }}">{{ $pl }}</span>
+                                    <span class="w-20 text-right text-[11px] {{ $row['task']->isOverdue() && ! $row['column']->is_done ? 'font-semibold text-red-600' : 'text-gray-500' }}">{{ $row['task']->due_date ? $row['task']->due_date->format('d M') : '—' }}</span>
+                                    @if($row['task']->assignees->count() > 1)<span class="text-[11px] text-gray-400" title="{{ $row['task']->assignees->pluck('name')->implode(', ') }}">+{{ $row['task']->assignees->count() - 1 }} with</span>@endif
+                                </button>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </section>
+        @endforeach
+    </div>
+
     {{-- BOARD: Kanban view --}}
     <div id="kanban" class="flex flex-1 items-start gap-4 overflow-x-auto pb-3" data-move-url="{{ route('admin.tasks.move') }}" data-open-task="{{ $openTask }}">
         @foreach($board->columns as $ci => $column)

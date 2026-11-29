@@ -535,6 +535,22 @@ function initKanban() {
         });
 
         $('[data-board-switch]')?.addEventListener('change', (e) => { location.href = e.target.value; });
+
+        /* Kanban | People view (remembered per browser) */
+        const peopleView = $('#people-view');
+        const setView = (v) => {
+            board.classList.toggle('hidden', v === 'people');
+            peopleView?.classList.toggle('hidden', v !== 'people');
+            $$('[data-board-view]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.boardView === v)));
+            localStorage.setItem('kb-view', v);
+        };
+        $$('[data-board-view]').forEach((b) => b.addEventListener('click', () => setView(b.dataset.boardView)));
+        if (localStorage.getItem('kb-view') === 'people') setView('people');
+        peopleView?.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-people-open]');
+            const card = b && $(`[data-task="${b.dataset.peopleOpen}"]`, board);
+            if (card) open(card.dataset.show, card.dataset.task);
+        });
         $$('[data-open-dialog]').forEach((b) => b.addEventListener('click', () => document.getElementById(b.dataset.openDialog)?.showModal()));
         $$('[data-dialog-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog')?.close()));
 
