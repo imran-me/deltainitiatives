@@ -20,7 +20,7 @@
             <x-admin::panel title="Programme Plan answers" description="The ten questions, exactly as submitted.">
                 <ol class="space-y-7" role="list">
                     @foreach($questions as $key => $question)
-                        @php($answer = $idea->answer($key))
+                        @php $answer = $idea->answer($key); @endphp
                         <li class="flex gap-4">
                             <span class="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-river-100 text-xs font-semibold text-river-800 tabular-nums">{{ $loop->iteration }}</span>
                             <div class="min-w-0 flex-1">
@@ -90,7 +90,7 @@
                     <form method="POST" action="{{ route('admin.ideas.score', $idea->code) }}" data-rubric data-guard class="space-y-6">
                         @csrf
                         @foreach($rubric as $key => $criterion)
-                            @php($current = (int) old("scores.{$key}", $myScore?->scores[$key] ?? 0))
+                            @php $current = (int) old("scores.{$key}", $myScore?->scores[$key] ?? 0); @endphp
                             <fieldset>
                                 <legend class="text-sm font-semibold text-navy-900">{{ $criterion['label'] }}</legend>
                                 <p class="mt-0.5 text-xs leading-relaxed text-navy-500">{{ $criterion['description'] }}</p>
@@ -139,7 +139,7 @@
                 <x-admin::panel title="Review status">
                     <ol class="mb-5 flex items-center gap-1" aria-label="Workflow">
                         @foreach(config('ideaportal.workflow') as $step)
-                            @php($reached = array_search($idea->status, config('ideaportal.workflow'), true) !== false && array_search($step, config('ideaportal.workflow'), true) <= array_search($idea->status, config('ideaportal.workflow'), true))
+                            @php $reached = array_search($idea->status, config('ideaportal.workflow'), true) !== false && array_search($step, config('ideaportal.workflow'), true) <= array_search($idea->status, config('ideaportal.workflow'), true); @endphp
                             <li class="flex-1">
                                 <span @class(['block h-1.5 rounded-full', 'bg-river-500' => $reached, 'bg-navy-100' => ! $reached])></span>
                                 <span @class(['mt-1.5 block text-[0.65rem] leading-tight', 'font-semibold text-navy-900' => $step === $idea->status, 'text-navy-400' => $step !== $idea->status])>{{ $statuses[$step]['label'] }}</span>
