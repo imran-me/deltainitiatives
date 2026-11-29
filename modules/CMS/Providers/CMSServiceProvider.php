@@ -61,7 +61,7 @@ class CMSServiceProvider extends ModuleServiceProvider
                 ['loc' => route('about'), 'changefreq' => 'monthly', 'priority' => 0.8],
             ];
 
-            foreach (['eon', 'careers', 'bn.home', 'bn.about', 'bn.research', 'bn.ideas.list', 'bn.insights', 'bn.people', 'bn.partners', 'bn.services.index', 'bn.eon'] as $name) {
+            foreach (['bn.home', 'bn.about', 'bn.services.index'] as $name) {
                 if (\Illuminate\Support\Facades\Route::has($name)) {
                     $entries[] = ['loc' => route($name), 'changefreq' => 'monthly', 'priority' => 0.6];
                 }

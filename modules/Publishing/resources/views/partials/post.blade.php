@@ -9,9 +9,8 @@
 @endphp
 <article class="post" id="post-{{ $post->id }}" data-post="{{ $post->id }}" data-react-url="{{ route('feed.react', $post) }}">
     <header class="post-h">
-        <span class="post-av" aria-hidden="true"><svg width="40" height="40" viewBox="0 0 40 40"><path d="M20 4 37 35H3Z" fill="none" stroke="#0B1F3A" stroke-width="3" stroke-linejoin="round"/><path d="M20 14v21M20 22l-8 13M20 22l8 13" stroke="#1FA2A6" stroke-width="2.4" stroke-linecap="round"/><circle cx="20" cy="12" r="2.6" fill="#C9A227"/></svg></span>
+        <span class="post-av" aria-hidden="true"><x-delta-mark class="size-10" /></span>
         <div><b>{{ $t("Delta Initiatives", "ডেল্টা ইনিশিয়েটিভস") }}</b><time datetime="{{ $post->published_at?->toIso8601String() }}" title="{{ bn_digits($post->published_at?->format("j M Y, H:i")) }}">{{ bn_digits($post->published_at?->diffForHumans()) }} · {{ localized_date($post->published_at) }}</time></div>
-        @if($post->is_demo)<span class="sample">{{ $t("Sample post", "নমুনা পোস্ট") }}</span>@endif
     </header>
     <x-publishing::picture :image="$post->image_key" :upload="$post->image_path" sizes="(max-width: 760px) 100vw, 640px" class="post-pic" />
     <div class="reacts" role="group" aria-label="{{ $t('Reactions', 'প্রতিক্রিয়া') }}">

@@ -7,7 +7,7 @@
     $isChecked = old() ? (bool) old($key) : $checked;
 @endphp
 <div {{ $attributes->only('class') }}>
-    <label for="{{ $id }}" class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-navy-700">
+    <label for="{{ $id }}" class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-[var(--text)]">
         <input type="checkbox" name="{{ $name }}" id="{{ $id }}" value="{{ $value }}" @checked($isChecked) @required($required)
             @if($hasError) aria-invalid="true" aria-describedby="{{ $id }}_error" @endif
             {{ $attributes->except(['class', 'id'])->merge(['class' => 'field-check mt-0.5']) }}>

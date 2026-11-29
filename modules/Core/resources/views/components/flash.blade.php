@@ -8,7 +8,7 @@
     $styles = [
         'success' => ['bg-river-50 ring-river-200 text-river-900', 'circle-check', 'text-river-600'],
         'error' => ['bg-red-50 ring-red-200 text-red-900', 'circle-alert', 'text-red-600'],
-        'warning' => ['bg-silt-100 ring-silt/40 text-silt-700', 'info', 'text-silt-700'],
+        'warning' => ['bg-mist-50 ring-ink-100 text-ink-900', 'info', 'text-ink-900'],
     ];
 @endphp
 @foreach($messages as $type => $message)

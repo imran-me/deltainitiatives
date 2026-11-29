@@ -62,7 +62,7 @@ class ProgrammesServiceProvider extends ModuleServiceProvider
         ]);
 
         $this->app->make(Sitemap::class)->add(function () {
-            $entries = [['loc' => route('programmes.index'), 'changefreq' => 'weekly', 'priority' => 0.8]];
+            $entries = [['loc' => route('hackathons.index'), 'changefreq' => 'weekly', 'priority' => 0.8]];
 
             foreach (Event::query()->published()->orderByDesc('starts_at')->get(['id', 'slug', 'updated_at']) as $event) {
                 $entries[] = [

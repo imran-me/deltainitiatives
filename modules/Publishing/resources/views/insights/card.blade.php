@@ -1,8 +1,13 @@
-<a class="ins art rv{{ ($big ?? false) ? ' bento-big' : '' }}" href="{{ route('insights.show', $article) }}">
-    <x-publishing::picture :image="$article->cover_key" :upload="$article->cover_path" sizes="(max-width: 760px) 100vw, 33vw" class="card-pic" />
-    <span class="type">{{ $article->categoryName() }}</span>
-    @if($article->status_label)<span @class(['tag', 'gold' => str_starts_with((string) $article->status_label, 'Published')])>{{ $article->status_label }}</span>@endif
-    <h3>{{ $article->title }}</h3>
-    <p>{{ \Illuminate\Support\Str::limit(implode(' ', $article->summaryLines()), 140) }}</p>
-    <p class="meta-line">{{ $article->minutes() }} min read @if($article->is_demo)· <span class="sample">Sample</span>@endif</p>
+{{-- One insight card. Vars: $article. --}}
+<a class="card card-link flex h-full flex-col overflow-hidden" href="{{ route('insights.show', $article) }}">
+    <x-publishing::picture :image="$article->cover_key" :upload="$article->cover_path" sizes="(max-width: 760px) 100vw, 33vw" class="aspect-[16/9] w-full object-cover" />
+    <div class="flex flex-1 flex-col p-6">
+        <div class="flex flex-wrap items-center gap-2">
+            <x-ui.chip :mono="true">{{ $article->categoryName() }}</x-ui.chip>
+            @if($article->status_label)<x-ui.chip tone="green">{{ $article->status_label }}</x-ui.chip>@endif
+        </div>
+        <h3 class="mt-4 text-h3">{{ $article->title }}</h3>
+        <p class="mt-3 flex-1 text-[var(--muted)]">{{ \Illuminate\Support\Str::limit(implode(' ', $article->summaryLines()), 140) }}</p>
+        <p class="micro mt-5" lang="en">{{ $article->minutes() }} min read</p>
+    </div>
 </a>

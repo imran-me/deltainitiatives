@@ -1,2 +1,0 @@
-{{-- Generated from the Delta v3 design by port.py. --}}
-<section class="sec"><div class="wrap"><div class="eyebrow">How protection works</div><div class="pstrip"><div class="pstep rv"><span class="pnum">1</span><b>Idea ID</b><code>DI-2026-0104</code></div><div class="pstep rv"><span class="pnum">2</span><b>Timestamp</b><code>2026-03-04T09:42:17Z</code></div><div class="pstep rv"><span class="pnum">3</span><b>SHA-256</b><code>0d7def8bc297474d…</code></div><div class="pstep rv"><span class="pnum">4</span><b>Receipt</b><code>emailed to you</code></div></div></div></section>

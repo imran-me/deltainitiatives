@@ -7,6 +7,13 @@ use Modules\Core\Http\Requests\PublicFormRequest;
 
 class PartnerInquiryRequest extends PublicFormRequest
 {
+    /** /partners audience tabs (spec section 5). Stored as a prefix on the inquiry message. */
+    public const AUDIENCES = [
+        'government' => 'Government',
+        'companies' => 'Companies',
+        'development' => 'Development partners',
+    ];
+
     protected function formRules(): array
     {
         return [
@@ -18,6 +25,7 @@ class PartnerInquiryRequest extends PublicFormRequest
             'website' => ['nullable', 'url:http,https', 'max:255'],
             'country' => ['nullable', 'string', 'max:80'],
             'partnership_type' => ['nullable', 'string', Rule::exists('partnership_types', 'slug')->where('is_published', true)],
+            'audience' => ['nullable', Rule::in(array_keys(self::AUDIENCES))],
             'message' => ['required', 'string', 'min:20', 'max:3000'],
             'consent' => ['accepted'],
         ];

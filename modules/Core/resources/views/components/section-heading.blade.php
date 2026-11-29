@@ -1,27 +1,15 @@
-{{-- Eyebrow + title + intro, the standard opener for every section. --}}
-@props([
-    'eyebrow' => null,
-    'title',
-    'intro' => null,
-    'align' => 'left',
-    'dark' => false,
-    'as' => 'h2',
-])
+{{--
+    RETIRED: use the eyebrow/title/lead props of <x-ui.section>. Alias kept for pages not yet migrated.
+    Props: eyebrow, title, intro, align (left|center), dark (ignored: tone comes from the section), as (heading tag, default h2).
+--}}
+@props(['eyebrow' => null, 'title', 'intro' => null, 'align' => 'left', 'dark' => false, 'as' => 'h2'])
 <div {{ $attributes->merge(['class' => ($align === 'center' ? 'mx-auto text-center ' : '').'max-w-3xl']) }} data-reveal>
     @if($eyebrow)
-        <p @class(['eyebrow', 'on-dark' => $dark])>{{ $eyebrow }}</p>
+        <p class="micro">{{ $eyebrow }}</p>
     @endif
-    <{{ $as }} @class([
-        'mt-4 text-3xl font-semibold tracking-[-0.025em] text-balance sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]',
-        'text-white' => $dark,
-        'text-navy-900' => ! $dark,
-    ])>{{ $title }}</{{ $as }}>
+    <{{ $as }} class="mt-3 text-h2">{{ $title }}</{{ $as }}>
     @if($intro)
-        <p @class([
-            'mt-5 text-lg leading-relaxed text-pretty',
-            'text-white/70' => $dark,
-            'text-navy-500' => ! $dark,
-        ])>{{ $intro }}</p>
+        <p @class(['lead mt-4', 'mx-auto' => $align === 'center'])>{{ $intro }}</p>
     @endif
     {{ $slot }}
 </div>

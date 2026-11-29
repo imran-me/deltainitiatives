@@ -29,7 +29,7 @@
 
         <div class="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-20">
             <div class="mx-auto w-full max-w-sm">
-                <a href="{{ route('home') }}" class="inline-flex text-navy-900 lg:hidden"><x-delta-mark class="h-10 w-auto" lines="#0B1F3A" /></a>
+                <a href="{{ route('home') }}" class="inline-flex text-navy-900 lg:hidden"><x-delta-mark class="h-10 w-auto" lines="#0A1F4E" /></a>
                 <h1 class="mt-8 text-2xl font-semibold tracking-tight lg:mt-0">{{ $heading ?? $title }}</h1>
                 @if($intro)
                     <p class="mt-2 text-sm leading-relaxed text-navy-500">{{ $intro }}</p>

@@ -1,11 +1,7 @@
-{{-- Delta Initiatives lock-up. Colours follow currentColor so it works on navy and white. --}}
-@props(['compact' => false])
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-3']) }}>
-    <x-delta-mark class="h-8 w-auto sm:h-9" />
-    @unless($compact)
-        <span class="flex items-baseline gap-2 text-[0.8rem] leading-none tracking-[0.32em] sm:text-[0.85rem]">
-            <span class="font-bold">DELTA</span>
-            <span class="logo-word-2 font-normal">INITIATIVES</span>
-        </span>
-    @endunless
-</span>
+{{-- Delta Initiatives lock-up: the final, locked logo. White version on dark backgrounds. --}}
+@props(['compact' => false, 'dark' => true])
+@if($compact)
+    <x-delta-mark {{ $attributes->merge(['class' => 'h-9 w-auto']) }} />
+@else
+    <img src="{{ asset($dark ? 'images/brand/delta-initiatives-logo-white.svg' : 'images/brand/delta-initiatives-logo.svg') }}" alt="Delta Initiatives" width="134" height="52" {{ $attributes->merge(['class' => 'h-12 w-auto']) }}>
+@endif

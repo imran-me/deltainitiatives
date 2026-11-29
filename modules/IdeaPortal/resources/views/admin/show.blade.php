@@ -119,6 +119,22 @@
 
         {{-- Side column --}}
         <div class="space-y-6">
+            @php
+                $publicStages = \Modules\IdeaPortal\Models\IdeaSubmission::PUBLIC_STAGES;
+                $isPublic = (bool) $idea->consent_to_publish && in_array($idea->stage, $publicStages, true);
+            @endphp
+            <x-admin::panel title="Public page">
+                @if($isPublic)
+                    <p class="text-sm text-navy-700">Shown on /ideas once its showcase entry is published.</p>
+                @else
+                    <p class="text-sm text-navy-700">Hidden from /ideas, even if the showcase entry is published. Why:</p>
+                    <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-navy-700">
+                        @unless($idea->consent_to_publish)<li>The author did not consent to publishing.</li>@endunless
+                        @unless(in_array($idea->stage, $publicStages, true))<li>Stage is “{{ $idea->stage ?: 'none' }}”; public stages are {{ implode(', ', $publicStages) }}.</li>@endunless
+                    </ul>
+                @endif
+                <p class="mt-3 text-xs text-navy-400">Review status (below) is internal and does not change public visibility.</p>
+            </x-admin::panel>
             @if($canStatus)
                 <x-admin::panel title="Review status">
                     <ol class="mb-5 flex items-center gap-1" aria-label="Workflow">

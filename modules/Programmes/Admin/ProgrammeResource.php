@@ -30,7 +30,29 @@ class ProgrammeResource extends Resource
             Field::textarea('summary')->required()->rows(3)->maxLength(600),
             Field::markdown('body')->label('How it works (optional)')->rows(8),
             Field::boolean('is_published')->label('Published')->default(true)->onIndex(),
+
+            // Hackathon challenge (shown on /hackathons when type = hackathon and status is not draft).
+            Field::select('type')->options(Programme::TYPES)->default('programme')->required()->half()->onIndex()->section('Hackathon challenge'),
+            Field::select('status')->options(Programme::STATUSES)->default('draft')->required()->half()->onIndex()->section('Hackathon challenge')
+                ->help('Draft challenges never show publicly.'),
+            Field::textarea('problem_en')->label('Problem (English)')->rows(4)->section('Hackathon challenge'),
+            Field::textarea('problem_bn')->label('Problem (Bangla)')->rows(4)->section('Hackathon challenge'),
+            Field::textarea('outcome_en')->label('Expected outcome (English)')->rows(3)->section('Hackathon challenge'),
+            Field::textarea('outcome_bn')->label('Expected outcome (Bangla)')->rows(3)->section('Hackathon challenge'),
+            Field::select('problem_owner_partner_id')->label('Problem owner (partner)')
+                ->options(static::partnerOptions())->section('Hackathon challenge')
+                ->help('Shown publicly only once the partner has signed.'),
         ];
+    }
+
+    /** @return array<int|string, string> */
+    protected static function partnerOptions(): array
+    {
+        try {
+            return \Modules\CMS\Models\Partner::query()->orderBy('name')->pluck('name', 'id')->all();
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     public function searchable(): array

@@ -3,63 +3,74 @@
 namespace Modules\IdeaPortal\Http\Requests;
 
 use Illuminate\Validation\Rule;
-use Modules\CMS\Models\FocusArea;
 use Modules\Core\Http\Requests\PublicFormRequest;
 
 /**
- * The Idea Portal form: team details, the ten Programme Plan questions,
- * up to three private supporting files and Contributor Agreement consent.
+ * The 8-screen Real-Problem form (spec §5): problem · who has it · evidence ·
+ * idea · who pays · who implements · rough cost · you. Every text field accepts Bangla.
+ * No team-size / contest-stage fields. Up to three private supporting files.
  * Turnstile, honeypot and time-trap come from PublicFormRequest.
  */
 class SubmitIdeaRequest extends PublicFormRequest
 {
     protected function formRules(): array
     {
-        $focusAreas = array_keys(FocusArea::options());
         $files = config('ideaportal.files');
 
-        $rules = [
+        return [
+            'problem' => ['required', 'string', 'min:20', 'max:2000'],
+            'problem_owner' => ['required', 'string', 'max:1000'],
+            'evidence' => ['required', 'string', 'max:2000'],
+            'title' => ['required', 'string', 'max:120'],
+            'solution' => ['required', 'string', 'min:20', 'max:2000'],
+            'sector' => ['nullable', Rule::in(array_keys((array) config('core.taxonomy.sectors', [])))],
+            'who_pays' => ['required', 'string', 'max:1000'],
+            'implementer' => ['required', 'string', 'max:1000'],
+            'cost_to_try' => ['required', 'string', 'max:255'],
             'lead_name' => ['required', 'string', 'max:120'],
             'lead_email' => ['required', 'email:rfc', 'max:255'],
-            'lead_phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9০-৯+()\-\s.]{6,30}$/u'],
             'institution' => ['required', 'string', 'max:160'],
-            'team_name' => ['nullable', 'string', 'max:120'],
-            'team_size' => ['required', 'integer', 'min:1', 'max:10'],
-            'team_members' => ['nullable', 'string', 'max:1000'],
-            'focus_area' => $focusAreas ? ['required', Rule::in($focusAreas)] : ['nullable', 'string', 'max:100'],
+            'consent_to_publish' => ['nullable', 'boolean'],
+            'agreement' => ['accepted'],
             'files' => ['nullable', 'array', 'max:'.$files['max']],
             'files.*' => ['file', 'mimes:'.implode(',', $files['mimes']), 'max:'.$files['max_kb']],
-            'agreement' => ['accepted'],
         ];
+    }
 
-        foreach (config('ideaportal.questions') as $key => $question) {
-            $rules[$key] = match ($question['type']) {
-                'select' => ['required', Rule::in($question['options'])],
-                'text' => ['required', 'string', 'max:'.$question['max']],
-                default => ['required', 'string', 'min:20', 'max:'.$question['max']],
-            };
-        }
+    /** Validated data mapped onto SubmissionService's payload (answers keys + Real-Problem columns). */
+    public function payload(): array
+    {
+        $data = parent::payload();
+        unset($data['files']);
 
-        return $rules;
+        $data['summary'] = \Illuminate\Support\Str::limit(trim((string) ($data['problem'] ?? '')), 277);
+        $data['consent_to_publish'] = $this->boolean('consent_to_publish');
+        $data['team_size'] = null;
+
+        return $data;
     }
 
     public function attributes(): array
     {
-        $attributes = [
-            'files' => __('ideaportal::portal.form.fields.files'),
-            'files.*' => __('ideaportal::portal.form.fields.files'),
-            'agreement' => __('ideaportal::portal.form.agreement_link'),
+        $f = fn (string $key) => __('ideaportal::ideas.submit.fields.'.$key);
+
+        return [
+            'problem' => $f('problem'),
+            'problem_owner' => $f('problem_owner'),
+            'evidence' => $f('evidence'),
+            'title' => $f('title'),
+            'solution' => $f('solution'),
+            'sector' => $f('sector'),
+            'who_pays' => $f('who_pays'),
+            'implementer' => $f('implementer'),
+            'cost_to_try' => $f('cost_to_try'),
+            'lead_name' => $f('lead_name'),
+            'lead_email' => $f('lead_email'),
+            'institution' => $f('institution'),
+            'files' => $f('files'),
+            'files.*' => $f('files'),
+            'agreement' => $f('agreement_link'),
         ];
-
-        foreach (['lead_name', 'lead_email', 'lead_phone', 'institution', 'team_name', 'team_size', 'team_members', 'focus_area'] as $field) {
-            $attributes[$field] = __('ideaportal::portal.form.fields.'.$field);
-        }
-
-        foreach (array_keys(config('ideaportal.questions')) as $key) {
-            $attributes[$key] = __('ideaportal::portal.questions.'.$key.'.label');
-        }
-
-        return $attributes;
     }
 
     public function messages(): array
@@ -74,12 +85,10 @@ class SubmitIdeaRequest extends PublicFormRequest
             $messages += [
                 'required' => $v('required'),
                 'email' => $v('email'),
-                'integer' => $v('integer'),
                 'in' => $v('in'),
                 'mimes' => $v('mimes'),
                 'file' => $v('file'),
                 'uploaded' => $v('uploaded'),
-                'regex' => $v('regex'),
                 'max' => ['string' => $v('max_string'), 'numeric' => $v('max_numeric'), 'file' => $v('max_file'), 'array' => $v('max_array')],
                 'min' => ['string' => $v('min_string'), 'numeric' => $v('min_numeric'), 'file' => $v('min_numeric'), 'array' => $v('min_numeric')],
             ];

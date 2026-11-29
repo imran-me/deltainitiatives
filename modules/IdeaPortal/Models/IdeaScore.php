@@ -11,7 +11,33 @@ use Modules\Users\Models\User;
  */
 class IdeaScore extends Model
 {
-    protected $fillable = ['idea_submission_id', 'user_id', 'scores', 'average', 'comment'];
+    /** Real-Problem Test: five questions, 0-20 points each. Wow factor scores 0 and has no column. */
+    public const CRITERIA = [
+        'real_problem' => 'Is the problem real and frequent?',
+        'who_pays' => 'Who pays or benefits?',
+        'buildable' => 'Can it be built with what exists today?',
+        'implementer' => 'Who implements it?',
+        'change' => 'What changes if it works?',
+    ];
+
+    public const CRITERION_MAX = 20;
+
+    protected $fillable = ['idea_submission_id', 'user_id', 'scores', 'average', 'comment',
+        'real_problem', 'who_pays', 'buildable', 'implementer', 'change', 'total'];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $score): void {
+            $values = [];
+            foreach (array_keys(self::CRITERIA) as $c) {
+                if ($score->{$c} !== null) {
+                    $score->{$c} = max(0, min(self::CRITERION_MAX, (int) $score->{$c}));
+                    $values[] = $score->{$c};
+                }
+            }
+            $score->total = count($values) === count(self::CRITERIA) ? array_sum($values) : null;
+        });
+    }
 
     protected function casts(): array
     {

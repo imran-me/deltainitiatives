@@ -24,7 +24,6 @@
                 @if($event->programme)
                     <p class="eyebrow">{{ $event->programme->name }}</p>
                 @endif
-                <x-demo-badge :model="$event" />
             </div>
             <h3 class="mt-2 text-lg leading-snug font-semibold tracking-tight text-navy-900 text-balance">
                 <a href="{{ route('events.show', $event) }}" class="after:absolute after:inset-0 after:rounded-[1.25rem] focus-visible:outline-none">{{ $event->title }}</a>

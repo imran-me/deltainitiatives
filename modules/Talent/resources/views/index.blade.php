@@ -1,0 +1,62 @@
+{{-- /talent. Grid renders only with >= Talent::MIN_PUBLIC verified, consented profiles. --}}
+@php
+    $bn = app()->getLocale() === 'bn';
+    $hire = \Illuminate\Support\Facades\Route::has('hire') ? localized_route('hire') : url('/hire');
+    $join = localized_route('talent.join');
+    $base = localized_route('talent.index');
+@endphp
+<x-layouts.public
+    :title="$bn ? 'ট্যালেন্ট' : 'Talent'"
+    :description="$bn ? 'যাচাইকৃত শিক্ষার্থী ও গ্র্যাজুয়েট, ডেল্টার মাধ্যমে কোম্পানি হিসেবে নিয়োগ।' : 'Vetted students and graduates, hired through Delta as a company: one contract, managed delivery.'">
+    <x-ui.page-hero
+        :eyebrow="$bn ? 'ট্যালেন্ট' : 'Talent'"
+        :title="$bn ? 'বাস্তব কাজ গড়ে তোলা ট্যালেন্ট' : 'Talent that builds real things.'"
+        :lead="$bn ? 'যাচাইকৃত শিক্ষার্থী ও গ্র্যাজুয়েট, ডেল্টার মাধ্যমে কোম্পানি হিসেবে নিয়োগ: একটি চুক্তি, পরিচালিত ডেলিভারি।' : 'Vetted students and graduates, hired through Delta as a company: one contract, managed delivery.'"
+        :ctas="[
+            ['label' => $bn ? 'টিম চাই' : 'Request a team', 'href' => $hire],
+            ['label' => $bn ? 'ট্যালেন্ট হিসেবে যোগ দিন' : 'Join as talent', 'href' => $join, 'variant' => 'secondary'],
+        ]" />
+
+    <x-ui.section id="talent">
+        @if(! $showGrid)
+            <x-ui.empty-state
+                :title="$bn ? 'আমাদের প্রথম যাচাইকৃত ট্যালেন্টদের যুক্ত করা হচ্ছে।' : 'Our first verified talents are being onboarded.'"
+                :body="$bn ? 'এখনই একটি টিম দরকার? জানান, আমরা একটি নির্দিষ্ট কোটেশনসহ উত্তর দেব।' : 'Need a team now? Tell us what you need and we will reply with a fixed quote.'"
+                :cta="$bn ? 'ট্যালেন্ট হিসেবে যোগ দিন' : 'Join as talent'" :href="$join"
+                :secondary-cta="$bn ? 'টিম চাই' : 'Request a team'" :secondary-href="$hire" />
+        @else
+            @if($disciplines->count() > 1 || $skills->isNotEmpty())
+                <nav aria-label="{{ $bn ? 'ট্যালেন্ট ফিল্টার' : 'Filter talent' }}" class="mb-8 flex flex-wrap items-center gap-2">
+                    <a href="{{ $base }}#talent" class="chip {{ $discipline === '' && $skill === '' ? 'chip-green' : 'chip-ink' }}" @if($discipline === '' && $skill === '') aria-current="page" @endif>{{ $bn ? 'সবাই' : 'All' }}</a>
+                    @foreach($disciplines as $d)
+                        <a href="{{ $base }}?discipline={{ urlencode($d) }}#talent" class="chip {{ $discipline === $d ? 'chip-green' : 'chip-ink' }}" @if($discipline === $d) aria-current="page" @endif>{{ $d }}</a>
+                    @endforeach
+                    @foreach($skills as $s)
+                        <a href="{{ $base }}?skill={{ urlencode($s) }}#talent" class="chip chip-mono {{ $skill === $s ? 'chip-green' : 'chip-ink' }}" @if($skill === $s) aria-current="page" @endif>{{ $s }}</a>
+                    @endforeach
+                </nav>
+            @endif
+
+            @if($talents->isEmpty())
+                <x-ui.empty-state
+                    :title="$bn ? 'এই ফিল্টারে কেউ নেই।' : 'No one matches this filter yet.'"
+                    :cta="$bn ? 'সব ট্যালেন্ট দেখুন' : 'See all talent'" :href="$base" />
+            @else
+                <ul class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                    @foreach($talents as $talent)
+                        <li><x-ui.talent-card :talent="$talent" /></li>
+                    @endforeach
+                </ul>
+            @endif
+        @endif
+    </x-ui.section>
+
+    <x-ui.section tone="mist" align="center"
+        :title="$bn ? 'ফ্রিল্যান্সার নয়, কোম্পানি হিসেবে নিয়োগ দিন' : 'Hire us as a company, not a freelancer'"
+        :lead="$bn ? 'ডেল্টা চুক্তির পক্ষ। মান যাচাই ও ডেলিভারি আমাদের দায়িত্ব।' : 'Delta is the contract party. We check the quality and manage the delivery.'">
+        <div class="flex flex-wrap justify-center gap-3">
+            <x-ui.button :href="$hire">{{ $bn ? 'নির্দিষ্ট কোটেশন নিন' : 'Get a fixed quote' }}</x-ui.button>
+            <x-ui.button :href="$join" variant="secondary">{{ $bn ? 'ট্যালেন্ট হিসেবে যোগ দিন' : 'Join as talent' }}</x-ui.button>
+        </div>
+    </x-ui.section>
+</x-layouts.public>

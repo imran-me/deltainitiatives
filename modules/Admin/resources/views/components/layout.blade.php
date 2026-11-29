@@ -4,7 +4,7 @@
 @php($groups = \Modules\Admin\Support\AdminNav::groupsFor($user))
 @php($unreadNotifications = $user->unreadNotifications()->count())
 <!DOCTYPE html>
-<html lang="en" class="h-full bg-[#f5f7fa]">
+<html lang="en" class="h-full bg-[#F3F7FC]">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,7 +16,7 @@
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=20261128">
     <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.documentElement.classList.add('js')</script>
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
-    <meta name="theme-color" content="#0B1F3A">
+    <meta name="theme-color" content="#0A1F4E">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/workspace.js'])
 </head>
@@ -94,7 +94,7 @@
             <button type="button" class="-ml-1 inline-flex size-10 items-center justify-center rounded-lg text-navy-700 hover:bg-navy-50" data-admin-sidebar-toggle aria-expanded="false" aria-label="Open navigation">
                 <x-icon name="menu" class="size-6" />
             </button>
-            <span class="flex items-center gap-2 text-sm font-semibold"><x-delta-mark class="h-6 w-auto" lines="#0B1F3A" /> Admin</span>
+            <span class="flex items-center gap-2 text-sm font-semibold"><x-delta-mark class="h-6 w-auto" lines="#0A1F4E" /> Admin</span>
             <a href="{{ route('admin.notifications.index') }}" class="relative" aria-label="Notifications"><x-icon name="bell" class="size-6 text-navy-700" />@if($unreadNotifications)<span class="absolute -top-1 -right-1 rounded-full bg-river-500 px-1.5 text-[0.6rem] font-semibold text-navy-950">{{ $unreadNotifications }}</span>@endif</a>
         </div>
 

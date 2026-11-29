@@ -1,46 +1,68 @@
-@php($p = 'ideaportal::portal.verify.')
-<x-layouts.public :title="__($p.'meta_title')" :description="__($p.'meta_description')">
-    <x-page-hero :eyebrow="__($p.'eyebrow')" :title="__($p.'title')" :intro="__($p.'intro')" />
+{{-- /verify and /bn/verify: check a receipt by Idea ID (+ optional fingerprint). Legal footnote is required (spec §5). --}}
+@php
+    $t = 'ideaportal::ideas.verify.';
+    $ownership = url((app()->getLocale() === 'bn' ? '/bn' : '').'/about/idea-ownership');
+@endphp
+<x-layouts.public
+    :title="__($t.'meta_title')"
+    :description="__($t.'meta_description')"
+    :alternates="['en' => route('ideas.verify'), 'bn' => route('bn.ideas.verify')]">
 
-    <section class="py-16 sm:py-24">
-        <div class="container-delta grid gap-10 lg:grid-cols-12">
+    <x-ui.page-hero :eyebrow="__($t.'eyebrow')" :title="__($t.'title')" :lead="__($t.'lead')" />
+
+    <x-ui.section tone="mist">
+        <div class="grid gap-10 lg:grid-cols-12">
             <div class="lg:col-span-7">
                 @if($result)
-                    <div @class([
-                        'mb-8 flex items-start gap-4 rounded-2xl p-5 ring-1',
-                        'bg-river-50 ring-river-200' => $result['match'],
-                        'bg-red-50 ring-red-200' => ! $result['match'],
-                    ]) role="status">
-                        <span @class(['inline-flex size-10 shrink-0 items-center justify-center rounded-xl', 'bg-river-500 text-navy-950' => $result['match'], 'bg-red-600 text-white' => ! $result['match']])>
-                            <x-icon :name="$result['match'] ? 'badge-check' : 'x'" class="size-5" />
-                        </span>
-                        <div>
-                            <p class="font-semibold text-navy-900">{{ $result['match'] ? __($p.'match_title') : __($p.'nomatch_title') }}</p>
-                            <p class="mt-1 text-sm leading-relaxed text-navy-700">
-                                {{ $result['match'] ? __($p.'match_text', ['code' => $result['code'], 'time' => $result['time']]) : __($p.'nomatch_text') }}
-                            </p>
-                        </div>
+                    <div class="card mb-8 border-l-[3px] p-6 {{ ($result['found'] ?? false) && ($result['match'] ?? null) !== false ? 'border-l-green-600' : 'border-l-signal' }}" role="status" aria-live="polite">
+                        @if(! ($result['found'] ?? false))
+                            <p class="font-bold text-[var(--heading)]">{{ __($t.'not_found') }}</p>
+                            <p class="mt-1 text-small">{{ __($t.'not_found_text') }}</p>
+                        @elseif(! empty($result['private']))
+                            <p class="font-bold text-[var(--heading)]">{{ ($result['match'] ?? null) === false ? __($t.'no_match') : __($t.'private') }}</p>
+                            <p class="micro mt-2" lang="en">{{ $result['code'] }}</p>
+                        @else
+                            <p class="font-bold text-[var(--heading)]">{{ __($t.'found', ['code' => '']) }}<span class="font-mono" lang="en">{{ $result['code'] }}</span></p>
+                            <dl class="mt-4 divide-y divide-[var(--border)] text-small">
+                                @if(! empty($result['title']))
+                                    <div class="grid gap-1 py-2 sm:grid-cols-[8rem_1fr]"><dt class="micro">{{ __($t.'title_label') }}</dt><dd class="font-semibold text-[var(--heading)]">{{ $result['title'] }}</dd></div>
+                                @endif
+                                @if(! empty($result['author']))
+                                    <div class="grid gap-1 py-2 sm:grid-cols-[8rem_1fr]"><dt class="micro">{{ __($t.'author_label') }}</dt><dd>{{ $result['author'] }}</dd></div>
+                                @endif
+                                <div class="grid gap-1 py-2 sm:grid-cols-[8rem_1fr]"><dt class="micro">{{ __($t.'date_label') }}</dt><dd class="font-mono" lang="en">{{ $result['time'] }}</dd></div>
+                            </dl>
+                            @if(($result['match'] ?? null) !== null)
+                                <p class="mt-4 flex items-center gap-2 font-semibold text-[var(--heading)]">
+                                    <x-ui.chip :tone="$result['match'] ? 'green' : 'signal'">{{ $result['match'] ? __($t.'match') : __($t.'no_match') }}</x-ui.chip>
+                                </p>
+                            @endif
+                        @endif
                     </div>
                 @endif
 
-                <form method="POST" action="{{ route('ideas.verify.check') }}" class="space-y-6 rounded-3xl bg-white p-6 ring-1 ring-navy-100 sm:p-10" data-guard>
+                <form method="POST" action="{{ localized_route('ideas.verify.check') }}" class="card space-y-6 p-6 md:p-10" data-guard novalidate>
                     @csrf
                     <x-honeypot />
-                    <x-form.input name="code" :label="__($p.'code')" :placeholder="__($p.'code_placeholder')" required maxlength="40" autocomplete="off" spellcheck="false" class="[&_input]:font-mono [&_input]:uppercase" />
-                    <x-form.textarea name="fingerprint" :label="__($p.'fingerprint')" :hint="__($p.'fingerprint_hint')" rows="3" required spellcheck="false" class="[&_textarea]:font-mono [&_textarea]:text-sm" />
+                    <x-form.errors-summary />
+                    <x-form.input name="code" :label="__($t.'code')" :placeholder="__($t.'code_placeholder')" required maxlength="40" autocomplete="off" spellcheck="false" lang="en" class="[&_input]:font-mono [&_input]:uppercase" />
+                    <x-form.textarea name="fingerprint" :label="__($t.'fingerprint')" :hint="__($t.'fingerprint_hint')" rows="3" spellcheck="false" lang="en" class="[&_textarea]:font-mono [&_textarea]:text-small" />
                     <x-turnstile />
-                    <x-button variant="dark" icon-left="fingerprint" data-loading-text="…">{{ __($p.'button') }}</x-button>
+                    <x-ui.button>{{ __($t.'button') }}</x-ui.button>
                 </form>
+
+                <p class="mt-6 text-small text-[var(--muted)]">{{ __($t.'footnote') }}</p>
             </div>
 
             <aside class="lg:col-span-5">
-                <div class="rounded-3xl border-l-4 border-silt bg-[#fbf8ef] p-7">
-                    <x-icon name="fingerprint" class="size-7 text-silt-700" />
-                    <h2 class="mt-4 text-lg font-semibold text-navy-900">{{ __($p.'how_title') }}</h2>
-                    <p class="mt-2 leading-relaxed text-navy-600">{{ __($p.'how_text') }}</p>
-                    <a href="{{ localized_route('ideas.create') }}" class="mt-6 inline-flex items-center gap-2 font-semibold text-river-700 hover:underline underline-offset-4">{{ __('core::ui.nav.submit_idea') }} <x-icon name="arrow-right" class="size-4" /></a>
+                <div class="card p-6 md:p-8">
+                    <p class="micro">{{ __($t.'eyebrow') }}</p>
+                    <h2 class="mt-3 text-h3">{{ __($t.'how_title') }}</h2>
+                    <p class="mt-3">{{ __($t.'how_text') }}</p>
+                    <p class="mt-6"><a href="{{ $ownership }}" class="link">{{ __($t.'ownership') }} <span aria-hidden="true">→</span></a></p>
+                    <p class="mt-3"><a href="{{ localized_route('ideas.create') }}" class="link">{{ __('ideaportal::ideas.public.submit') }} <span aria-hidden="true">→</span></a></p>
                 </div>
             </aside>
         </div>
-    </section>
+    </x-ui.section>
 </x-layouts.public>

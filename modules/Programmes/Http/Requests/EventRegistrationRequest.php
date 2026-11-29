@@ -12,6 +12,7 @@ class EventRegistrationRequest extends PublicFormRequest
     {
         return [
             'name' => ['required', 'string', 'max:120'],
+            'team_name' => ['nullable', 'string', 'max:120'],
             'email' => ['required', 'email:rfc', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40', 'regex:/^[0-9+\-\s()]{6,40}$/'],
             'institution' => ['nullable', 'string', 'max:160'],

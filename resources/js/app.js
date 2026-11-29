@@ -46,6 +46,67 @@ function initMobileNav() {
     window.matchMedia('(min-width: 80rem)').addEventListener('change', (e) => e.matches && setOpen(false));
 }
 
+/* ---------- Theme toggle: <button data-theme-toggle aria-pressed> (light default) ---------- */
+function initTheme() {
+    const root = document.documentElement;
+    const buttons = $$('[data-theme-toggle]');
+    if (!buttons.length) return;
+    const isDark = () => root.dataset.theme === 'dark'
+        || (!root.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const sync = () => buttons.forEach((b) => b.setAttribute('aria-pressed', String(isDark())));
+    sync();
+    buttons.forEach((b) => b.addEventListener('click', () => {
+        const next = isDark() ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('di-theme', next); } catch (e) { /* storage blocked */ }
+        sync();
+    }));
+}
+
+/* ---------- Step form (x-ui.step-form): one <fieldset data-step> per screen ---------- */
+function initStepForms() {
+    $$('[data-step-form]').forEach((form) => {
+        const steps = $$('fieldset[data-step]', form);
+        if (steps.length < 2) return;
+        const back = $('[data-step-back]', form);
+        const next = $('[data-step-next]', form);
+        const submit = $('[data-step-submit]', form);
+        const current = $('[data-step-current]', form);
+        const bar = $('[data-step-bar]', form);
+        const live = $('[data-step-live]', form);
+        const progress = $('[data-step-progress]', form);
+        const bn = document.documentElement.lang === 'bn';
+        const pad = (n) => String(n).padStart(2, '0');
+        // Open on the first step with a server-side error, otherwise the first.
+        let index = Math.max(0, steps.findIndex((s) => s.querySelector('[aria-invalid="true"]')));
+        const show = (i, focus) => {
+            index = i;
+            steps.forEach((s, n) => { s.hidden = n !== i; });
+            if (progress) progress.hidden = false;
+            if (back) back.hidden = i === 0;
+            if (next) next.hidden = i === steps.length - 1;
+            if (submit) submit.hidden = i !== steps.length - 1;
+            if (current) current.textContent = pad(i + 1);
+            if (bar) bar.style.width = `${((i + 1) / steps.length) * 100}%`;
+            if (live) live.textContent = bn ? `ধাপ ${i + 1} / ${steps.length}` : `Step ${i + 1} of ${steps.length}`;
+            if (focus) $('input, textarea, select', steps[i])?.focus();
+        };
+        next?.addEventListener('click', () => {
+            const invalid = $$('input, textarea, select', steps[index]).find((f) => !f.checkValidity());
+            if (invalid) { invalid.reportValidity(); return; }
+            show(index + 1, true);
+        });
+        back?.addEventListener('click', () => show(index - 1, true));
+        form.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target.tagName === 'INPUT' && index < steps.length - 1) {
+                e.preventDefault();
+                next?.click();
+            }
+        });
+        show(index, false);
+    });
+}
+
 /* ---------- Reveal on scroll ---------- */
 function initReveal() {
     const items = $$('[data-reveal]');
@@ -258,6 +319,9 @@ function initPreselect() {
 
 document.addEventListener('DOMContentLoaded', () => {
     initHeader();
+    initTheme();
+    initStepForms();
+    document.getElementById('form-errors')?.focus();
     initMobileNav();
     initReveal();
     initCounters();

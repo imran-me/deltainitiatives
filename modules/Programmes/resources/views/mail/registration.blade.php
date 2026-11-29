@@ -3,7 +3,7 @@
 @section('preheader', ($registration->isWaitlisted() ? 'You are on the waitlist for ' : 'See you at ').$event->title)
 
 @section('content')
-    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0B1F3A;">
+    <h1 style="margin:0 0 12px;font-size:22px;line-height:1.3;color:#0A1F4E;">
         {{ $registration->isWaitlisted() ? 'You’re on the waitlist' : 'You’re registered' }}
     </h1>
     <p style="margin:0 0 8px;">Hello {{ $registration->name }},</p>
@@ -27,5 +27,5 @@
 
     @include('core::mail.button', ['url' => route('events.show', $event), 'label' => 'View event details'])
 
-    <p style="margin:0;font-size:13px;color:#637A99;">Can no longer attend, or need any access support? Just reply to this e-mail so we can offer your seat to someone else.</p>
+    <p style="margin:0;font-size:13px;color:#546A88;">Can no longer attend, or need any access support? Just reply to this e-mail so we can offer your seat to someone else.</p>
 @endsection

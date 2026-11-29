@@ -1,5 +1,17 @@
-{{-- v3 site footer: Delta Dispatch sign-up (real newsletter form), four link columns, legal links. --}}
+{{--
+    Site footer (Website Build Spec §5): Impact and Insights live here + About.
+    Optional newsletter band. No counters, no "Sample" notes. Legacy routes fall back to paths until WP7 redirects land.
+--}}
 @php
+    $bn = app()->getLocale() === 'bn';
+    $link = function (array $names, string $path) {
+        foreach ($names as $name) {
+            if (\Illuminate\Support\Facades\Route::has($name)) {
+                return route($name);
+            }
+        }
+        return url($path);
+    };
     $socials = array_filter([
         'LinkedIn' => setting('social_linkedin'),
         'Facebook' => setting('social_facebook'),
@@ -7,58 +19,83 @@
         'YouTube' => setting('social_youtube'),
         'Instagram' => setting('social_instagram'),
     ]);
+    $columns = [
+        $bn ? 'আইডিয়া' : 'Ideas' => [
+            [$bn ? 'সব আইডিয়া' : 'All ideas', $link(['public-ideas.index'], '/ideas')],
+            [$bn ? 'আমরা কীভাবে যাচাই করি' : 'How we judge', $link(['ideas.how-we-judge', 'public-ideas.how-we-judge'], '/ideas/how-we-judge')],
+            [$bn ? 'আইডিয়া জমা দিন' : 'Submit an idea', $link(['ideas.create'], '/submit-an-idea')],
+            [$bn ? 'রসিদ যাচাই করুন' : 'Verify a receipt', $link(['ideas.verify'], '/verify')],
+            [$bn ? 'হ্যাকাথন' : 'Hackathons', $link(['hackathons.index'], '/hackathons')],
+        ],
+        $bn ? 'ট্যালেন্ট ও সেবা' : 'Talent & Build' => [
+            [$bn ? 'ট্যালেন্ট' : 'Talent', $link(['talent.index'], '/talent')],
+            [$bn ? 'ট্যালেন্ট হিসেবে যোগ দিন' : 'Join as talent', $link(['talent.join'], '/talent/join')],
+            [$bn ? 'সেবা' : 'Services', $link(['services.index'], '/services')],
+            [$bn ? 'ট্যালেন্ট নিন' : 'Hire talent', $link(['hire', 'hire.create'], '/hire')],
+        ],
+        $bn ? 'প্রতিষ্ঠান' : 'Delta' => [
+            [$bn ? 'আমাদের কথা' : 'About', $link(['about'], '/about')],
+            [$bn ? 'প্রভাব' : 'Impact', $link(['impact'], '/impact')],
+            [$bn ? 'ইনসাইটস' : 'Insights', $link(['insights.index'], '/insights')],
+            [$bn ? 'অংশীদার' : 'Partners', $link(['partners'], '/partners')],
+            [$bn ? 'যোগাযোগ' : 'Contact', $link(['contact.create'], '/contact')],
+        ],
+    ];
+    $logoSrc = filled(setting('logo_path')) ? \Illuminate\Support\Facades\Storage::disk('public')->url(setting('logo_path')) : asset('images/brand/delta-initiatives-logo.svg');
 @endphp
 @if($newsletter ?? true)
-    <section class="news-band" aria-labelledby="dispatch-title"><div class="wrap news">
-        <div>
-            <div class="eyebrow">{{ __('core::ui.footer.newsletter_title') }}</div>
-            <h2 id="dispatch-title" data-bn="মাসে একটি ইমেইল। প্রমাণ, কোলাহল নয়।">One email a month. Evidence, not noise.</h2>
-            <p class="lead">{{ __('core::ui.footer.newsletter_text') }}</p>
+    <section class="tone-mist border-t border-[var(--border)]" aria-labelledby="dispatch-title">
+        <div class="wrap grid gap-8 py-16 md:grid-cols-2 md:items-end md:py-20">
+            <div>
+                <p class="micro">{{ __('core::ui.footer.newsletter_title') }}</p>
+                <h2 id="dispatch-title" class="mt-3 text-h3">{{ $bn ? 'মাসে একটি ইমেইল। কাজের খবর, কোলাহল নয়।' : 'One email a month. What moved, not noise.' }}</h2>
+                <p class="mt-3 text-[var(--muted)]">{{ __('core::ui.footer.newsletter_text') }}</p>
+            </div>
+            <div><x-newsletter::signup variant="light" source="footer" /></div>
         </div>
-        <div><x-newsletter::signup variant="light" source="footer" /></div>
-    </div></section>
+    </section>
 @endif
-<footer class="ftr"><div class="wrap"><div class="ftr-grid">
-    <div>
-        <a class="logo" href="{{ route('home') }}">
-            <img src="{{ filled(setting('logo_path')) ? \Illuminate\Support\Facades\Storage::disk('public')->url(setting('logo_path')) : asset('images/brand/delta-initiatives-logo.svg') }}" width="134" height="52" alt="Delta Initiatives" loading="lazy" decoding="async">
-        </a>
-        <p class="bn ftr-bn" lang="bn">আমরা আইডিয়া দিই না — আমরা আইডিয়াকে বাস্তবে রূপ দিই</p>
-        <p class="hint">Delta Initiatives is a youth-led think tank, research and venture studio from Bangladesh. We research problems, then engineer the solutions.</p>
-        <p class="hint">{{ setting('contact_address') }}</p>
-        <p class="hint"><a href="mailto:{{ setting('contact_email') }}">{{ setting('contact_email') }}</a>@if($phone = setting('contact_phone')) · <a href="tel:{{ preg_replace('/[^0-9+]/', '', $phone) }}">{{ $phone }}</a>@endif</p>
-        @if($socials)
-            <p class="hint">@foreach($socials as $label => $url)<a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>@if(! $loop->last) · @endif @endforeach</p>
-        @endif
+<footer class="border-t border-[var(--border)] bg-[var(--bg)]">
+    <div class="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div class="max-w-sm">
+            <a href="{{ $bn ? route('bn.home') : route('home') }}" class="inline-block">
+                <img src="{{ $logoSrc }}" width="134" height="52" alt="Delta Initiatives" class="header-logo h-11 w-auto" loading="lazy" decoding="async">
+            </a>
+            <p class="mt-5 text-small text-[var(--muted)]">
+                @if($bn)
+                    {{-- [needs editor] --}}চমক নয়, কাজের আইডিয়া। আমরা বাস্তব সমস্যার সহজ, যৌক্তিক সমাধান খুঁজি, যারা বাস্তবায়ন করতে পারে তাদের কাছে নিয়ে যাই, আর পেছনের ট্যালেন্টদের কাজে ও আয়ে রাখি।
+                @else
+                    Not the wow idea. The one that works. We find simple, logical ideas that solve real problems, take them to the people who can build them, and keep the talent behind them working and paid.
+                @endif
+            </p>
+            @if(filled(setting('contact_email')))
+                <p class="mt-4 text-small"><a class="link" href="mailto:{{ setting('contact_email') }}">{{ setting('contact_email') }}</a></p>
+            @endif
+            @if($socials)
+                <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-small">
+                    @foreach($socials as $label => $url)
+                        <li><a href="{{ $url }}" class="link" target="_blank" rel="noopener noreferrer" lang="en">{{ $label }}</a></li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+        @foreach($columns as $heading => $items)
+            <div>
+                <h2 class="micro">{{ $heading }}</h2>
+                <ul class="mt-4 space-y-1">
+                    @foreach($items as [$label, $href])
+                        <li><a href="{{ $href }}" class="inline-flex min-h-11 items-center text-small font-semibold text-[var(--heading)] hover:underline hover:underline-offset-4">{{ $label }}</a></li>
+                    @endforeach
+                </ul>
+            </div>
+        @endforeach
     </div>
-    <div><h2 class="ftr-h">Institute</h2><ul>
-        <li><a href="{{ route('about') }}">{{ __('core::ui.nav.about') }}</a></li>
-        <li><a href="{{ route('impact') }}">Impact</a></li>
-        <li><a href="{{ route('initiatives.index') }}">Initiatives</a></li>
-        <li><a href="{{ route('careers') }}">Careers</a></li>
-    </ul></div>
-    <div><h2 class="ftr-h">Research</h2><ul>
-        <li><a href="{{ route('research.index') }}">Research areas</a></li>
-        <li><a href="{{ route('insights.index') }}">Insights</a></li>
-        <li><a href="{{ route('events.index') }}">Events</a></li>
-        <li><a href="{{ route('programmes.index') }}">{{ __('core::ui.nav.programmes') }}</a></li>
-    </ul></div>
-    <div><h2 class="ftr-h">Explore</h2><ul>
-        <li><a href="{{ route('services.index') }}">Services</a></li>
-        <li><a href="{{ route('public-ideas.index') }}">Ideas</a></li>
-        <li><a href="{{ route('feed.index') }}">Feed</a></li>
-        <li><a href="{{ route('people') }}">People</a></li>
-        <li><a href="{{ route('partners') }}">Partners</a></li>
-    </ul></div>
-    <div><h2 class="ftr-h">Contact</h2><ul>
-        <li><a href="{{ route('contact.create') }}">{{ __('core::ui.nav.contact') }}</a></li>
-        <li><a href="{{ route('press') }}">Press</a></li>
-        <li><a href="{{ localized_route('ideas.create') }}">{{ __('core::ui.nav.submit_idea') }}</a></li>
-        <li><a href="{{ route('ideas.verify') }}">{{ __('core::ui.footer.verify') }}</a></li>
-    </ul></div>
-</div>
-<div class="ftr-bot">
-    <span>© {{ now()->year }} {{ setting('site_name', 'Delta Initiatives') }}. Figures are targets; items marked “Sample” are illustrative. We list no partner until an agreement is signed.</span>
-    <span><a href="{{ route('legal.show', 'privacy') }}">{{ __('core::ui.footer.privacy') }}</a> · <a href="{{ route('legal.show', 'terms') }}">{{ __('core::ui.footer.terms') }}</a> · <a href="{{ route('legal.show', 'contributor-agreement') }}">{{ __('core::ui.footer.agreement') }}</a></span>
-</div></div></footer>
-@include('core::partials.search')
+    <div class="wrap flex flex-col gap-3 border-t border-[var(--border)] py-6 text-small text-[var(--muted)] md:flex-row md:items-center md:justify-between">
+        <p>© <span lang="en">{{ now()->year }}</span> {{ setting('site_name', 'Delta Initiatives') }}. {{ $bn ? 'চুক্তি স্বাক্ষরের পরেই আমরা কোনো অংশীদারের নাম প্রকাশ করি।' : 'We list a partner only after an agreement is signed.' }}</p>
+        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+            <li><a class="hover:underline" href="{{ route('legal.show', 'privacy') }}">{{ __('core::ui.footer.privacy') }}</a></li>
+            <li><a class="hover:underline" href="{{ route('legal.show', 'terms') }}">{{ __('core::ui.footer.terms') }}</a></li>
+            <li><a class="hover:underline" href="{{ route('legal.show', 'contributor-agreement') }}">{{ __('core::ui.footer.agreement') }}</a></li>
+        </ul>
+    </div>
+</footer>

@@ -48,6 +48,7 @@ class EventRegistrationController extends Controller
 
                 return $locked->registrations()->create([
                     'name' => trim($data['name']),
+                    'team_name' => filled($data['team_name'] ?? null) ? trim($data['team_name']) : null,
                     'email' => $email,
                     'phone' => $data['phone'] ?? null,
                     'institution' => $data['institution'] ?? null,

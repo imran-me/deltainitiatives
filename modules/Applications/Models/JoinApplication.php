@@ -17,6 +17,8 @@ class JoinApplication extends Model
 
     public const ROLES = ['member', 'fellow', 'ambassador', 'volunteer'];
 
+    public const TYPES = ['member', 'talent'];
+
     public const STUDY_LEVELS = ['college', 'undergraduate', 'postgraduate', 'early_career', 'other'];
 
     public const AVAILABILITY = ['1-3', '4-6', '7-10', '10+'];
@@ -32,11 +34,12 @@ class JoinApplication extends Model
         'role', 'name', 'email', 'phone', 'institution', 'study_level', 'department', 'city',
         'linkedin_url', 'skills', 'motivation', 'availability', 'cv_path', 'locale', 'consent_at',
         'status', 'admin_notes', 'ip_address', 'is_demo',
+        'type', 'discipline', 'portfolio', 'talent_id', 'converted_at',
     ];
 
     protected function casts(): array
     {
-        return ['consent_at' => 'datetime'];
+        return ['consent_at' => 'datetime', 'portfolio' => 'array', 'converted_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -55,6 +58,10 @@ class JoinApplication extends Model
 
     public function roleLabel(): string
     {
+        if ($this->type === 'talent' || $this->role === null) {
+            return (string) __('applications::talent.role');
+        }
+
         return __('applications::join.roles.'.$this->role.'.name');
     }
 

@@ -19,7 +19,7 @@
         <x-form.label :for="$id" :required="$required">{{ $label }}</x-form.label>
     @endif
     @if($hint)
-        <p id="{{ $id }}_hint" class="mt-1 text-sm leading-relaxed text-navy-400">{{ $hint }}</p>
+        <p id="{{ $id }}_hint" class="mt-1 text-sm leading-relaxed field-hint">{{ $hint }}</p>
     @endif
     <textarea
         name="{{ $name }}"
@@ -34,7 +34,7 @@
     <div class="flex items-start justify-between gap-4">
         <x-form.error :for="$key" :id="$id.'_error'" />
         @if($maxlength)
-            <p id="{{ $id }}_count" class="mt-2 ml-auto shrink-0 text-xs tabular-nums text-navy-400" aria-live="polite"></p>
+            <p id="{{ $id }}_count" class="mt-2 ml-auto shrink-0 text-xs tabular-nums field-hint" aria-live="polite"></p>
         @endif
     </div>
 </div>

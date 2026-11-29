@@ -1,37 +1,51 @@
-<x-layouts.public title="Ideas" description="The Idea Bank: published ideas by stage and area, with EON featured.">
-    <x-page-hero eyebrow="Idea Bank" title="Ideas on the ledger." intro="Browse by stage and area. Open any idea to read, support, save or print it.">
-        <a class="btn pri" href="{{ localized_route('ideas.create') }}#submit-form">Submit yours</a>
-    </x-page-hero>
+{{-- /ideas: showcase of published, consented ideas (spec §5). Filters: sector, SDG, stage. No votes. --}}
+@php
+    $t = 'ideaportal::ideas.public.';
+    $loc = app()->getLocale() === 'bn' ? 'bn' : 'en';
+    $filtered = $filters['sector'] !== '' || $filters['stage'] !== '' || $filters['sdg'] > 0;
+    $sectorOptions = collect($sectors)->map(fn ($s) => $s[$loc] ?? $s['en'])->all();
+    $sdgOptions = collect($sdgs)->map(fn ($s, $n) => $n.' · '.($s[$loc] ?? $s['en']))->all();
+    $stageOptions = collect($stages)->mapWithKeys(fn ($s) => [$s => __('ideaportal::ideas.stages.'.$s)])->all();
+@endphp
+<x-layouts.public :title="__($t.'meta_title')" :description="__($t.'meta_description')">
+    <x-ui.page-hero
+        :eyebrow="__($t.'eyebrow')"
+        :title="__($t.'title')"
+        :lead="__($t.'lead')"
+        :ctas="[
+            ['label' => __($t.'submit'), 'href' => localized_route('ideas.create')],
+            ['label' => __($t.'judge'), 'href' => route('ideas.how-we-judge'), 'variant' => 'secondary'],
+        ]" />
 
-    @if($featured)
-        <section class="sec"><div class="wrap"><h2 class="sr">Featured idea</h2>@include('publishing::ideas.tile', ['idea' => $featured, 'big' => true])
-            @if($featured->slug === 'eon')<p class="eon-link"><a class="btn pri" href="{{ route('eon') }}">See the EON flagship page</a> <a class="btn ghost" href="{{ route('partners', ['service' => 'business-systems', 'topic' => 'eon-pilot']) }}#talk">Join the pilot</a></p>@endif</div></section>
-    @endif
-
-    <section class="sec soft"><div class="wrap">
-        <div class="row-head">
-            <div><div class="eyebrow">Board</div><h2>By stage</h2></div>
-            <div class="reading-list" data-reading-list><b>Your reading list</b><ul></ul><p class="hint">Nothing saved yet.</p></div>
-        </div>
-        <nav class="chips" aria-label="Area">
-            <span class="chip-label">Area</span>
-            <a class="chip" href="{{ route('public-ideas.index') }}" @if($area === '') aria-current="page" @endif>All</a>
-            @foreach(\Modules\Publishing\Models\PublicIdea::AREAS as $key => $label)
-                <a class="chip" href="{{ route('public-ideas.index', ['area' => $key]) }}" @if($area === $key) aria-current="page" @endif>{{ $label }}</a>
-            @endforeach
-        </nav>
-        <div class="kanban" id="kanban">
-            @foreach($columns as $col)
-                <div class="kcol">
-                    <div class="kcol-h"><b>{{ $col['name'] }}</b><span>{{ $col['ideas']->count() }}</span></div>
-                    @forelse($col['ideas'] as $idea)
-                        @include('publishing::ideas.tile', ['idea' => $idea])
-                    @empty
-                        <p class="hint">No ideas at this stage yet.</p>
-                    @endforelse
+    <x-ui.section tone="mist" id="ideas">
+        @if($total > 0)
+            <form method="GET" action="{{ localized_route('public-ideas.index') }}" class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end" aria-label="{{ __($t.'filters') }}">
+                <x-form.select name="sector" :label="__($t.'sector')" :options="$sectorOptions" :placeholder="__($t.'all')" :value="$filters['sector']" />
+                <x-form.select name="sdg" :label="__($t.'sdg')" :options="$sdgOptions" :placeholder="__($t.'all')" :value="$filters['sdg'] ?: ''" />
+                <x-form.select name="stage" :label="__($t.'stage')" :options="$stageOptions" :placeholder="__($t.'all')" :value="$filters['stage']" />
+                <div class="flex flex-wrap items-center gap-3">
+                    <x-ui.button variant="secondary">{{ __($t.'apply') }}</x-ui.button>
+                    @if($filtered)
+                        <a href="{{ localized_route('public-ideas.index') }}" class="link text-small">{{ __($t.'clear') }}</a>
+                    @endif
                 </div>
-            @endforeach
-        </div>
-        <p class="note">Only ideas their owners agreed to publish appear here. Entries marked “Sample” are illustrative.</p>
-    </div></section>
+            </form>
+
+            <p class="micro mb-6" aria-live="polite">{{ trans_choice($t.'count', $ideas->count(), ['count' => $ideas->count()]) }}</p>
+
+            @if($ideas->isNotEmpty())
+                <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" role="list">
+                    @foreach($ideas as $idea)
+                        <li data-reveal><x-ui.idea-card :idea="$idea" /></li>
+                    @endforeach
+                </ul>
+            @else
+                <x-ui.empty-state :title="__($t.'empty_filtered')" :cta="__($t.'clear')" :href="localized_route('public-ideas.index')" />
+            @endif
+        @else
+            <x-ui.empty-state :title="__($t.'empty_title')" :body="__($t.'empty_body')" :cta="__($t.'submit')" :href="localized_route('ideas.create')" heading="h2" />
+        @endif
+    </x-ui.section>
+
+    <x-ui.trust-band />
 </x-layouts.public>

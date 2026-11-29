@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\Publishing\Http\Controllers\ContentController;
 use Modules\Publishing\Http\Controllers\FeedController;
+use Modules\Publishing\Http\Controllers\PublicIdeaController;
 use Modules\Publishing\Http\Controllers\ServicesController;
 
 Route::get('/feed', [FeedController::class, 'index'])->name('feed.index');
@@ -18,12 +19,13 @@ Route::post('/services/expert-network/apply', [ServicesController::class, 'exper
 Route::get('/insights', [ContentController::class, 'insights'])->name('insights.index');
 Route::get('/insights/feed.xml', [ContentController::class, 'atom'])->name('insights.feed');
 Route::get('/insights/{article}', [ContentController::class, 'article'])->name('insights.show');
-Route::get('/ideas', [ContentController::class, 'ideas'])->name('public-ideas.index');
-Route::get('/ideas/{idea}', [ContentController::class, 'idea'])->name('public-ideas.show');
-Route::post('/ideas/{idea}/support', [ContentController::class, 'vote'])->middleware('throttle:feed-reactions')->name('public-ideas.vote');
+// WP4 ideas showcase. how-we-judge is registered before {idea}. Votes are kept in the DB but no longer collected or shown.
+Route::get('/ideas', [PublicIdeaController::class, 'index'])->name('public-ideas.index');
+Route::get('/ideas/how-we-judge', [PublicIdeaController::class, 'howWeJudge'])->name('ideas.how-we-judge');
+Route::get('/ideas/{idea}', [PublicIdeaController::class, 'show'])->where('idea', '[A-Za-z0-9\-]+')->name('public-ideas.show');
 Route::get('/people', [ContentController::class, 'people'])->name('people');
 Route::get('/people/{person}', [ContentController::class, 'person'])->name('people.show');
-Route::get('/partners', [ContentController::class, 'partners'])->name('partners');
+Route::get('/partners', [\Modules\CMS\Http\Controllers\BuildController::class, 'partners'])->name('partners'); // WP6
 
 Route::get('/gallery', [ContentController::class, 'gallery'])->name('gallery');
 Route::get('/search', [ContentController::class, 'search'])->middleware('throttle:60,1')->name('search');

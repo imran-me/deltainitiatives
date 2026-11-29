@@ -22,11 +22,12 @@ class PublicIdea extends Model
         'climate' => 'Nature & Climate', 'life' => 'Life Sciences & Health', 'governance' => 'Good Governance'];
 
     protected $fillable = ['slug', 'code', 'title', 'area', 'stage', 'problem', 'solution', 'how', 'sdgs', 'fingerprint', 'protected_at',
-        'cover_key', 'cover_path', 'person_id', 'is_featured', 'is_published', 'is_demo'];
+        'cover_key', 'cover_path', 'person_id', 'is_featured', 'is_published', 'is_demo',
+        'idea_submission_id', 'published_at'];
 
     protected function casts(): array
     {
-        return ['protected_at' => 'datetime', 'is_published' => 'boolean', 'is_featured' => 'boolean', 'stage' => 'integer'];
+        return ['protected_at' => 'datetime', 'published_at' => 'datetime', 'is_published' => 'boolean', 'is_featured' => 'boolean', 'stage' => 'integer'];
     }
 
     public function getRouteKeyName(): string
@@ -39,6 +40,13 @@ class PublicIdea extends Model
         return $this->belongsTo(Person::class);
     }
 
+    /** The private submission this public copy was made from (WP2). */
+    public function submission(): BelongsTo
+    {
+        return $this->belongsTo(\Modules\IdeaPortal\Models\IdeaSubmission::class, 'idea_submission_id');
+    }
+
+    /** Kept in the database, never rendered publicly. */
     public function votes(): HasMany
     {
         return $this->hasMany(IdeaVote::class);

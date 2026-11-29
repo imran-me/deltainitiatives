@@ -51,6 +51,20 @@ class FingerprintService
             ])->values()->all(),
         ];
 
+        // WP4: the Real-Problem answers are sealed too. Added only when present, so
+        // fingerprints of records made before these fields existed are unchanged.
+        $rpt = array_filter([
+            'problem_owner' => (string) $idea->problem_owner,
+            'who_pays' => (string) $idea->who_pays,
+            'implementer' => (string) $idea->implementer,
+            'cost_to_try' => (string) $idea->cost_to_try,
+            'sector' => (string) $idea->sector,
+            'evidence' => (string) $idea->evidence,
+        ], fn ($v) => $v !== '');
+        if ($rpt !== []) {
+            $data['rpt'] = $rpt;
+        }
+
         return json_encode($this->canonical($data), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR);
     }
 

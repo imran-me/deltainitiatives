@@ -2,16 +2,12 @@
 
 namespace Modules\Publishing\Http\Controllers;
 
-use Illuminate\Database\QueryException;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
-use Modules\CMS\Models\Partner;
 use Modules\Publishing\Models\Article;
 use Modules\Publishing\Models\Person;
 use Modules\Publishing\Models\PublicIdea;
-use Modules\Publishing\Models\WorkedWith;
 
 class ContentController extends Controller
 {
@@ -61,59 +57,10 @@ class ContentController extends Controller
             'next' => Article::query()->visible()->where('published_at', '>', $article->published_at)->orderBy('published_at')->first()]);
     }
 
-    /** Idea Bank: featured idea + kanban by stage, filter by area. */
-    public function ideas(Request $request): View
-    {
-        $area = (string) $request->query('area', '');
-        $ideas = PublicIdea::query()->visible()->with('person')->withCount('votes')
-            ->when(array_key_exists($area, PublicIdea::AREAS), fn ($q) => $q->where('area', $area))
-            ->orderByDesc('votes_count')->orderBy('title')->get();
-
-        $featured = PublicIdea::query()->visible()->where('is_featured', true)->withCount('votes')->first();
-        $columns = collect(PublicIdea::STAGES)->map(fn ($name, $i) => ['name' => $name, 'ideas' => $ideas->where('stage', $i)->reject(fn ($x) => $featured && $x->is($featured))]);
-
-        return view('publishing::ideas.index', compact('columns', 'featured', 'area'));
-    }
-
-    public function idea(PublicIdea $idea): View
-    {
-        abort_unless($idea->is_published, 404);
-        $idea->loadCount('votes')->load('person');
-
-        $related = PublicIdea::query()->visible()->whereKeyNot($idea->id)
-            ->withCount('votes')->where('area', $idea->area)->limit(3)->get();
-        $words = str_word_count(strip_tags($idea->problem.' '.$idea->solution.' '.collect($idea->howSteps())->flatten()->implode(' ')));
-        $readMinutes = max(1, (int) ceil($words / 200));
-
-        return view('publishing::ideas.show', compact('idea', 'related', 'readMinutes'));
-    }
-
-    public function vote(Request $request, PublicIdea $idea): JsonResponse
-    {
-        abort_unless($idea->is_published, 404);
-
-        $visitor = hash('sha256', $request->ip().'|'.substr((string) $request->userAgent(), 0, 200).'|'.config('app.key'));
-        $existing = $idea->votes()->where('visitor', $visitor)->first();
-
-        if ($existing) {
-            $existing->delete();
-            $voted = false;
-        } else {
-            try {
-                $idea->votes()->create(['visitor' => $visitor]);
-            } catch (QueryException) {
-                // Already counted.
-            }
-            $voted = true;
-        }
-
-        return response()->json(['voted' => $voted, 'count' => $idea->votes()->count()]);
-    }
-
     /** People: team, leaderboard computed from the database, board. */
     public function people(): View
     {
-        $all = Person::query()->published()->ordered()->with(['ideas' => fn ($q) => $q->visible()->withCount('votes')])->get();
+        $all = Person::query()->published()->ordered()->with(['ideas' => fn ($q) => $q->visible()])->get();
 
         $leaderboard = $all->where('kind', 'contributor')
             ->map(fn (Person $p) => ['person' => $p, 'points' => $p->points(), 'ideas' => $p->ideas->count()])
@@ -132,17 +79,9 @@ class ContentController extends Controller
     public function person(Person $person): View
     {
         abort_unless($person->is_published, 404);
-        $person->load(['ideas' => fn ($q) => $q->visible()->withCount('votes')]);
+        $person->load(['ideas' => fn ($q) => $q->visible()]);
 
         return view('publishing::people.show', ['person' => $person, 'points' => $person->points()]);
-    }
-
-    public function partners(): View
-    {
-        return view('publishing::partners.index', [
-            'logos' => Partner::query()->displayable()->ordered()->get(),
-            'worked' => WorkedWith::query()->published()->ordered()->get(),
-        ]);
     }
 
     /** Photo gallery with lightbox, built from the licensed photo library. */

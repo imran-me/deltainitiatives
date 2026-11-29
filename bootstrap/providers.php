@@ -12,6 +12,7 @@ return [
     Modules\Programmes\Providers\ProgrammesServiceProvider::class,
     Modules\Partnerships\Providers\PartnershipsServiceProvider::class,
     Modules\Applications\Providers\ApplicationsServiceProvider::class,
+    Modules\Talent\Providers\TalentServiceProvider::class,
     Modules\Contact\Providers\ContactServiceProvider::class,
     Modules\Newsletter\Providers\NewsletterServiceProvider::class,
     Modules\Publishing\Providers\PublishingServiceProvider::class,

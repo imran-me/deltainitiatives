@@ -30,6 +30,7 @@ class CMSSeeder extends Seeder
         $this->stats();
         $this->team();
         LegalPages::seed();
+        ServiceSeeder::seedLines();
 
         Cache::forget('delta.blocks');
     }

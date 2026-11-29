@@ -29,7 +29,7 @@
         {{ $attributes->except(['class', 'id'])->merge(['class' => 'field-control mt-2']) }}
     >
     @if($hint)
-        <p id="{{ $id }}_hint" class="mt-2 text-sm text-navy-400">{{ $hint }}</p>
+        <p id="{{ $id }}_hint" class="mt-2 text-sm field-hint">{{ $hint }}</p>
     @endif
     <x-form.error :for="$key" :id="$id.'_error'" />
 </div>

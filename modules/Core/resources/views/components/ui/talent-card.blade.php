@@ -1,0 +1,60 @@
+{{--
+    <x-ui.talent-card :talent="$talent" />
+    Props: talent (Talent model, spec §6: slug, name_en/name_bn, discipline, skills json, availability project|monthly|busy,
+           verified_at, photo, photo_consent_at), heading (tag, default h3).
+    1:1 photo, name, discipline, 3 skill chips, availability pill, "Verified by Delta" badge, CTA "Hire via Delta" -> /hire?talent={slug}.
+    Renders nothing unless verified_at and photo_consent_at are set. No email, phone or rates.
+--}}
+@props(['talent', 'heading' => 'h3'])
+@php
+    $bn = app()->getLocale() === 'bn';
+    $visible = filled(data_get($talent, 'verified_at')) && filled(data_get($talent, 'photo_consent_at'));
+    $name = ($bn ? data_get($talent, 'name_bn') : null) ?: data_get($talent, 'name_en') ?: data_get($talent, 'name');
+    $slug = data_get($talent, 'slug');
+    $photo = data_get($talent, 'photo');
+    $photoUrl = $photo ? (\Illuminate\Support\Str::startsWith($photo, ['http', '/']) ? $photo : \Illuminate\Support\Facades\Storage::disk('public')->url($photo)) : null;
+    $skills = collect(data_get($talent, 'skills') ?? [])->take(3);
+    $availability = data_get($talent, 'availability');
+    $availability = $availability instanceof \BackedEnum ? $availability->value : $availability;
+    $availLabels = $bn
+        ? ['project' => 'প্রজেক্টের জন্য', 'monthly' => 'মাসিক', 'busy' => 'ব্যস্ত']
+        : ['project' => 'Project', 'monthly' => 'Monthly', 'busy' => 'Busy'];
+    $profile = $slug && \Illuminate\Support\Facades\Route::has('talent.show') ? route('talent.show', $slug) : null;
+    $hire = (\Illuminate\Support\Facades\Route::has('hire') ? route('hire') : url('/hire')).'?talent='.urlencode((string) $slug);
+@endphp
+@if($visible)
+<article {{ $attributes->merge(['class' => 'card flex h-full flex-col overflow-hidden']) }}>
+    <div class="aspect-square bg-mist">
+        @if($photoUrl)
+            <img src="{{ $photoUrl }}" alt="{{ $name }}" width="480" height="480" loading="lazy" decoding="async" class="size-full object-cover">
+        @endif
+    </div>
+    <div class="flex flex-1 flex-col p-5">
+        <div class="flex flex-wrap items-center gap-2">
+            <x-ui.chip tone="green" :mono="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>
+                {{ $bn ? 'ডেল্টা যাচাইকৃত' : 'Verified by Delta' }}
+            </x-ui.chip>
+            @if($availability && isset($availLabels[$availability]))
+                <x-ui.chip tone="ink">{{ $availLabels[$availability] }}</x-ui.chip>
+            @endif
+        </div>
+        <{{ $heading }} class="mt-3 text-h3">
+            @if($profile)<a href="{{ $profile }}" class="hover:underline hover:underline-offset-4">{{ $name }}</a>@else{{ $name }}@endif
+        </{{ $heading }}>
+        @if($discipline = data_get($talent, 'discipline'))
+            <p class="text-small text-[var(--muted)]">{{ $discipline }}</p>
+        @endif
+        @if($skills->isNotEmpty())
+            <ul class="mt-3 flex flex-wrap gap-2" aria-label="{{ $bn ? 'দক্ষতা' : 'Skills' }}">
+                @foreach($skills as $skill)
+                    <li><x-ui.chip tone="ink">{{ is_array($skill) ? ($skill['name'] ?? '') : $skill }}</x-ui.chip></li>
+                @endforeach
+            </ul>
+        @endif
+        <div class="mt-auto pt-5">
+            <x-ui.button variant="secondary" size="sm" :href="$hire" class="w-full">{{ $bn ? 'ডেল্টার মাধ্যমে নিন' : 'Hire via Delta' }}<span class="sr-only">: {{ $name }}</span></x-ui.button>
+        </div>
+    </div>
+</article>
+@endif

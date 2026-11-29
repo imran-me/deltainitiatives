@@ -46,4 +46,12 @@ return [
         'cf_analytics_token' => null,            // Cloudflare Web Analytics beacon token
         'google_site_verification' => null,      // Google Search Console
     ],
+
+    /* Shared sectors + SDG list (WP2): config('core.taxonomy.*'). */
+    'taxonomy' => require __DIR__.'/taxonomy.php',
+
+    /* Fiverr / Upwork company profiles (WP6/WP3). The "as a company" line shows only when set. OWNER: supply URLs. */
+    'marketplaces' => ['fiverr' => env('DELTA_FIVERR_URL'), 'upwork' => env('DELTA_UPWORK_URL')],
+    // Home: real team photo path (public disk or absolute URL). Section hides while null.
+    'home' => ['team_photo' => env('DELTA_TEAM_PHOTO')],
 ];

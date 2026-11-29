@@ -11,14 +11,13 @@
         <x-button :href="route('programmes.index')" variant="outline-light" icon-left="arrow-left">All events</x-button>
     </x-page-hero>
 
-    <section class="bg-white py-16 sm:py-20">
+    <section class="tone-paper py-16 sm:py-20">
         <div class="container-delta grid gap-12 lg:grid-cols-12">
             {{-- Key facts --}}
             <aside class="lg:order-2 lg:col-span-4">
                 <div class="card-delta p-6 sm:p-7 lg:sticky lg:top-28">
                     <div class="flex items-center justify-between gap-3">
                         <p class="eyebrow">Event details</p>
-                        <x-demo-badge :model="$event" />
                     </div>
                     <dl class="mt-5 space-y-5 text-sm">
                         <div class="flex gap-3">
@@ -119,6 +118,9 @@
 
                                 <div class="grid gap-6 sm:grid-cols-2">
                                     <x-form.input name="name" label="Full name" required autocomplete="name" maxlength="120" />
+                                    @if($event->programme?->type === 'hackathon')
+                                        <x-form.input name="team_name" label="Team name" hint="Leave blank if you are entering alone." maxlength="120" class="sm:col-span-2" />
+                                    @endif
                                     <x-form.input name="email" type="email" label="E-mail" required autocomplete="email" maxlength="255" />
                                     <x-form.input name="phone" type="tel" label="Phone" autocomplete="tel" maxlength="40" />
                                     <x-form.input name="institution" label="University / organisation" autocomplete="organization" maxlength="160" />
@@ -158,7 +160,7 @@
     </section>
 
     @if($more->isNotEmpty())
-        <section class="bg-[#f7f9fa] py-20 sm:py-24">
+        <section class="tone-mist py-20 sm:py-24">
             <div class="container-delta">
                 <x-section-heading eyebrow="Also coming up" title="More events" />
                 <div class="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">

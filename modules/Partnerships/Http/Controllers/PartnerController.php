@@ -48,7 +48,7 @@ class PartnerController extends Controller
             'partnership_type_id' => filled($data['partnership_type'] ?? null)
                 ? PartnershipType::query()->where('slug', $data['partnership_type'])->value('id')
                 : null,
-            'message' => trim($data['message']),
+            'message' => (filled($data['audience'] ?? null) ? '['.PartnerInquiryRequest::AUDIENCES[$data['audience']].'] ' : '').trim($data['message']),
             'status' => 'new',
             'locale' => app()->getLocale(),
             'ip_address' => $request->ip(),

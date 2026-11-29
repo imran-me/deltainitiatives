@@ -75,7 +75,18 @@ class SubmissionService
                     'ip_address' => $isDemo ? null : $request->ip(),
                     'user_agent' => $isDemo ? null : mb_substr((string) $request->userAgent(), 0, 500),
                     'is_demo' => $isDemo,
-                ])->save();
+                ]);
+
+                // WP4: Real-Problem Test fields from the 8-screen form (absent on older callers).
+                foreach (['problem_owner', 'evidence', 'who_pays', 'implementer', 'cost_to_try', 'sector'] as $field) {
+                    if (filled($data[$field] ?? null)) {
+                        $idea->{$field} = trim((string) $data[$field]);
+                    }
+                }
+                if (array_key_exists('consent_to_publish', $data)) {
+                    $idea->consent_to_publish = (bool) $data['consent_to_publish'];
+                }
+                $idea->save();
 
                 foreach (array_values($files) as $file) {
                     $sha256 = hash_file('sha256', $file->getRealPath());

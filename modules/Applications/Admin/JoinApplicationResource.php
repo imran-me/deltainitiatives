@@ -50,6 +50,7 @@ class JoinApplicationResource extends Resource
         return [
             Field::text('name'),
             Field::select('role')->options(JoinApplication::roleOptions()),
+            Field::text('type')->displayUsing(fn (JoinApplication $a) => $a->type === 'talent' ? 'Talent' : 'Member'),
             Field::text('institution'),
             Field::select('status')->displayUsing(fn (JoinApplication $a) => static::statusBadge($a->status)),
             Field::datetime('created_at')->label('Received'),
@@ -62,6 +63,14 @@ class JoinApplicationResource extends Resource
             Field::text('reference')->displayUsing(fn (JoinApplication $a) => new HtmlString('<span class="font-mono text-xs">'.e($a->reference()).'</span>')),
             Field::select('status')->displayUsing(fn (JoinApplication $a) => static::statusBadge($a->status)),
             Field::select('role')->options(JoinApplication::roleOptions()),
+            Field::text('type')->label('Type')->displayUsing(fn (JoinApplication $a) => $a->type === 'talent' ? 'Talent' : 'Member'),
+            Field::text('discipline'),
+            Field::text('portfolio')->label('Portfolio')->displayUsing(fn (JoinApplication $a) => new HtmlString(collect($a->portfolio ?? [])->map(fn ($p) => '<a href="'.e($p['url'] ?? '').'" rel="noopener nofollow" target="_blank" class="text-river-700 underline underline-offset-2">'.e($p['title'] ?? $p['url'] ?? '').'</a>')->implode('<br>') ?: '<span class="text-navy-400">None</span>')),
+            Field::text('talent_id')->label('Talent profile')->displayUsing(fn (JoinApplication $a) => $a->talent_id && \Illuminate\Support\Facades\Route::has('admin.talent.convert')
+                ? new HtmlString('<a href="'.e(route('admin.resources.edit', ['resource' => 'talents', 'id' => $a->talent_id])).'" class="text-river-700 underline underline-offset-2">Open talent #'.e((string) $a->talent_id).'</a>')
+                : (\Illuminate\Support\Facades\Route::has('admin.talent.convert')
+                    ? new HtmlString('<form method="POST" action="'.e(route('admin.talent.convert', $a)).'"><input type="hidden" name="_token" value="'.e(csrf_token()).'"><button type="submit" class="inline-flex items-center rounded-full bg-navy-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-navy-700">Convert to talent</button> <span class="ml-2 text-xs text-navy-400">Creates a private, unverified profile</span></form>')
+                    : '')),
             Field::text('name')->label('Full name'),
             Field::email('email')->label('E-mail'),
             Field::text('phone')->displayUsing(fn (JoinApplication $a) => new HtmlString('<a href="tel:'.e(preg_replace('/[^0-9+]/', '', (string) $a->phone)).'" class="text-river-700 underline underline-offset-2">'.e($a->phone).'</a>')),

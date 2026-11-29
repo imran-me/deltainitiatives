@@ -1,51 +1,118 @@
+{{-- /ideas/{slug}: one published, consented idea (spec §5). Sections with no data hide. No votes. --}}
 @php
-    $img = \Modules\Publishing\Support\Library::image($idea->cover_key, $idea->cover_path);
-    $jsonLd = ['@context' => 'https://schema.org', '@type' => 'CreativeWork', 'name' => $idea->title, 'abstract' => $idea->problem,
-        'dateCreated' => $idea->protected_at?->toIso8601String(), 'identifier' => $idea->code, 'url' => route('public-ideas.show', $idea)];
+    $t = 'ideaportal::ideas.public.';
+    $bn = app()->getLocale() === 'bn';
+    $loc = $bn ? 'bn' : 'en';
+    $text = fn (...$values) => collect($values)->map(fn ($v) => trim((string) $v))->first(fn ($v) => $v !== '');
+    $problem = $text($idea->problem, $sub->answer('problem'), $sub->summary);
+    $solution = $text($idea->solution, $sub->answer('solution'));
+    $logic = $text($idea->how);
+    $sections = [
+        ['problem', $problem],
+        ['owner', $sub->problem_owner],
+        ['idea', $solution],
+        ['logic', $logic],
+        ['pays', $sub->who_pays],
+        ['implementer', $sub->implementer],
+    ];
+    $sdgTags = collect((array) ($sub->sdg_tags ?? []))->map(fn ($n) => (int) $n)
+        ->filter(fn ($n) => config("core.taxonomy.sdgs.$n"))->values();
+
+    // Stage ladder (public stages only); dates come from published_at and real Outcome rows.
+    $ladder = ['showcased', 'pitched', 'in_talks', 'piloting', 'implemented'];
+    $outcomes = $sub->outcomes->filter(fn ($o) => $o->is_public ?? true);
+    $outcomeStage = ['pitched_to' => 'pitched', 'in_talks' => 'in_talks', 'pilot' => 'piloting', 'implemented' => 'implemented'];
+    $dates = ['showcased' => $idea->published_at];
+    foreach ($outcomes->sortBy('date') as $o) {
+        $s = $outcomeStage[$o->type] ?? null;
+        if ($s && empty($dates[$s]) && $o->date) {
+            $dates[$s] = $o->date;
+        }
+    }
+    $currentIdx = array_search($sub->stage, $ladder, true);
+    $steps = collect($ladder)->map(fn ($s) => [
+        'label' => __('ideaportal::ideas.stages.'.$s),
+        'date' => ! empty($dates[$s]) ? \Illuminate\Support\Carbon::parse($dates[$s])->format('j M Y') : null,
+    ])->all();
+
+    $authors = $sub->authors->pluck('name')->filter();
+    $author = $authors->isNotEmpty() ? $authors->join(', ') : $sub->lead_name;
+    $authoredAt = $sub->submitted_at ?? $sub->created_at;
+    $code = $sub->public_code ?: $sub->code;
+    $contact = \Illuminate\Support\Facades\Route::has('contact.create') ? route('contact.create') : url('/contact');
 @endphp
-<x-layouts.public :title="$idea->title" :description="$idea->problem" :image="$img['src'] ?? null" og-type="article" :json-ld="$jsonLd">
-    <div class="progress" aria-hidden="true"><i></i></div>
-    <section class="phead art-head"><div class="wrap"><div class="article">
-        <nav class="crumb" aria-label="Breadcrumb"><a href="{{ route('home') }}">Home</a> / <a href="{{ route('public-ideas.index') }}">Ideas</a> / {{ $idea->code }}</nav>
-        <div class="eyebrow">{{ $idea->is_featured ? 'Featured idea' : 'Idea' }} · {{ $idea->areaName() }} @if($idea->is_demo)<span class="sample">Sample</span>@endif</div>
-        <h1>{{ $idea->title }}</h1>
-        <p class="read-time" data-read-time>{{ $readMinutes }} min read</p>
-        <div class="reader-bar" data-reader aria-label="Reading options">
-            <button type="button" class="rb" data-read="mode" aria-pressed="false">Reading mode</button>
-            <button type="button" class="rb" data-read="smaller" aria-label="Smaller text">A−</button>
-            <button type="button" class="rb" data-read="larger" aria-label="Larger text">A+</button>
-            <button type="button" class="rb" data-lang-toggle aria-pressed="false"><span class="bn">বাংলা</span></button>
-            <button type="button" class="rb" data-print>Print / PDF</button>
-            <button type="button" class="rb" data-save data-title="{{ $idea->title }}" aria-pressed="false">Save to reading list</button>
-            <button type="button" class="rb vote" data-vote-url="{{ route('public-ideas.vote', $idea) }}" aria-pressed="false">♥ Support <b data-n>{{ $idea->votes_count }}</b></button>
+<x-layouts.public :title="$idea->title" :description="\Illuminate\Support\Str::limit(strip_tags((string) $problem), 155)" og-type="article">
+    <x-ui.page-hero :eyebrow="$sub->sectorLabel($loc) ?: __($t.'eyebrow')" :title="$idea->title">
+        <div class="mt-6 flex flex-wrap items-center gap-2">
+            <x-ui.chip tone="green">{{ __('ideaportal::ideas.stages.'.$sub->stage) }}</x-ui.chip>
+            <x-ui.chip tone="ink" :mono="true" lang="en">{{ $code }}</x-ui.chip>
         </div>
-    </div></div></section>
+        <p class="mt-6"><a href="{{ route('public-ideas.index') }}" class="link">{{ __($t.'back') }} <span aria-hidden="true">→</span></a></p>
+    </x-ui.page-hero>
 
-    <section class="sec"><div class="wrap"><article class="article idea-art">
-        <x-publishing::picture :image="$idea->cover_key" :upload="$idea->cover_path" sizes="(max-width: 760px) 100vw, 760px" :credit="true" :eager="true" class="art-cover" />
-        <div class="keyfind"><b>Summary</b><p class="sum">{{ $idea->problem }} {{ $idea->solution }}</p>
-            <x-publishing::rail :stage="$idea->stage" />
-            @if(count($idea->sdgList()))<p class="sdgline">SDGs <x-publishing::sdgs :list="$idea->sdgList()" /></p>@endif
+    <x-ui.section tone="mist">
+        <div class="grid gap-12 lg:grid-cols-[1fr_20rem]">
+            <div class="space-y-10">
+                @foreach($sections as [$key, $value])
+                    @if(filled($value))
+                        <section aria-labelledby="sec-{{ $key }}">
+                            <h2 id="sec-{{ $key }}" class="micro">{{ __($t.$key) }}</h2>
+                            <div class="measure mt-3 whitespace-pre-line text-[var(--text)]">{{ $value }}</div>
+                        </section>
+                    @endif
+                @endforeach
+
+                @if($sdgTags->isNotEmpty())
+                    <section aria-labelledby="sec-sdg">
+                        <h2 id="sec-sdg" class="micro">{{ __($t.'sdgs') }}</h2>
+                        <ul class="mt-3 flex flex-wrap gap-2" role="list">
+                            @foreach($sdgTags as $n)
+                                <li><x-ui.chip tone="ink">SDG {{ $n }} · {{ config("core.taxonomy.sdgs.$n.$loc") ?? config("core.taxonomy.sdgs.$n.en") }}</x-ui.chip></li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+
+                <section aria-labelledby="sec-stage">
+                    <h2 id="sec-stage" class="micro">{{ __($t.'stage_title') }}</h2>
+                    <x-ui.stepper class="mt-6" :steps="$steps" :current="$currentIdx === false ? null : $currentIdx + 1" :label="__($t.'stage_title')" />
+                </section>
+
+                @if($outcomes->isNotEmpty())
+                    <section aria-labelledby="sec-outcomes">
+                        <h2 id="sec-outcomes" class="micro">{{ __($t.'outcomes') }}</h2>
+                        <ul class="mt-3 divide-y divide-[var(--border)]" role="list">
+                            @foreach($outcomes as $o)
+                                <li class="flex flex-wrap items-baseline justify-between gap-2 py-3">
+                                    <span>{{ \Modules\IdeaPortal\Models\Outcome::TYPES[$o->type] ?? $o->type }} <strong class="text-[var(--heading)]">{{ $o->counterparty }}</strong>
+                                        @if($o->evidence_url)<a href="{{ $o->evidence_url }}" class="link ml-2 text-small" rel="noopener" target="_blank">↗</a>@endif
+                                    </span>
+                                    @if($o->date)<span class="micro" lang="en">{{ $o->date->format('j M Y') }}</span>@endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </section>
+                @endif
+            </div>
+
+            <aside>
+                <div class="card p-6 lg:sticky lg:top-28">
+                    <p class="micro">{{ __($t.'credit') }}</p>
+                    @if($author)<p class="mt-3 text-h3">{{ $author }}</p>@endif
+                    @if($sub->institution)<p class="mt-1 text-small text-[var(--muted)]">{{ $sub->institution }}</p>@endif
+                    <dl class="mt-5 space-y-3 text-small">
+                        @if($authoredAt)
+                            <div><dt class="text-[var(--muted)]">{{ __($t.'authored') }}</dt><dd class="font-mono text-[var(--heading)]" lang="en">{{ \Illuminate\Support\Carbon::parse($authoredAt)->format('j M Y') }}</dd></div>
+                        @endif
+                        <div><dt class="text-[var(--muted)]">{{ __($t.'id') }}</dt><dd class="font-mono text-[var(--heading)]" lang="en">{{ $code }}</dd></div>
+                    </dl>
+                    <p class="mt-5"><a href="{{ localized_route('ideas.verify') }}" class="link">{{ __($t.'verify') }} <span aria-hidden="true">→</span></a></p>
+                </div>
+            </aside>
         </div>
-        <h2>The problem</h2><p>{{ $idea->problem }}</p>
-        <h2>The solution</h2><p>{{ $idea->solution }}</p>
-        @if(count($idea->howSteps()))
-            <h2>How it works</h2>
-            <ol class="how">@foreach($idea->howSteps() as [$step, $text])<li><b>{{ $step }}.</b> {{ $text }}</li>@endforeach</ol>
-        @endif
-        @if($idea->person)
-            <h2>Initiator</h2>
-            <a class="pcard person-link" href="{{ route('people.show', $idea->person) }}"><x-publishing::avatar :person="$idea->person" /><b>{{ $idea->person->name }}</b><span>{{ $idea->person->initiatorTitle() ?? $idea->person->role }}</span>@if($idea->person->is_demo)<span class="sample">Sample</span>@endif</a>
-        @endif
-        <h2>On the record</h2>
-        <dl class="dl dl-s"><dt>Idea ID</dt><dd class="mono">{{ $idea->code }}</dd><dt>Protected</dt><dd class="mono">{{ $idea->protected_at?->format('Y-m-d') }}</dd>
-            <dt>SHA-256</dt><dd class="mono">{{ $idea->fingerprint }}</dd><dt>Stage</dt><dd>{{ $idea->stageName() }}</dd></dl>
-        @if($idea->is_demo)<p class="note">Sample idea: details are illustrative.</p>@endif
-    </article></div></section>
+    </x-ui.section>
 
-    @if($related->isNotEmpty())
-        <section class="sec soft"><div class="wrap"><div class="eyebrow">Related ideas</div>
-            <div class="itiles">@foreach($related as $r)@include('publishing::ideas.tile', ['idea' => $r])@endforeach</div>
-        </div></section>
-    @endif
+    <x-ui.section tone="paper" :title="__($t.'cta_title')" :lead="__($t.'cta_body')">
+        <x-ui.button :href="$contact">{{ __($t.'cta') }}</x-ui.button>
+    </x-ui.section>
 </x-layouts.public>

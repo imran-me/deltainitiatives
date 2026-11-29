@@ -16,11 +16,11 @@ class Partner extends Model
 {
     use HasDemoFlag, Publishable;
 
-    protected $fillable = ['name', 'category', 'logo_path', 'website_url', 'permission_confirmed', 'permission_note', 'sort_order', 'is_published', 'is_demo'];
+    protected $fillable = ['name', 'category', 'logo_path', 'website_url', 'permission_confirmed', 'permission_note', 'sort_order', 'is_published', 'is_demo', 'signed_at'];
 
     protected function casts(): array
     {
-        return ['permission_confirmed' => 'boolean'];
+        return ['permission_confirmed' => 'boolean', 'signed_at' => 'datetime'];
     }
 
     protected static function booted(): void
@@ -47,6 +47,12 @@ class Partner extends Model
     public function scopeDisplayable(Builder $query): Builder
     {
         return $query->published()->where('permission_confirmed', true);
+    }
+
+    /** Public scope (WP2): only partners with a signed agreement. */
+    public function scopeSigned(Builder $query): Builder
+    {
+        return $query->published()->whereNotNull('signed_at');
     }
 
     public function logoUrl(): ?string

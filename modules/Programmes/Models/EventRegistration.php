@@ -25,6 +25,7 @@ class EventRegistration extends Model
     ];
 
     protected $fillable = [
+        'team_name',
         'event_id', 'name', 'email', 'phone', 'institution', 'occupation', 'notes',
         'status', 'locale', 'ip_address', 'is_demo',
     ];

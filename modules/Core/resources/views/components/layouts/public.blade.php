@@ -23,21 +23,22 @@
     $canonicalUrl = $canonical ?: url()->current();
     $ogImage = $image ?: asset('images/og-default.png');
     $locale = app()->getLocale();
+    // OWNER: add 'foundingDate', 'address' and registration once confirmed (spec §10.13).
     $organization = [
         '@context' => 'https://schema.org',
-        '@type' => 'ResearchOrganization',
+        '@type' => ['Organization', 'ProfessionalService'],
         'name' => $siteName,
-        'slogan' => setting('site_tagline'),
+        'slogan' => 'Not the wow idea. The one that works.',
         'description' => setting('site_description'),
         'url' => url('/'),
         'logo' => asset('images/logo-square.png'),
         'email' => setting('contact_email'),
-        'telephone' => setting('contact_phone'),
-        'foundingDate' => '2026',
-        'founder' => ['@type' => 'Person', 'name' => 'Md Imran Hossain'],
-        'address' => ['@type' => 'PostalAddress', 'streetAddress' => 'Uttara Sector 10', 'addressLocality' => 'Dhaka', 'addressCountry' => 'BD'],
+        'areaServed' => 'BD',
         'sameAs' => array_values(array_filter([setting('social_linkedin'), setting('social_facebook'), setting('social_x'), setting('social_youtube'), setting('social_instagram')])),
     ];
+    if (filled(setting('contact_phone'))) {
+        $organization['telephone'] = setting('contact_phone');
+    }
     $isHome = request()->routeIs('home', 'bn.home');
     $crumbs = $breadcrumbs;
     if ($crumbs === null && ! $isHome && request()->isMethod('GET')) {
@@ -85,7 +86,7 @@
     <meta property="og:image:height" content="630">
     <meta property="og:locale" content="{{ $locale === 'bn' ? 'bn_BD' : 'en_GB' }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="theme-color" content="#0B1F3A">
+    <meta name="theme-color" content="#0A1F4E">
     @if($verification = setting('google_site_verification'))
         <meta name="google-site-verification" content="{{ $verification }}">
     @endif
@@ -96,7 +97,7 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}?v=20261128" sizes="16x16 32x32 48x48">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}?v=20261128">
 
-    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">document.documentElement.classList.add('js')</script>
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">(function(d){d.classList.add('js');try{var t=localStorage.getItem('di-theme');if(t==='dark'||t==='light'){d.dataset.theme=t}}catch(e){}})(document.documentElement)</script>
     @vite(['resources/css/app.css', 'resources/css/site.css', 'resources/js/app.js', 'resources/js/site.js'])
 
     @if($isHome)
@@ -110,7 +111,7 @@
     @endif
     @stack('head')
 </head>
-<body>
+<body class="min-h-screen">
     <a href="#main" class="skip">{{ __('core::ui.skip') }}</a>
 
     @include('core::partials.header', ['solid' => $solidHeader, 'alternates' => $alternates])

@@ -34,7 +34,8 @@ class Stat extends Model
 
     public function isDisplayable(): bool
     {
-        $trusted = $this->source !== 'manual' || $this->is_verified;
+        // Live counts only (WP2): manual numbers are never displayed.
+        $trusted = $this->source !== 'manual';
 
         return $this->is_published && $trusted && $this->resolvedValue() > 0;
     }
