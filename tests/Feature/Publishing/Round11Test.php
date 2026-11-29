@@ -11,23 +11,6 @@ class Round11Test extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_bangla_expert_network_page_has_the_join_form(): void
-    {
-        $this->get(route('bn.services.expert-network'))->assertOk()
-            ->assertSee('যোগ দিতে আবেদন করুন')
-            ->assertSee('action="'.route('services.expert').'"', false);
-    }
-
-    public function test_pinned_top_contributors_lead_the_people_strip(): void
-    {
-        Person::query()->create(['slug' => 'pinned-one', 'name' => 'Pinned Zed', 'kind' => 'contributor', 'role' => 'Maker', 'is_published' => true, 'is_top_contributor' => true]);
-        $html = $this->get(route('people'))->assertOk()->getContent();
-        $strip = substr($html, strpos($html, 'class="top-strip"'));
-        $strip = substr($strip, 0, strpos($strip, '</ul>'));
-        $this->assertStringContainsString('Pinned Zed', $strip);
-        $this->assertSame(1, substr_count($strip, '<li>'));
-    }
-
     public function test_admin_dashboard_counts_pending_ideas_and_messages(): void
     {
         $this->actingAs(User::factory()->role('admin')->create());

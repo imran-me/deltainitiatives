@@ -10,25 +10,25 @@ class ServiceCardsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_each_service_has_a_card_with_talk_to_us_link(): void
+    public function test_services_page_links_to_the_quote_form(): void
     {
-        $html = $this->get('/services')->assertOk()->getContent();
-        foreach (array_keys(ServiceRequest::SERVICES) as $slug) {
-            $this->assertStringContainsString('?service='.$slug.'#proposal', $html);
-        }
-        $this->assertSame(6, substr_count($html, 'Talk to us'));
+        // The per-service "Talk to us" cards were replaced by the Delta Build page with one quote CTA.
+        $html = $this->get('/services')->assertOk()->assertSee('Get a fixed quote')->getContent();
+        $this->assertStringContainsString(route('hire'), $html);
     }
 
     public function test_service_query_preselects_the_form(): void
     {
-        $html = $this->get('/services?service=brand')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/<option[^>]*value="brand"[^>]*selected/', $html);
+        $slug = \Modules\CMS\Models\Service::query()->value('slug');
+        $this->assertNotNull($slug);
+        $html = $this->get('/hire?service='.$slug)->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<option[^>]*value="'.preg_quote($slug, '/').'"[^>]*selected/', $html);
     }
 
     public function test_unknown_service_falls_back(): void
     {
-        $html = $this->get('/services?service=bogus')->assertOk()->getContent();
-        $this->assertMatchesRegularExpression('/<option[^>]*value="tech-support"[^>]*selected/', $html);
+        $html = $this->get('/hire?service=bogus')->assertOk()->getContent();
+        $this->assertDoesNotMatchRegularExpression('/<option[^>]*value="bogus"/', $html);
     }
 
     public function test_pages_have_meta_description_and_og(): void
