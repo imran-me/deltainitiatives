@@ -26,6 +26,7 @@
         [$link(['hackathons.index', 'programmes.index'], '/hackathons'), $bn ? 'হ্যাকাথন' : 'Hackathons', 'hackathons.*|programmes.*|bn.hackathons.*'],
         [$link(['talent.index'], '/talent'), $bn ? 'ট্যালেন্ট' : 'Talent', 'talent.index|talent.show|bn.talent.index'],
         [$link(['services.index'], '/services'), $bn ? 'সেবা' : 'Services', 'services.*|bn.services.*'],
+        [$bn ? $link(['bn.feed.index'], '/bn/feed') : $link(['feed.index'], '/feed'), $bn ? 'ফিড' : 'Feed', 'feed.*|bn.feed.*'],
         [$link(['about'], '/about'), $bn ? 'আমাদের কথা' : 'About', 'about|about.*|bn.about'],
     ];
     $hireUrl = $link(['hire', 'hire.create'], '/hire');

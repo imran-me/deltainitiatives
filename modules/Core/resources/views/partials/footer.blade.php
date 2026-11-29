@@ -36,6 +36,7 @@
         $bn ? 'প্রতিষ্ঠান' : 'Delta' => [
             [$bn ? 'আমাদের কথা' : 'About', $link(['about'], '/about')],
             [$bn ? 'প্রভাব' : 'Impact', $link(['impact'], '/impact')],
+            [$bn ? 'ফিড' : 'Feed', $bn ? $link(['bn.feed.index'], '/bn/feed') : $link(['feed.index'], '/feed')],
             [$bn ? 'ইনসাইটস' : 'Insights', $link(['insights.index'], '/insights')],
             [$bn ? 'অংশীদার' : 'Partners', $link(['partners'], '/partners')],
             [$bn ? 'যোগাযোগ' : 'Contact', $link(['contact.create'], '/contact')],
