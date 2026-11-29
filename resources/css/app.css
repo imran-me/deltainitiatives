@@ -610,3 +610,21 @@
     :root:not([data-theme='light']) .header-logo { background: var(--color-paper); border-radius: var(--radius-input); padding: 0.25rem 0.5rem; box-sizing: content-box; height: 2.25rem; }
 }
 :root[data-theme='dark'] .header-logo { background: var(--color-paper); border-radius: var(--radius-input); padding: 0.25rem 0.5rem; box-sizing: content-box; height: 2.25rem; }
+
+/* Feed post photo fills the card width whatever wrapper x-publishing::picture renders. */
+.post picture, .post .post-pic, .post .post-pic img, .post picture img { display: block; width: 100%; height: auto; max-height: 34rem; object-fit: cover; }
+
+/* Feed: Photos view (partials/feed-grid). Album chips + masonry, styled on the site tokens. */
+[data-view='grid'] .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-bottom: 1.5rem; }
+[data-view='grid'] .chip-label { font-family: var(--font-mono); font-size: var(--text-micro); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-right: 0.25rem; }
+[data-view='grid'] .chip[aria-pressed='true'] { background: var(--heading); color: var(--bg); }
+.masonry { columns: 2 12rem; column-gap: 1rem; }
+@media (min-width: 1024px) { .masonry { columns: 4 14rem; } }
+.masonry .g-item { display: block; break-inside: avoid; margin-bottom: 1rem; border-radius: 1rem; overflow: hidden; background: var(--surface); border: 1px solid var(--border); }
+.masonry .g-item.hidden { display: none; }
+.masonry .pic { margin: 0; }
+.masonry .pic img { display: block; width: 100%; height: auto; transition: transform 0.4s var(--ease-di, ease); }
+.masonry .g-item:hover .pic img { transform: scale(1.03); }
+.masonry .g-cap { display: block; padding: 0.6rem 0.8rem; font-size: 0.8rem; color: var(--text); }
+[data-view='grid'] .note, [data-view='grid'] .empty { margin-top: 1rem; font-size: 0.8rem; color: var(--muted); }
+[data-view='grid'] .empty.hidden { display: none; }
