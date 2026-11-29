@@ -38,6 +38,11 @@ return [
         'documents.manage' => 'Manage folders and create board-only documents',
     ],
 
+    /*
+    | Only a Super Admin can create, edit, promote to, deactivate or reset these roles.
+    */
+    'protected_roles' => ['super_admin', 'board_director'],
+
     'roles' => [
         'super_admin' => [
             'label' => 'Super Admin',
@@ -50,6 +55,7 @@ return [
             'permissions' => [
                 'dashboard.view', 'ideas.view', 'ideas.score', 'ideas.status', 'ideas.export', 'ideas.notify',
                 'content.manage', 'programmes.manage', 'inbox.manage', 'newsletter.manage', 'audit.view', 'settings.manage',
+                'users.manage', // every role except Board of Directors and Super Admin (see protected_roles)
                 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage',
                 'meetings.use', 'meetings.manage', 'polls.vote', 'polls.manage', 'documents.use', 'documents.manage',
             ],

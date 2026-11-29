@@ -41,7 +41,7 @@
                             @else<x-admin::badge tone="green">Active</x-admin::badge>@endif
                         </td>
                         <td class="text-navy-500">{{ $u->last_login_at ? $u->last_login_at->diffForHumans() : 'Never' }}</td>
-                        <td class="text-right"><a href="{{ route('admin.users.edit', $u) }}" class="inline-flex size-8 items-center justify-center rounded-lg text-navy-500 hover:bg-navy-100 hover:text-navy-900"><x-icon name="pencil" class="size-4" /><span class="sr-only">Edit {{ $u->name }}</span></a></td>
+                        <td class="text-right">@if(auth()->user()->isSuperAdmin() || ! in_array($u->role, config('users.protected_roles', []), true))<a href="{{ route('admin.users.edit', $u) }}" class="inline-flex size-8 items-center justify-center rounded-lg text-navy-500 hover:bg-navy-100 hover:text-navy-900"><x-icon name="pencil" class="size-4" /><span class="sr-only">Edit {{ $u->name }}</span></a>@else<span class="text-xs text-navy-400">Super Admin only</span>@endif</td>
                     </tr>
                 @endforeach
             </tbody>

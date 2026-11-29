@@ -31,9 +31,9 @@ class UserController extends Controller
         return view('users::admin.index', ['users' => $users, 'roles' => config('users.roles')]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('users::admin.form', ['user' => new User(['role' => 'reviewer', 'is_active' => true]), 'roles' => config('users.roles')]);
+        return view('users::admin.form', ['user' => new User(['role' => 'reviewer', 'is_active' => true]), 'roles' => $this->assignableRoles($request)]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -74,13 +74,17 @@ class UserController extends Controller
             ->with('success', "Account created. Temporary password (shown once): {$temporary}");
     }
 
-    public function edit(User $user): View
+    public function edit(Request $request, User $user): View
     {
-        return view('users::admin.form', ['user' => $user, 'roles' => config('users.roles')]);
+        $this->guardTarget($request, $user);
+
+        return view('users::admin.form', ['user' => $user, 'roles' => $this->assignableRoles($request)]);
     }
 
     public function update(Request $request, User $user): RedirectResponse
     {
+        $this->guardTarget($request, $user);
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'title' => ['nullable', 'string', 'max:120'],
@@ -115,8 +119,10 @@ class UserController extends Controller
         return redirect()->route('admin.users.index')->with('success', 'Account updated.');
     }
 
-    public function sendReset(User $user): RedirectResponse
+    public function sendReset(Request $request, User $user): RedirectResponse
     {
+        $this->guardTarget($request, $user);
+
         Password::sendResetLink(['email' => $user->email]);
         audit('user.reset_link_sent', $user, "Sent password reset link to {$user->email}");
 
@@ -125,6 +131,22 @@ class UserController extends Controller
 
     protected function guardRoleAssignment(Request $request, string $role): void
     {
-        abort_if($role === 'super_admin' && ! $request->user()->isSuperAdmin(), 403, 'Only a Super Admin can grant Super Admin access.');
+        abort_if(in_array($role, config('users.protected_roles', []), true) && ! $request->user()->isSuperAdmin(),
+            403, 'Only a Super Admin can create Board of Directors or Super Admin accounts.');
+    }
+
+    /** Board Directors and Super Admins can only be managed by a Super Admin. */
+    protected function guardTarget(Request $request, User $user): void
+    {
+        abort_if(in_array($user->role, config('users.protected_roles', []), true) && ! $request->user()->isSuperAdmin(),
+            403, 'Only a Super Admin can manage Board of Directors or Super Admin accounts.');
+    }
+
+    /** Roles the current user may assign. */
+    protected function assignableRoles(Request $request): array
+    {
+        $roles = config('users.roles');
+
+        return $request->user()->isSuperAdmin() ? $roles : array_diff_key($roles, array_flip(config('users.protected_roles', [])));
     }
 }
