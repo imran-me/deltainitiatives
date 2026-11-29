@@ -7,8 +7,8 @@
             <button type="button" data-view-btn="grid" aria-pressed="false" class="rounded-full px-4 py-1.5 text-[var(--muted)] aria-pressed:bg-[var(--heading)] aria-pressed:text-[var(--bg)]">{{ $t('Photos', 'ছবি') }}</button>
         </div>
 
-        <div class="grid items-start gap-8 lg:grid-cols-[minmax(0,42rem)_18rem] lg:justify-center" data-view="list">
-            <div>
+        <div class="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,42rem)_18rem] lg:justify-center" data-view="list">
+            <div class="min-w-0">
                 <h2 class="sr-only">{{ $t('Posts', 'পোস্ট') }}</h2>
                 <x-flash />
                 <div class="space-y-5" id="feed-list">
