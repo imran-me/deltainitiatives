@@ -20,7 +20,7 @@ class FeedController extends Controller
 
     public function index(Request $request): View
     {
-        $posts = FeedPost::query()->visible()
+        $posts = FeedPost::query()->visible()->real()
             ->with('approvedComments')
             ->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(self::PER_PAGE);
@@ -35,7 +35,7 @@ class FeedController extends Controller
 
     public function indexBn(): View
     {
-        $posts = FeedPost::query()->visible()->with('approvedComments')
+        $posts = FeedPost::query()->visible()->real()->with('approvedComments')
             ->orderByDesc('published_at')->orderByDesc('id')->paginate(self::PER_PAGE);
 
         return view('publishing::feed.bn', ['posts' => $posts]);
@@ -85,7 +85,7 @@ class FeedController extends Controller
 
     public function latest(): JsonResponse
     {
-        $latest = Cache::remember('feed.latest', 300, fn () => FeedPost::query()->visible()->max('published_at'));
+        $latest = Cache::remember('feed.latest', 300, fn () => FeedPost::query()->visible()->real()->max('published_at'));
 
         return response()->json(['latest' => $latest ? \Illuminate\Support\Carbon::parse($latest)->toIso8601String() : null]);
     }

@@ -21,10 +21,12 @@ class FeedTest extends TestCase
         ], $attrs));
     }
 
-    public function test_sample_posts_are_seeded_by_migration(): void
+    public function test_sample_posts_are_seeded_but_hidden_publicly(): void
     {
         $this->assertGreaterThan(0, FeedPost::query()->demo()->count());
-        $this->get(route('feed.index'))->assertOk()->assertSee('Sample post');
+        // Demo posts exist in the database (and admin) but are never shown on the public feed.
+        $this->get(route('feed.index'))->assertOk()->assertDontSee('Sample post');
+        $this->get(route('bn.feed.index'))->assertOk()->assertDontSee('Sample post');
     }
 
     public function test_feed_shows_only_published_past_posts(): void
