@@ -43,12 +43,12 @@
             <div class="card p-6 md:p-8">
                 {{-- Plain geometric figure (not the logo): an outlined triangle, "Δ is change". --}}
                 <svg class="mb-4 h-16 w-20 text-[var(--heading)]" viewBox="0 0 80 64" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M40 4 76 60H4Z"/></svg>
-                <p class="micro">Δ</p>
+                <p class="micro">Delta (Δ)</p>
                 <p class="mt-3">{{ $bn ? 'গণিত ও বিজ্ঞানে ডেল্টা (Δ) মানে পরিবর্তন: আগে আর পরের পার্থক্য। আমরা সেই পার্থক্যটুকু মাপি, তালির শব্দ নয়।' : 'In maths and science, delta (Δ) is the symbol for change: the difference between before and after. That difference is what we count, not the applause.' }}</p>
             </div>
             <div class="card p-6 md:p-8">
                 {{-- A triangle built grain by grain: solid at the core, hollow at the edge ("a delta is land"). Not the logo. --}}
-                <div class="mb-4 flex h-16 flex-col items-center justify-end gap-[3px]" aria-hidden="true">
+                <div class="mb-4 flex h-16 w-fit flex-col items-center justify-end gap-[3px]" aria-hidden="true">
                     @foreach([1, 3, 5, 7] as $row => $n)
                         <div class="flex gap-[3px]">@for($i = 0; $i < $n; $i++)<i @class(['block size-3', 'bg-[var(--px-on)]' => $i > 0 && $i < $n - 1 || $n === 1, 'shadow-[inset_0_0_0_1.5px_var(--px-off)]' => ! ($i > 0 && $i < $n - 1 || $n === 1)])></i>@endfor</div>
                     @endforeach
