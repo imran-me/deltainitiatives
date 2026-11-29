@@ -56,7 +56,7 @@
     "src": "node_modules/@fontsource-variable/montserrat/files/montserrat-vietnamese-wght-normal.woff2"
   },
   "resources/css/app.css": {
-    "file": "assets/app-rfLcyOU2.css",
+    "file": "assets/app-D5jWBbgM.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -80,7 +80,7 @@
     "isEntry": true
   },
   "resources/js/site.js": {
-    "file": "assets/site-1wfdqERg.js",
+    "file": "assets/site-DDSfGwTw.js",
     "name": "site",
     "src": "resources/js/site.js",
     "isEntry": true
