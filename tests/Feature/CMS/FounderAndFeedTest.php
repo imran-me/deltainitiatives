@@ -14,9 +14,11 @@ class FounderAndFeedTest extends TestCase
         foreach (['/about'] as $url) {
             $this->get($url)->assertOk()->assertSee('Md Imran Hossain')->assertSee('images/people/md-imran-hossain.webp', false);
         }
-        // /bn/about is currently a short Bangla stub ("coming soon"); the founder block is English-only for now.
         $this->get('/about')->assertSee('linkedin.com/in/msgimran', false);
-        $this->get('/bn/about')->assertOk()->assertSee('lang="bn"', false);
+        // /bn/about is the full Bangla About page, paired with /about by hreflang.
+        $this->get('/bn/about')->assertOk()->assertSee('lang="bn"', false)->assertSee('hreflang="en"', false)
+            ->assertSee('চমকের সমস্যা')->assertSee('যিনি নেতৃত্বে')->assertSee('Md Imran Hossain')->assertDontSee('শীঘ্রই');
+        $this->get('/about')->assertSee('hreflang="bn"', false);
         // The people pages moved into the About team section.
         foreach (['/people' => '/about#team', '/bn/people' => '/bn/about#team', '/people/md-imran-hossain' => '/about#team'] as $old => $new) {
             $this->get($old)->assertStatus(301)->assertRedirect($new);

@@ -27,7 +27,8 @@ class BanglaController extends Controller
 
     public function about(): View
     {
-        return view('cms::bn.about');
+        // Same page and data as /about; the view switches to Bangla strings from the locale (set by the /bn group).
+        return app(PageController::class)->about();
     }
 
     public function insights(): View
