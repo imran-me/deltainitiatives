@@ -46,7 +46,7 @@
         @foreach($rows as [$label, $value])
             <div class="flex justify-between gap-4 py-2">
                 <dt class="text-[var(--muted)]">{{ $label }}</dt>
-                <dd class="text-right font-semibold text-[var(--heading)]">{{ filled($value) ? $value : '—' }}</dd>
+                <dd class="flex items-center justify-end gap-2 text-right font-semibold text-[var(--heading)]">@if($loop->last && $stage)<x-ui.px-strip :stage="$stage" />@endif<span>{{ filled($value) ? $value : '—' }}</span></dd>
             </div>
         @endforeach
     </dl>

@@ -3,9 +3,11 @@
     The one process diagram (home "How it works" and idea stage). Props:
       steps: array of strings or ['label', 'caption'?, 'date'?] arrays.
       current: 1-based index of the current step (null = plain process, no state).
+      strip: bool, show the five-square stage strip (x-ui.px-strip) filled to each step's own index.
+      legend: optional one-line caption under the list (e.g. "The same five squares sit on every idea.").
     Renders <ol> with aria-current="step"; numbered 01..N in mono.
 --}}
-@props(['steps' => [], 'current' => null, 'label' => null])
+@props(['steps' => [], 'current' => null, 'label' => null, 'strip' => false, 'legend' => null])
 @php
     $items = collect($steps)->values()->map(fn ($s) => is_array($s) ? $s + ['label' => '', 'caption' => null, 'date' => null] : ['label' => (string) $s, 'caption' => null, 'date' => null]);
     $count = max($items->count(), 1);
@@ -29,6 +31,9 @@
                 @endunless
             </div>
             <div>
+                @if($strip)
+                    <x-ui.px-strip :fill="min($n, 5)" class="mb-2" />
+                @endif
                 <p class="font-bold text-[var(--heading)]"><span class="sr-only">{{ app()->getLocale() === 'bn' ? 'ধাপ' : 'Step' }} {{ $n }}: </span>{{ $step['label'] }}@if($isCurrent)<span class="sr-only"> ({{ app()->getLocale() === 'bn' ? 'বর্তমান' : 'current' }})</span>@endif</p>
                 @if($step['caption'])
                     <p class="mt-1 text-small text-[var(--muted)]">{{ $step['caption'] }}</p>
@@ -40,3 +45,6 @@
         </li>
     @endforeach
 </ol>
+@if($legend)
+    <p class="micro mt-6">{{ $legend }}</p>
+@endif

@@ -62,7 +62,7 @@
 
 {{-- 3. How it works: the one diagram --}}
 <x-ui.section id="how" :eyebrow="$bn ? 'কীভাবে কাজ করে' : 'How it works'" :title="$bn ? 'জমা থেকে বাস্তবায়ন, পাঁচ ধাপে।' : 'From submitted to implemented, in five steps.'">
-    <x-ui.stepper :label="$bn ? 'কীভাবে কাজ করে' : 'How it works'" :steps="$bn ? [
+    <x-ui.stepper :strip="true" :legend="$bn ? 'প্রতিটি আইডিয়ায় এই একই পাঁচটি ঘর থাকে।' : 'The same five squares sit on every idea.'" :label="$bn ? 'কীভাবে কাজ করে' : 'How it works'" :steps="$bn ? [
         ['label' => 'জমা', 'caption' => 'সমস্যা আর কে টাকা দেবে, তা জানান।'],
         ['label' => 'যুক্তি যাচাই', 'caption' => 'পাঁচটি প্রশ্নে আমরা যাচাই করি।'],
         ['label' => 'প্রদর্শন', 'caption' => 'শক্ত আইডিয়া প্রকাশ পায়, আপনার নামে।'],
