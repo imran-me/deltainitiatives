@@ -3,6 +3,7 @@
     $bn = app()->getLocale() === 'bn';
     $url = fn (string $name, string $path, array $params = []) => \Illuminate\Support\Facades\Route::has($name) ? route($name, $params) : url($path);
     $people = collect($team ?? [])->reject(fn ($m) => (bool) $m->is_demo)->values();
+    $teamCount = max(1, $people->count()); // the founder fallback block counts as one person
     $advisorsReal = collect($advisors ?? [])->reject(fn ($m) => (bool) $m->is_demo)->values();
     $arms = [
         ['Ideas', 'আইডিয়া', 'We collect simple, logical ideas that solve a real problem, test them, and credit the person who had them.', 'যে সহজ, যুক্তিসঙ্গত আইডিয়া বাস্তব সমস্যার সমাধান করে, আমরা সেগুলো সংগ্রহ করি, যাচাই করি এবং যার আইডিয়া তাঁকে কৃতিত্ব দিই।', $url('public-ideas.index', '/ideas')],
@@ -88,7 +89,7 @@
     </x-ui.section>
 
     {{-- Team: only real, published people with their consent (no demo rows, no "to be announced" cards) --}}
-    <x-ui.section tone="mist" id="team" number="04" :eyebrow="$bn ? 'দল' : 'Team'" :title="$bn ? 'যাঁরা ডেল্টা চালান' : 'The people behind Delta'">
+    <x-ui.section tone="mist" id="team" number="04" :eyebrow="$bn ? 'দল' : 'Team'" :title="$bn ? ($teamCount > 1 ? 'যাঁরা ডেল্টা চালান' : 'যিনি নেতৃত্বে') : ($teamCount > 1 ? 'The people behind Delta' : 'Who leads Delta')">
         @php
             $members = $people->isNotEmpty() ? $people : collect([(object) [
                 'name' => 'Md Imran Hossain', 'name_bn' => null, 'role' => 'Founder', 'role_bn' => 'প্রতিষ্ঠাতা',
@@ -110,9 +111,9 @@
                     @if($photoOf($founder))<img src="{{ $photoOf($founder) }}" alt="{{ $nameOf($founder) }}" width="960" height="1200" decoding="async">@endif
                 </div>
                 <div class="flex flex-col justify-center p-8 md:p-12">
-                    <p class="text-h2 leading-tight text-[var(--heading)]">{{ $bn ? '“চমক নয়, কাজের আইডিয়া।”' : '“Not the wow idea. The one that works.”' }}</p>
-                    <p class="mt-6 text-lg font-bold text-[var(--heading)]">{{ $nameOf($founder) }}</p>
-                    <p class="micro mt-1">{{ $roleOf($founder) ?: ($bn ? 'প্রতিষ্ঠাতা' : 'Founder') }} · Delta Initiatives</p>
+                    <p class="text-h2 leading-tight text-[var(--heading)]"><span class="person-name">{{ $nameOf($founder) }}</span></p>
+                    <p class="micro mt-2">{{ $roleOf($founder) ?: ($bn ? 'প্রতিষ্ঠাতা' : 'Founder') }} · Delta Initiatives</p>
+                    <p class="mt-6 max-w-[44ch] text-lg text-[var(--text)]">{{ $bn ? 'যে আইডিয়া শুধু শুনতে চমকপ্রদ নয়, বরং বাস্তব সমস্যার সমাধান করে, সেগুলোর পাশে দাঁড়াতে ডেল্টা শুরু করেছেন।' : 'Started Delta to back ideas that solve real problems, not the ones that only sound impressive.' }}</p>
                     @if(filled($founder->linkedin_url ?? null))
                         <a class="link mt-4 inline-block text-small" href="{{ $founder->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     @endif
@@ -133,7 +134,7 @@
                             </div>
                         @endif
                         <div class="p-6">
-                            <h3 class="text-h3">{{ $nameOf($member) }}</h3>
+                            <h3 class="text-h3"><span class="person-name">{{ $nameOf($member) }}</span></h3>
                             @if($roleOf($member))<p class="mt-1 text-[var(--muted)]">{{ $roleOf($member) }}</p>@endif
                             @if(filled($member->linkedin_url ?? null))
                                 <a class="link mt-3 inline-block text-small" href="{{ $member->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>

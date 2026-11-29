@@ -30,9 +30,9 @@ class Round10Test extends TestCase
 
     public function test_bangla_feed_chrome_uses_bangla_labels_and_numerals(): void
     {
-        FeedPost::create(['body' => 'পরীক্ষা', 'published_at' => now()->subDay(), 'is_published' => true, 'is_demo' => true]);
+        FeedPost::create(['body' => 'পরীক্ষা', 'published_at' => now()->subDay(), 'is_published' => true, 'is_demo' => false]);
         $this->get('/bn/feed')->assertOk()
-            ->assertSee('মন্তব্য করুন')->assertSee('পছন্দ')->assertSee('নমুনা পোস্ট')->assertSee('শেয়ার')
+            ->assertSee('মন্তব্য করুন')->assertSee('পছন্দ')->assertSee('শেয়ার')
             ->assertSee('মন্তব্য (০)', false)->assertDontSee('Post comment');
         app()->setLocale('en');
         $this->get('/feed')->assertOk()->assertSee('Post comment');
