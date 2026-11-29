@@ -41,9 +41,12 @@
             </div>
         @else
             <div class="mx-auto grid max-w-md gap-4">
-                @if($caseStudy)
-                    <x-ui.case-card :case="$caseStudy" :number="1" heading="p" />
-                @endif
+                {{-- Real summit photo in full natural colour; the EON case card appears once, in the Proof section below. --}}
+                <figure class="card overflow-hidden">
+                    <img src="{{ asset('images/eon/eon-summit-booth.webp') }}" width="484" height="364" decoding="async" fetchpriority="high"
+                         alt="{{ $bn ? 'বাংলাদেশ এআই বিজনেস সামিট ২০২৬-এ ডেল্টা ইনিশিয়েটিভসের ইওন বুথ' : 'The EON booth at the Bangladesh AI Business Summit 2026' }}" class="block h-auto w-full">
+                    <figcaption class="micro p-4">{{ $bn ? 'বাংলাদেশ এআই বিজনেস সামিট ২০২৬, ঢাকা' : 'Bangladesh AI Business Summit 2026, Dhaka' }}</figcaption>
+                </figure>
             </div>
         @endif
     </x-slot:aside>
