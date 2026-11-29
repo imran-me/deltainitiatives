@@ -17,52 +17,35 @@ class SampleLabelTest extends TestCase
         $this->assertSame(0, Person::where('is_demo', false)->where('slug', '!=', 'md-imran-hossain')->count()); // the founder (round 15) is real
     }
 
-    /** Each person card (an element containing the name) must carry a Sample tag. */
-    private function assertEveryCardLabelled(string $html, Person $p, string $page): void
+    // Rule (29 Nov redesign): "Sample" chips are gone. Demo people are never shown publicly instead.
+    public function test_home_and_about_never_show_demo_people_or_sample_chips(): void
     {
-        preg_match_all('/<(a|li|div)\b[^>]*>(?:(?!<\/\1>).)*?'.preg_quote(e($p->name), '/').'(?:(?!<\/\1>).)*?<\/\1>/s', $html, $m);
-        $this->assertNotEmpty($m[0], "$page: no card for {$p->name}");
-        foreach ($m[0] as $card) {
-            if (str_contains($card, 'class="face more-face"')) {
-                continue;
-            }
-            $this->assertStringContainsString('class="sample"', $card, "$page: {$p->name} card missing Sample");
-        }
-    }
+        $demo = Person::where('is_demo', true)->pluck('name');
+        $this->assertNotEmpty($demo);
 
-    public function test_home_strip_is_database_driven_and_labelled(): void
-    {
-        $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('class="faces"', $html);
-        $strip = substr($html, strpos($html, 'class="faces"'));
-        $strip = substr($strip, 0, strpos($strip, '</section>'));
-        $names = Person::where('is_demo', true)->pluck('name')->filter(fn ($n) => str_contains($strip, e($n)));
-        $this->assertGreaterThan(0, $names->count());
-        $this->assertSame($names->count(), substr_count($strip, 'class="sample"'));
-
-        Person::query()->update(['is_published' => false]);
-        $this->assertStringNotContainsString('Nusrat', $this->get('/')->getContent());
-    }
-
-    public function test_people_pages_label_every_demo_person(): void
-    {
-        $people = Person::where('is_demo', true)->get();
-        $html = $this->get('/people')->assertOk()->getContent();
-        $bn = $this->get('/bn/people')->assertOk()->getContent();
-        foreach ($people as $p) {
-            $this->assertEveryCardLabelled($html, $p, '/people');
-            $this->assertEveryCardLabelled($bn, $p, '/bn/people');
-            $this->get('/people/'.$p->slug)->assertOk()->assertSee('class="sample"', false);
-        }
-    }
-
-    public function test_idea_pages_label_demo_initiators(): void
-    {
-        foreach (PublicIdea::whereNotNull('person_id')->with('person')->get() as $idea) {
-            if ($idea->person->is_demo) {
-                $this->get('/ideas/'.$idea->slug)->assertOk()->assertSee('class="sample"', false);
+        foreach (['/', '/about', '/bn', '/bn/about'] as $url) {
+            $html = $this->get($url)->assertOk()->getContent();
+            $this->assertStringNotContainsString('class="sample"', $html, "$url shows a Sample chip");
+            foreach ($demo as $name) {
+                $this->assertStringNotContainsString(e($name), $html, "$url lists demo person $name");
             }
         }
-        $this->assertTrue(true);
+    }
+
+    public function test_people_pages_redirect_to_the_about_team_section(): void
+    {
+        $this->get('/people')->assertStatus(301)->assertRedirect('/about#team');
+        $this->get('/bn/people')->assertStatus(301)->assertRedirect('/bn/about#team');
+        foreach (Person::where('is_demo', true)->get() as $p) {
+            $this->get('/people/'.$p->slug)->assertStatus(301)->assertRedirect('/about#team');
+        }
+    }
+
+    public function test_idea_pages_carry_no_sample_chip(): void
+    {
+        $this->get('/ideas')->assertOk()->assertDontSee('class="sample"', false);
+        foreach (PublicIdea::query()->visible()->whereHas('submission', fn ($q) => $q->publiclyVisible())->limit(10)->get() as $idea) {
+            $this->get('/ideas/'.$idea->slug)->assertOk()->assertDontSee('class="sample"', false);
+        }
     }
 }

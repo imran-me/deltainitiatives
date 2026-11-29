@@ -29,23 +29,23 @@ class PageTextTest extends TestCase
         $this->assertGreaterThan(20, TextOverride::query()->count());
         $this->assertTrue(TextOverride::query()->where('kind', 'title')->where('page', '/')->exists());
         $this->assertTrue(TextOverride::query()->where('kind', 'description')->exists());
-        $this->assertTrue(TextOverride::query()->where('original', 'like', 'We research problems%')->exists() || TextOverride::query()->where('original', 'like', '%engineer the solutions%')->exists());
+        $this->assertTrue(TextOverride::query()->where('original', 'like', 'Not the wow idea%')->exists() || TextOverride::query()->where('original', 'like', '%The Real-Problem Test%')->exists());
     }
 
     public function test_a_saved_replacement_changes_the_public_page_and_reset_restores_it(): void
     {
         $this->get('/')->assertOk();
-        $row = TextOverride::query()->where('kind', 'text')->where('original', 'Work with us')->firstOrFail();
+        $row = TextOverride::query()->where('kind', 'text')->where('original', 'Hire talent')->firstOrFail();
 
         $admin = $this->actingAsRole('editor');
         $this->put(route('admin.page-text.update', $row), ['replacement' => 'Join our mission <b>now</b>'])->assertRedirect();
 
         $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('Join our mission &lt;b&gt;now&lt;/b&gt;', $html, 'replacement is escaped');
-        $this->assertStringNotContainsString('>Work with us<', $html);
+        $this->assertStringNotContainsString('>Hire talent<', $html);
 
         $this->delete(route('admin.page-text.reset', $row))->assertRedirect();
-        $this->assertStringContainsString('Work with us', $this->get('/')->getContent());
+        $this->assertStringContainsString('Hire talent', $this->get('/')->getContent());
     }
 
     public function test_seo_title_and_meta_description_are_editable(): void

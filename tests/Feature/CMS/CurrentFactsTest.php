@@ -11,17 +11,23 @@ class CurrentFactsTest extends TestCase
 
     public function test_pages_carry_positioning_contact_and_arms(): void
     {
-        foreach (['/', '/about', '/eon', '/press', '/people', '/partners', '/bn', '/bn/about', '/bn/eon', '/bn/people'] as $url) {
+        foreach (['/', '/about', '/impact/eon', '/partners', '/bn', '/bn/about', '/bn/eon'] as $url) {
             $this->get($url)->assertOk();
         }
 
-        $this->get('/')->assertSee('youth-led think tank', false)->assertSee('Delta Build')
+        $this->get('/')->assertSee('youth-led think tank', false)
             ->assertSee('deltainitiativesbd@gmail.com')->assertSee('+8801641606561')
             ->assertSee('facebook.com/deltainitiatives', false)->assertSee('linkedin.com/company/delta_initiatives', false)
             ->assertSee('images/brand/delta-initiatives-logo.svg', false)->assertDontSee('hello@deltainitiatives.com');
-        $this->get('/about')->assertSee('Md Imran Hossain')->assertSee('Uttara Sector 10');
-        $this->get('/eon')->assertSee('Top 20 finalist')->assertSee('no outbound API calls');
-        $this->get('/bn/eon')->assertSee('images/eon/eon-summit-booth.webp', false);
+        $this->get('/about')->assertSee('Md Imran Hossain');
+        $this->get('/contact')->assertOk()->assertSee('Uttara Sector 10');
+        // /eon, /press and /people were folded into /impact/eon and /about.
+        $this->get('/eon')->assertStatus(301)->assertRedirect('/impact/eon');
+        $this->get('/press')->assertStatus(301)->assertRedirect('/about');
+        $this->get('/people')->assertStatus(301)->assertRedirect('/about#team');
+        $this->get('/impact/eon')->assertSee('Top 20 finalist')->assertSee('without outbound API calls');
+        $this->get('/impact/eon')->assertSee('images/eon/eon-summit-booth.webp', false);
+        $this->get('/services')->assertOk()->assertSee('Delta Build');
         $this->get('/bn')->assertSee('ডেল্টা বিল্ড');
     }
 

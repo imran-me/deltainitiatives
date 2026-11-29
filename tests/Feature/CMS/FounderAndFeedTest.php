@@ -11,11 +11,16 @@ class FounderAndFeedTest extends TestCase
 
     public function test_founder_appears_on_people_and_about_pages(): void
     {
-        foreach (['/people', '/bn/people', '/about', '/people/md-imran-hossain'] as $url) {
+        foreach (['/about'] as $url) {
             $this->get($url)->assertOk()->assertSee('Md Imran Hossain')->assertSee('images/people/md-imran-hossain.webp', false);
         }
-        $this->get('/bn/about')->assertOk()->assertSee('মো. ইমরান হোসেন')->assertSee('linkedin.com/in/msgimran', false);
-        $this->get('/people')->assertSeeInOrder(['Leadership', 'Md Imran Hossain']);
+        // /bn/about is currently a short Bangla stub ("coming soon"); the founder block is English-only for now.
+        $this->get('/about')->assertSee('linkedin.com/in/msgimran', false);
+        $this->get('/bn/about')->assertOk()->assertSee('lang="bn"', false);
+        // The people pages moved into the About team section.
+        foreach (['/people' => '/about#team', '/bn/people' => '/bn/about#team', '/people/md-imran-hossain' => '/about#team'] as $old => $new) {
+            $this->get($old)->assertStatus(301)->assertRedirect($new);
+        }
     }
 
     public function test_layouts_bust_the_favicon_cache(): void

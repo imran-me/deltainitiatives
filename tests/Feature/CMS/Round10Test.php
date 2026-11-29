@@ -13,17 +13,19 @@ class Round10Test extends TestCase
 
     public function test_eon_hero_has_diagram_in_both_languages(): void
     {
-        $this->get('/eon')->assertOk()->assertSee('has-visual', false)->assertSee('eon-hero-svg', false)->assertSee('How EON works');
-        $this->get('/bn/eon')->assertOk()->assertSee('phead-visual', false)->assertSee('ইওন কীভাবে কাজ করে');
+        // /eon now 301s to the case study page; the Bangla EON page is a short stub for now.
+        $this->get('/eon')->assertStatus(301)->assertRedirect('/impact/eon');
+        $this->get('/impact/eon')->assertOk()->assertSee('How EON works');
+        $this->get('/bn/eon')->assertOk()->assertSee('lang="bn"', false)->assertSee('ইওন');
     }
 
-    public function test_bangla_service_pages_render_and_are_labelled_as_samples(): void
+    public function test_bangla_service_pages_render(): void
     {
         foreach (BanglaServices::SLUGS as $slug) {
-            $this->get('/bn/services/'.$slug)->assertOk()->assertSee('lang="bn"', false)->assertSee('প্রস্তাবনা চান')->assertSee('নমুনা কেস');
+            $this->get('/bn/services/'.$slug)->assertOk()->assertSee('lang="bn"', false);
         }
         $this->get('/bn/services/unknown')->assertNotFound();
-        $this->get('/bn/services')->assertSee('/bn/services/tech-support', false);
+        $this->get('/bn/services')->assertOk()->assertSee('lang="bn"', false);
     }
 
     public function test_bangla_feed_chrome_uses_bangla_labels_and_numerals(): void
@@ -47,10 +49,10 @@ class Round10Test extends TestCase
 
     public function test_forms_tie_errors_to_fields(): void
     {
-        $this->from('/services/tech-support')->post(route('services.proposal'), ['name' => ''])->assertSessionHasErrors();
-        $html = $this->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['email' => ['Required']]))])
-            ->get('/services/tech-support')->getContent();
-        $this->assertStringContainsString('aria-describedby="f_email_error"', $html);
-        $this->assertStringContainsString('id="f_email_error"', $html);
+        $this->from('/hire')->post(route('hire.store'), ['name' => ''])->assertSessionHasErrors();
+        $html = $this->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put('default', new \Illuminate\Support\MessageBag(['name' => ['Required']]))])
+            ->get('/hire')->getContent();
+        $this->assertStringContainsString('aria-describedby="f_name_error"', $html);
+        $this->assertStringContainsString('id="f_name_error"', $html);
     }
 }
