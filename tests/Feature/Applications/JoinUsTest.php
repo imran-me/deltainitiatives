@@ -41,31 +41,22 @@ class JoinUsTest extends TestCase
         return \Illuminate\Support\Arr::except($this->validPayload($overrides), ['hp_company_website', 'hp_rendered', 'consent']);
     }
 
-    public function test_join_page_renders_in_english(): void
+    public function test_join_page_redirects_to_the_talent_join_page(): void
     {
-        $this->get(route('join.create'))
-            ->assertOk()
-            ->assertSee('Find the role that fits you')
-            ->assertSee('Campus Ambassador')
-            ->assertSee('name="consent"', false)
-            ->assertSee('hreflang="bn"', false);
+        $this->get(route('join.create'))->assertStatus(301)->assertRedirect('/talent/join');
+        $this->get('/join-us?role=volunteer')->assertStatus(301)->assertRedirect('/talent/join');
+        $this->get('/careers')->assertStatus(301)->assertRedirect('/talent/join');
     }
 
-    public function test_join_page_renders_in_bangla(): void
+    public function test_bangla_join_page_redirects_to_the_bangla_talent_join_page(): void
     {
-        $this->get(route('bn.join.create'))
-            ->assertOk()
-            ->assertSee('lang="bn"', false)
-            ->assertSee('যুক্ত হতে আবেদন করুন')
-            ->assertSee('ক্যাম্পাস অ্যাম্বাসেডর')
-            ->assertSee(route('bn.join.store'), false);
+        $this->get(route('bn.join.create'))->assertStatus(301)->assertRedirect('/bn/talent/join');
+        $this->get('/bn/talent/join')->assertOk()->assertSee('lang="bn"', false);
     }
 
-    public function test_role_query_string_preselects_the_role(): void
+    public function test_talent_join_page_renders_with_consent_field(): void
     {
-        $this->get(route('join.create', ['role' => 'volunteer']))
-            ->assertOk()
-            ->assertSee('<option value="volunteer" selected', false);
+        $this->get(route('talent.join'))->assertOk()->assertSee('name="photo_consent"', false);
     }
 
     public function test_application_with_cv_is_stored_privately_and_mails_are_queued(): void
