@@ -43,7 +43,7 @@ class PartnershipsTest extends TestCase
     public function test_old_partner_page_redirects_to_the_partners_page(): void
     {
         $this->get('/partner-with-us')->assertStatus(301)->assertRedirect('/partners');
-        $this->get('/partners')->assertOk()->assertSee('Worked with')->assertSee('Your organisation here');
+        $this->get('/partners')->assertOk()->assertSee('How we work with partners')->assertSee('We list a partner only after an agreement is signed');
     }
 
     public function test_inquiry_is_stored_and_both_mails_are_queued(): void

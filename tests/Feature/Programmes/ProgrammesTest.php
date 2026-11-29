@@ -50,14 +50,10 @@ class ProgrammesTest extends TestCase
     {
         $this->seed(ProgrammesSeeder::class);
 
-        $this->get(route('programmes.index'))
-            ->assertOk()
-            ->assertSee('Six ways to take part')
-            ->assertSee('Delta Challenge')
-            ->assertSee('Demo Day')
-            ->assertSee('Delta Challenge 2027 — Launch Session')
-            ->assertSee('Past events')
-            ->assertSee('Sample');
+        // /programmes and /events were folded into /hackathons (301).
+        $this->get(route('programmes.index'))->assertStatus(301)->assertRedirect('/hackathons');
+        $this->get(route('events.index'))->assertStatus(301)->assertRedirect('/hackathons');
+        $this->get(route('hackathons.index'))->assertOk();
     }
 
     public function test_seeder_is_idempotent(): void
@@ -246,7 +242,7 @@ class ProgrammesTest extends TestCase
 
         $this->post(route('admin.resources.store', 'programmes'), [
             'name' => 'Policy Lab', 'slug' => 'policy-lab', 'tagline' => 'Short sprints', 'cadence' => 'Quarterly',
-            'icon' => 'landmark', 'sort_order' => 70, 'summary' => 'A new programme.', 'body' => '', 'is_published' => '1',
+            'icon' => 'landmark', 'type' => 'programme', 'status' => 'draft', 'sort_order' => 70, 'summary' => 'A new programme.', 'body' => '', 'is_published' => '1',
         ])->assertRedirect(route('admin.resources.index', 'programmes'));
 
         $programme = Programme::query()->where('slug', 'policy-lab')->sole();
@@ -288,7 +284,7 @@ class ProgrammesTest extends TestCase
         $event = $this->makeEvent(['slug' => 'sitemap-event']);
 
         $this->get(route('sitemap'))->assertOk()
-            ->assertSee(route('programmes.index'), false)
+            ->assertSee(route('hackathons.index'), false)
             ->assertSee(route('events.show', $event), false);
     }
 }
