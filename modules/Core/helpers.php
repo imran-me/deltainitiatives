@@ -81,15 +81,19 @@ if (! function_exists('dhaka_time')) {
 }
 
 if (! function_exists('hreflang_alternates')) {
-    /** en/bn alternate URLs for the current route when both language versions exist, else []. */
+    /**
+     * en/bn alternate URLs for the current route when both language versions exist, else [].
+     * Only list routes that answer 200 themselves, never the name of a redirect. Pages with a {slug}
+     * (EON, talent profiles) pass :alternates from their view, so a 404 never advertises a twin.
+     */
     function hreflang_alternates(): array
     {
         $pairs = [
-            'home' => 'bn.home', 'about' => 'bn.about', 'research.index' => 'bn.research',
+            'home' => 'bn.home', 'about' => 'bn.about',
             'public-ideas.index' => 'bn.ideas.list', 'insights.index' => 'bn.insights',
-            'people' => 'bn.people', 'partners' => 'bn.partners', 'ideas.create' => 'bn.ideas.create',
-            'join.create' => 'bn.join.create', 'services.index' => 'bn.services.index',
-            'eon' => 'bn.eon', 'feed.index' => 'bn.feed.index',
+            'partners' => 'bn.partners', 'ideas.create' => 'bn.ideas.create',
+            'services.index' => 'bn.services.index', 'feed.index' => 'bn.feed.index',
+            'talent.index' => 'bn.talent.index', 'talent.join' => 'bn.talent.join',
         ];
         $current = Route::currentRouteName();
         if (! $current || ! request()->isMethod('GET')) {

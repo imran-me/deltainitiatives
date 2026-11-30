@@ -1,5 +1,6 @@
 {{-- /impact/eon (WP6). Data: $case (CaseStudy "eon"). Real, already-public facts only. --}}
-<x-layouts.public title="EON: an offline AI business assistant" description="EON is an offline, AI-powered BI assistant with an independent reasoning layer. Top 20 finalist at the Bangladesh AI Business Summit 2026. Bangla, English or Banglish.">
+<x-layouts.public title="EON: an offline AI business assistant" description="EON is an offline, AI-powered BI assistant with an independent reasoning layer. Top 20 finalist at the Bangladesh AI Business Summit 2026. Bangla, English or Banglish."
+    :alternates="['en' => route('impact.show', 'eon'), 'bn' => route('bn.eon')]">
 
     <x-ui.page-hero
         eyebrow="Case 01"

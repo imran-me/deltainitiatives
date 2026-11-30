@@ -21,7 +21,8 @@
         'url' => url()->current(),
     ];
 @endphp
-<x-layouts.public :title="$name" :description="\Illuminate\Support\Str::limit((string) $bio ?: $name.' · '.$talent->discipline, 158)" :image="$photoUrl" og-type="profile" :json-ld="array_filter($jsonLd)">
+<x-layouts.public :title="$name" :description="\Illuminate\Support\Str::limit((string) $bio ?: $name.' · '.$talent->discipline, 158)" :image="$photoUrl" og-type="profile" :json-ld="array_filter($jsonLd)"
+    :alternates="['en' => route('talent.show', $talent->slug), 'bn' => route('bn.talent.show', $talent->slug)]">
     <x-ui.section>
         <div class="grid gap-10 md:grid-cols-[minmax(0,320px)_1fr] md:items-start">
             <div class="aspect-square overflow-hidden rounded-card bg-mist">
