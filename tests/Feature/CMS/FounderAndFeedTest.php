@@ -66,6 +66,19 @@ class FounderAndFeedTest extends TestCase
         $this->assertFileExists(public_path('images/people/nafisa-tabassum-nusrat.webp'));
     }
 
+    public function test_the_administration_co_founder_card_shows_photo_and_links(): void
+    {
+        foreach (['/about', '/bn/about'] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSeeInOrder(['Nafisa Tabassum Nusrat', 'Md Jobair Hassan', 'Co-founder (Administration)'])
+                ->assertSee('images/people/md-jobair-hassan.webp', false)
+                ->assertSee('linkedin.com/in/md-jobair-14819529a/', false)
+                ->assertSee('github.com/BenMuhammadJobair', false)
+                ->assertSee('facebook.com/md.jobair.741513', false);
+        }
+        $this->assertFileExists(public_path('images/people/md-jobair-hassan.webp'));
+    }
+
     public function test_layouts_bust_the_favicon_cache(): void
     {
         $this->get('/')->assertSee('favicon.svg?v=20261128', false)->assertSee('favicon.ico?v=20261128', false)
