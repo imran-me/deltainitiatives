@@ -13,16 +13,16 @@
 @endphp
 <div {{ $attributes }}>
     <div class="grid gap-6 md:grid-cols-2">
-        <div class="rounded-card border border-[var(--border)] bg-[var(--surface)] p-6 md:p-8">
-            <p class="micro">{{ $bn ? 'শুনতে চমকপ্রদ' : 'Sounds wow' }}</p>
-            <p class="mt-4 text-h3 text-[var(--muted)]">{{ $bn ? 'মহাকাশের জন্য সানস্ক্রিন।' : 'Sunscreen for outer space.' }}</p>
-            <dl class="mt-5 space-y-2 text-small text-[var(--muted)]">
+        <div class="rounded-card border border-[var(--border)] bg-[var(--quiet-surface)] p-6 md:p-8">
+            <p class="micro text-[var(--quiet)]">{{ $bn ? 'শুনতে চমকপ্রদ' : 'Sounds wow' }}</p>
+            <p class="mt-4 text-h3 text-[var(--quiet)]">{{ $bn ? 'মহাকাশের জন্য সানস্ক্রিন।' : 'Sunscreen for outer space.' }}</p>
+            <dl class="mt-5 space-y-2 text-small text-[var(--quiet)]">
                 <div class="flex gap-2"><dt>{{ $whoPays }}</dt><dd>—</dd></div>
                 <div class="flex gap-2"><dt>{{ $whoBuilds }}</dt><dd>—</dd></div>
             </dl>
-            <p class="mt-5 text-[var(--muted)]">{{ $bn ? 'দারুণ শিরোনাম। বাজার নেই।' : 'Great headline. No market.' }}</p>
+            <p class="mt-5 text-[var(--quiet)]">{{ $bn ? 'দারুণ শিরোনাম। বাজার নেই।' : 'Great headline. No market.' }}</p>
         </div>
-        <div class="rounded-card border border-[var(--border)] border-l-[3px] border-l-green-600 bg-[var(--surface)] p-6 shadow-rest md:p-8">
+        <div class="rounded-card border border-[var(--border)] border-l-[3px] border-l-[var(--proof-rule)] bg-[var(--surface)] p-6 shadow-rest md:p-8">
             <p class="micro text-[var(--proof-label)]">{{ $bn ? 'কাজ করে' : 'Works' }}</p>
             <p class="mt-4 text-h3">{{ $bn ? 'ঢাকার ট্রাফিকের জন্য এআই ক্যামেরা।' : 'AI cameras for Dhaka traffic.' }}</p>
             <dl class="mt-5 space-y-2 text-small">

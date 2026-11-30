@@ -14,7 +14,7 @@
         <div class="grid gap-10 lg:grid-cols-12">
             <div class="lg:col-span-7">
                 @if($result)
-                    <div class="card mb-8 border-l-[3px] p-6 {{ ($result['found'] ?? false) && ($result['match'] ?? null) !== false ? 'border-l-green-600' : 'border-l-signal' }}" role="status" aria-live="polite">
+                    <div class="card mb-8 border-l-[3px] p-6 {{ ($result['found'] ?? false) && ($result['match'] ?? null) !== false ? 'border-l-[var(--proof-rule)]' : 'border-l-signal' }}" role="status" aria-live="polite">
                         @if(! ($result['found'] ?? false))
                             <p class="font-bold text-[var(--heading)]">{{ __($t.'not_found') }}</p>
                             <p class="mt-1 text-small">{{ __($t.'not_found_text') }}</p>

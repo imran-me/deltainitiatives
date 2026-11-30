@@ -54,7 +54,7 @@
             </aside>
             <article class="order-1 max-w-3xl lg:order-2 lg:col-span-8 lg:col-start-5">
                 <x-publishing::picture :image="$article->cover_key" :upload="$article->cover_path" sizes="(max-width: 760px) 100vw, 760px" :credit="true" :eager="true" class="mb-8 w-full rounded-card" />
-                <div class="card border-l-[3px] border-l-green-600 p-6">
+                <div class="card border-l-[3px] border-l-[var(--proof-rule)] p-6">
                     <p class="micro">In three lines</p>
                     <ul class="mt-3 list-disc space-y-1 pl-5">@foreach($article->summaryLines() as $line)<li>{{ $line }}</li>@endforeach</ul>
                     @if(count($article->sdgList()))<p class="micro mt-4">SDGs <x-publishing::sdgs :list="$article->sdgList()" /></p>@endif

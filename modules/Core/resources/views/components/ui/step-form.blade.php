@@ -19,7 +19,7 @@
     @endif
     <div class="flex items-center justify-between gap-4" data-step-progress hidden>
         <p class="micro" lang="en"><span data-step-current>01</span> / {{ str_pad((string) (int) $total, 2, '0', STR_PAD_LEFT) }}</p>
-        <div class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden="true"><div class="h-full w-0 bg-green-600 transition-[width] duration-[var(--duration-card)]" data-step-bar></div></div>
+        <div class="h-1 flex-1 overflow-hidden rounded-full bg-[var(--border)]" aria-hidden="true"><div class="h-full w-0 bg-[var(--proof-rule)] transition-[width] duration-[var(--duration-card)]" data-step-bar></div></div>
     </div>
     <p class="sr-only" aria-live="polite" data-step-live></p>
 

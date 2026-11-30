@@ -135,7 +135,7 @@
         --text: var(--color-night-text);
         --heading: var(--color-night-text);
         --muted: var(--color-mist);
-        --link: var(--color-green-400);
+        --link: var(--color-mist); /* green-400 is only 4.43:1 on night-surface; navy sections use mist too */
         color-scheme: dark;
     }
 }
@@ -148,7 +148,7 @@
     --text: var(--color-night-text);
     --heading: var(--color-night-text);
     --muted: var(--color-mist);
-    --link: var(--color-green-400);
+    --link: var(--color-mist);
     color-scheme: dark;
 }
 
@@ -160,6 +160,11 @@
     --px-done: var(--color-green-600);
     --hollow-fill: var(--bg);
     --proof-label: var(--color-green-700);
+    --proof-rule: var(--color-green-600); /* green rules, underlines and progress bars: 3:1 or more in every mode */
+    --quiet: var(--color-ink-400); /* steps back but stays 4.5:1 or more: unproven claims, placeholders */
+    --quiet-surface: var(--surface);
+    --focus: var(--color-ink-900);
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23546a88' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
@@ -168,6 +173,11 @@
         --px-done: var(--color-green-400);
         --hollow-fill: var(--color-night);
         --proof-label: var(--color-night-text);
+        --proof-rule: var(--color-green-400);
+        --quiet: var(--color-navy-300);
+        --quiet-surface: transparent;
+        --focus: var(--color-mist);
+        --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a5bd' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
 }
 :root[data-theme='dark'] {
@@ -176,6 +186,11 @@
     --px-done: var(--color-green-400);
     --hollow-fill: var(--color-night);
     --proof-label: var(--color-night-text);
+    --proof-rule: var(--color-green-400);
+    --quiet: var(--color-navy-300);
+    --quiet-surface: transparent;
+    --focus: var(--color-mist);
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2394a5bd' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 @layer base {
@@ -222,7 +237,7 @@
     }
 
     :focus-visible {
-        outline: 1px solid var(--color-ink-900);
+        outline: 1px solid var(--focus);
         outline-offset: 2px;
         box-shadow: 0 0 0 4px var(--color-mist);
         border-radius: 4px;
@@ -271,6 +286,7 @@
         --px-on: var(--color-paper);
         --px-off: rgb(220 232 247 / 0.6);
         --px-done: var(--color-green-400);
+        --proof-rule: var(--color-green-400);
         --hollow-fill: var(--color-ink-900);
     }
     .tone-mist { --hollow-fill: var(--surface-alt); }
@@ -423,8 +439,8 @@
     .prose-delta ul { list-style: disc; padding-left: 1.25rem; }
     .prose-delta ol { list-style: decimal; padding-left: 1.25rem; }
     .prose-delta li + li { margin-top: 0.4em; }
-    .prose-delta li::marker { color: var(--color-green-600); }
-    .prose-delta blockquote { border-left: 3px solid var(--color-green-600); background: var(--surface-alt); padding: 1rem 1.25rem; border-radius: 0 var(--radius-card) var(--radius-card) 0; }
+    .prose-delta li::marker { color: var(--proof-rule); }
+    .prose-delta blockquote { border-left: 3px solid var(--proof-rule); background: var(--surface-alt); padding: 1rem 1.25rem; border-radius: 0 var(--radius-card) var(--radius-card) 0; }
     .prose-delta hr { border-color: var(--border); margin-block: 2.5em; }
     .prose-delta code { font-family: var(--font-mono); font-size: 0.9em; background: var(--surface-alt); padding: 0.1em 0.35em; border-radius: 4px; }
 
@@ -445,15 +461,15 @@
         transition: border-color var(--duration-ui) var(--ease-di), box-shadow var(--duration-ui) var(--ease-di);
     }
 
-    .field-control::placeholder { color: var(--color-ink-400); }
+    .field-control::placeholder { color: var(--quiet); }
     .field-control:hover { border-color: var(--color-ink-400); }
     .field-control:focus { outline: none; border-color: var(--color-ink-900); box-shadow: 0 0 0 3px var(--color-mist); }
-    .field-control[aria-invalid='true'] { border-color: var(--color-signal); box-shadow: 0 0 0 3px rgb(244 42 65 / 0.12); }
+    .field-control[aria-invalid='true']:not(:focus) { border-color: var(--color-signal); box-shadow: 0 0 0 3px rgb(244 42 65 / 0.12); }
 
     select.field-control {
         appearance: none;
         padding-right: 2.5rem;
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%23546a88' stroke-width='2'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+        background-image: var(--select-chevron);
         background-repeat: no-repeat;
         background-position: right 0.85rem center;
         background-size: 1.1rem;
@@ -514,7 +530,7 @@
     }
 
     .nav-link:hover { background: var(--surface-alt); }
-    .nav-link[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--color-green-600); border-radius: 0; }
+    .nav-link[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--proof-rule); border-radius: 0; }
 
     /* Logo is locked: on dark surfaces it sits on a white tile, never recoloured. */
     .logo-tile { background: var(--color-paper); border-radius: var(--radius-input); padding: 0.375rem 0.5rem; }
@@ -682,7 +698,7 @@
 .portrait img { transition: transform .45s var(--ease-di), filter .45s var(--ease-di); }
 .card:hover .portrait img, .card:focus-within .portrait img { transform: scale(1.03); filter: brightness(1.04) saturate(1.06); }
 .person-name { position: relative; display: inline-block; }
-.person-name::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 100%; height: 2px; background: var(--link, var(--color-green-600)); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-di); }
+.person-name::after { content: ""; position: absolute; left: 0; bottom: -4px; width: 100%; height: 2px; background: var(--proof-rule); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--ease-di); }
 .card:hover .person-name::after, .card:focus-within .person-name::after { transform: scaleX(1); }
 @media (prefers-reduced-motion: reduce) {
   .card:has(> .portrait), .portrait img, .person-name::after { transition: none; }
