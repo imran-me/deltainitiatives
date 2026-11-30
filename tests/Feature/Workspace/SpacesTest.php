@@ -52,4 +52,35 @@ class SpacesTest extends WorkspaceTestCase
         $this->assertFalse($space->fresh()->board->hasMember($new));
         $this->assertFalse($space->fresh()->channel->members()->where('users.id', $new->id)->exists());
     }
+
+    public function test_the_migration_finishes_a_half_added_member(): void
+    {
+        $director = $this->user('board_director');
+        $half = $this->user('member');
+        $space = Space::open(['name' => 'Cofounders'], $director, []);
+
+        // What the failed request left behind: in the space, read-state row in the chat, not on the board.
+        $space->members()->attach($half->id);
+        \Modules\Workspace\Services\Messenger::markRead($space->channel, $half);
+
+        (require base_path('modules/Workspace/database/migrations/2026_12_02_000600_finish_half_added_space_members.php'))->up();
+
+        $this->assertTrue($space->fresh()->channel->members()->where('users.id', $half->id)->exists());
+        $this->assertTrue($space->fresh()->board->hasMember($half));
+    }
+
+    public function test_someone_who_already_opened_the_chat_can_still_be_added(): void
+    {
+        $director = $this->user('board_director');
+        $super = $this->user('super_admin');
+        $space = Space::open(['name' => 'Cofounders'], $director, []);
+
+        // A Super Admin can look in without being a member; that stores a read-state row (is_member = false).
+        $this->actingAs($super)->get(route('admin.spaces.show', $space))->assertOk();
+        $this->actingAs($super)->post(route('admin.spaces.members.store', $space), ['user_id' => $super->id])->assertRedirect();
+
+        $this->assertTrue($space->fresh()->hasMember($super));
+        $this->assertTrue($space->fresh()->board->hasMember($super));
+        $this->assertTrue($space->fresh()->channel->members()->where('users.id', $super->id)->exists());
+    }
 }

@@ -17,6 +17,17 @@ class Channel extends Model
         return $this->belongsToMany(User::class, 'channel_members')->wherePivot('is_member', true)->withPivot('last_read_at')->withTimestamps();
     }
 
+    /**
+     * People who only looked into a chat already have a row here (is_member = false, read state only).
+     * Turn those rows into memberships first: inserting a second row breaks the unique key.
+     */
+    public function claimReadRows(array $ids): void
+    {
+        \Illuminate\Support\Facades\DB::table('channel_members')->where('channel_id', $this->id)
+            ->whereIn('user_id', $ids)->where('is_member', false)
+            ->update(['is_member' => true, 'updated_at' => now()]);
+    }
+
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);

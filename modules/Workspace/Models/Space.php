@@ -77,9 +77,14 @@ class Space extends Model
     public function syncMembers(array $ids): void
     {
         $ids = array_values(array_unique(array_map('intval', $ids)));
-        $leads = $this->members()->wherePivot('is_lead', true)->pluck('users.id')->all();
-        $this->members()->sync(collect($ids)->mapWithKeys(fn ($id) => [$id => ['is_lead' => in_array($id, $leads, true)]])->all());
-        $this->channel?->members()->sync($ids);
-        $this->board?->members()->sync($ids);
+
+        // All or nothing: never in the space but missing from its chat or board.
+        DB::transaction(function () use ($ids) {
+            $leads = $this->members()->wherePivot('is_lead', true)->pluck('users.id')->all();
+            $this->members()->sync(collect($ids)->mapWithKeys(fn ($id) => [$id => ['is_lead' => in_array($id, $leads, true)]])->all());
+            $this->channel?->claimReadRows($ids);
+            $this->channel?->members()->sync($ids);
+            $this->board?->members()->sync($ids);
+        });
     }
 }

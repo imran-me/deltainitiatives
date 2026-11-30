@@ -147,6 +147,7 @@ class MessageController extends Controller
 
         $data = $request->validate(['members' => ['required', 'array'], 'members.*' => ['integer', 'exists:users,id']]);
         $ids = $this->eligibleIds($data['members'], null);
+        $channel->claimReadRows($ids);
         $channel->members()->syncWithoutDetaching($ids);
         audit('channel.members_added', $channel, "Added people to {$channel->name}", ['users' => $ids]);
 
