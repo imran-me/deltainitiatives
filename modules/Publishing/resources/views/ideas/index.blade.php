@@ -1,11 +1,14 @@
-{{-- /ideas: showcase of published, consented ideas (spec §5). Filters: sector, SDG, stage. No votes. --}}
+{{-- /ideas: showcase of published, consented ideas (spec §5). Filters: stage chips (each shows its own strip), sector, SDG. Plain GET form; JS only auto-submits. No votes. --}}
 @php
     $t = 'ideaportal::ideas.public.';
     $loc = app()->getLocale() === 'bn' ? 'bn' : 'en';
     $filtered = $filters['sector'] !== '' || $filters['stage'] !== '' || $filters['sdg'] > 0;
     $sectorOptions = collect($sectors)->map(fn ($s) => $s[$loc] ?? $s['en'])->all();
-    $sdgOptions = collect($sdgs)->map(fn ($s, $n) => $n.' · '.($s[$loc] ?? $s['en']))->all();
-    $stageOptions = collect($stages)->mapWithKeys(fn ($s) => [$s => __('ideaportal::ideas.stages.'.$s)])->all();
+    $sdgOptions = collect($sdgs)->map(fn ($s, $n) => 'SDG '.$n.' · '.($s[$loc] ?? $s['en']))->all();
+    $stageChips = array_merge(
+        [['value' => '', 'label' => __($t.'all'), 'stage' => null]],
+        array_map(fn ($s) => ['value' => $s, 'label' => __('ideaportal::ideas.stages.'.$s), 'stage' => $s], $stages),
+    );
 @endphp
 <x-layouts.public :title="__($t.'meta_title')" :description="__($t.'meta_description')">
     <x-ui.page-hero
@@ -19,24 +22,35 @@
 
     <x-ui.section tone="mist" id="ideas">
         @if($total > 0)
-            <form method="GET" action="{{ localized_route('public-ideas.index') }}" class="mb-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-end" aria-label="{{ __($t.'filters') }}">
-                <x-form.select name="sector" :label="__($t.'sector')" :options="$sectorOptions" :placeholder="__($t.'all')" :value="$filters['sector']" />
-                <x-form.select name="sdg" :label="__($t.'sdg')" :options="$sdgOptions" :placeholder="__($t.'all')" :value="$filters['sdg'] ?: ''" />
-                <x-form.select name="stage" :label="__($t.'stage')" :options="$stageOptions" :placeholder="__($t.'all')" :value="$filters['stage']" />
-                <div class="flex flex-wrap items-center gap-3">
-                    <x-ui.button variant="secondary">{{ __($t.'apply') }}</x-ui.button>
-                    @if($filtered)
-                        <a href="{{ localized_route('public-ideas.index') }}" class="link text-small">{{ __($t.'clear') }}</a>
-                    @endif
+            <form method="GET" action="{{ localized_route('public-ideas.index') }}" class="filters" aria-label="{{ __($t.'filters') }}">
+                <fieldset class="filter-group">
+                    <legend class="micro mb-2.5">{{ __($t.'stage') }}</legend>
+                    <div class="filter-chips">
+                        @foreach($stageChips as $chip)
+                            <label class="fchip">
+                                <input type="radio" name="stage" value="{{ $chip['value'] }}" @checked($filters['stage'] === $chip['value']) data-autosubmit>
+                                <span>@if($chip['stage'])<x-ui.px-strip :stage="$chip['stage']" />@endif{{ $chip['label'] }}</span>
+                            </label>
+                        @endforeach
+                    </div>
+                </fieldset>
+                <div class="filter-row">
+                    <x-form.select class="filter-field" name="sector" :label="__($t.'sector')" :options="$sectorOptions" :placeholder="__($t.'all')" :value="$filters['sector']" data-autosubmit />
+                    <x-form.select class="filter-field" name="sdg" :label="__($t.'sdg')" :options="$sdgOptions" :placeholder="__($t.'all')" :value="$filters['sdg'] ?: ''" data-autosubmit />
+                    <div class="flex flex-wrap items-center gap-3">
+                        <x-ui.button variant="secondary" size="sm">{{ __($t.'apply') }}</x-ui.button>
+                        @if($filtered)
+                            <a href="{{ localized_route('public-ideas.index') }}" class="link text-small">{{ __($t.'clear') }}</a>
+                        @endif
+                    </div>
+                    <output class="micro filter-count" aria-live="polite">{{ trans_choice($t.'count_of', $total, ['shown' => $ideas->count(), 'total' => $total]) }}</output>
                 </div>
             </form>
-
-            <p class="micro mb-6" aria-live="polite">{{ trans_choice($t.'count', $ideas->count(), ['count' => $ideas->count()]) }}</p>
 
             @if($ideas->isNotEmpty())
                 <ul class="grid gap-6 md:grid-cols-2 lg:grid-cols-3" role="list">
                     @foreach($ideas as $idea)
-                        <li data-reveal><x-ui.idea-card :idea="$idea" /></li>
+                        <li data-reveal><x-ui.idea-card :idea="$idea" heading="h2" /></li>
                     @endforeach
                 </ul>
             @else
@@ -48,4 +62,11 @@
     </x-ui.section>
 
     <x-ui.trust-band />
+
+    <x-ui.section tone="navy" id="your-turn" :eyebrow="__($t.'turn_eyebrow')" :title="__($t.'turn_title')" :lead="__($t.'turn_body')">
+        <div class="btns items-center">
+            <a href="{{ localized_route('ideas.create') }}" class="btn btn-lg light"><span>{{ __($t.'submit') }}</span><span aria-hidden="true">→</span></a>
+            <a href="{{ route('ideas.how-we-judge') }}" class="link">{{ __($t.'judge') }} <span aria-hidden="true">→</span></a>
+        </div>
+    </x-ui.section>
 </x-layouts.public>
