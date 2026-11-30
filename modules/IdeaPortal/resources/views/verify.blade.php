@@ -59,8 +59,8 @@
                     <p class="micro">{{ __($t.'eyebrow') }}</p>
                     <h2 class="mt-3 text-h3">{{ __($t.'how_title') }}</h2>
                     <p class="mt-3">{{ __($t.'how_text') }}</p>
-                    <p class="mt-6"><a href="{{ $ownership }}" class="link">{{ __($t.'ownership') }} <span aria-hidden="true">→</span></a></p>
-                    <p class="mt-3"><a href="{{ localized_route('ideas.create') }}" class="link">{{ __('ideaportal::ideas.public.submit') }} <span aria-hidden="true">→</span></a></p>
+                    <p class="mt-4"><a href="{{ $ownership }}" class="link inline-flex min-h-11 items-center gap-1">{{ __($t.'ownership') }} <span aria-hidden="true">→</span></a></p>
+                    <p><a href="{{ localized_route('ideas.create') }}" class="link inline-flex min-h-11 items-center gap-1">{{ __('ideaportal::ideas.public.submit') }} <span aria-hidden="true">→</span></a></p>
                 </div>
             </aside>
         </div>

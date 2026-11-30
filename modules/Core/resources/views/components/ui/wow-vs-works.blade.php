@@ -35,7 +35,7 @@
     <div class="mt-10 text-center">
         <p class="text-h3">{{ $bn ? 'আমরা দ্বিতীয় ধরনটি খুঁজি।' : 'We look for the second kind.' }}</p>
         @if($link)
-            <a href="{{ $judge }}" class="link mt-3 inline-block">{{ $bn ? 'আমরা কীভাবে যাচাই করি' : 'See how we judge' }} <span aria-hidden="true">→</span></a>
+            <a href="{{ $judge }}" class="link mt-1 inline-flex min-h-11 items-center gap-1">{{ $bn ? 'আমরা কীভাবে যাচাই করি' : 'See how we judge' }} <span aria-hidden="true">→</span></a>
         @endif
     </div>
 </div>

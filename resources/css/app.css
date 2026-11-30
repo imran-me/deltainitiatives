@@ -395,6 +395,9 @@
         white-space: nowrap;
     }
 
+    /* Chips you can press: 44px target. */
+    a.chip, button.chip { min-height: 2.75rem; min-width: 2.75rem; justify-content: center; }
+
     .chip-mono, .tag { font-family: var(--font-mono); font-size: var(--text-micro); letter-spacing: 0.08em; text-transform: uppercase; font-weight: 500; }
     :lang(bn) .chip-mono { font-family: var(--font-bangla); letter-spacing: 0; text-transform: none; font-size: 0.8125rem; }
     .chip-green, .tag { background: var(--color-green-50); color: var(--color-green-700); }

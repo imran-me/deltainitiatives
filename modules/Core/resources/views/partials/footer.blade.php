@@ -70,12 +70,12 @@
                 @endif
             </p>
             @if(filled(setting('contact_email')))
-                <p class="mt-4 text-small"><a class="link" href="mailto:{{ setting('contact_email') }}">{{ setting('contact_email') }}</a></p>
+                <p class="mt-2 text-small"><a class="link inline-flex min-h-11 items-center" href="mailto:{{ setting('contact_email') }}">{{ setting('contact_email') }}</a></p>
             @endif
             @if($socials)
-                <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-small">
+                <ul class="mt-1 flex flex-wrap gap-x-4 text-small">
                     @foreach($socials as $label => $url)
-                        <li><a href="{{ $url }}" class="link" target="_blank" rel="noopener noreferrer" lang="en">{{ $label }}</a></li>
+                        <li><a href="{{ $url }}" class="link inline-flex min-h-11 items-center" target="_blank" rel="noopener noreferrer" lang="en">{{ $label }}</a></li>
                     @endforeach
                 </ul>
             @endif
@@ -93,10 +93,10 @@
     </div>
     <div class="wrap flex flex-col gap-3 border-t border-[var(--border)] py-6 text-small text-[var(--muted)] md:flex-row md:items-center md:justify-between">
         <p>© <span lang="en">{{ now()->year }}</span> {{ setting('site_name', 'Delta Initiatives') }}. {{ $bn ? 'চুক্তি স্বাক্ষরের পরেই আমরা কোনো অংশীদারের নাম প্রকাশ করি।' : 'We list a partner only after an agreement is signed.' }}</p>
-        <ul class="flex flex-wrap gap-x-4 gap-y-1">
-            <li><a class="hover:underline" href="{{ route('legal.show', 'privacy') }}">{{ __('core::ui.footer.privacy') }}</a></li>
-            <li><a class="hover:underline" href="{{ route('legal.show', 'terms') }}">{{ __('core::ui.footer.terms') }}</a></li>
-            <li><a class="hover:underline" href="{{ route('legal.show', 'contributor-agreement') }}">{{ __('core::ui.footer.agreement') }}</a></li>
+        <ul class="flex flex-wrap gap-x-4">
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="{{ route('legal.show', 'privacy') }}">{{ __('core::ui.footer.privacy') }}</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="{{ route('legal.show', 'terms') }}">{{ __('core::ui.footer.terms') }}</a></li>
+            <li><a class="inline-flex min-h-11 items-center hover:underline" href="{{ route('legal.show', 'contributor-agreement') }}">{{ __('core::ui.footer.agreement') }}</a></li>
         </ul>
     </div>
 </footer>

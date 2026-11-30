@@ -40,7 +40,7 @@
                     <div class="flex flex-wrap items-center gap-3">
                         <x-ui.button variant="secondary" size="sm">{{ __($t.'apply') }}</x-ui.button>
                         @if($filtered)
-                            <a href="{{ localized_route('public-ideas.index') }}" class="link text-small">{{ __($t.'clear') }}</a>
+                            <a href="{{ localized_route('public-ideas.index') }}" class="link inline-flex min-h-11 items-center text-small">{{ __($t.'clear') }}</a>
                         @endif
                     </div>
                     <output class="micro filter-count" aria-live="polite">{{ trans_choice($t.'count_of', $total, ['shown' => $ideas->count(), 'total' => $total]) }}</output>
@@ -66,7 +66,7 @@
     <x-ui.section tone="navy" id="your-turn" :eyebrow="__($t.'turn_eyebrow')" :title="__($t.'turn_title')" :lead="__($t.'turn_body')">
         <div class="btns items-center">
             <a href="{{ localized_route('ideas.create') }}" class="btn btn-lg light"><span>{{ __($t.'submit') }}</span><span aria-hidden="true">→</span></a>
-            <a href="{{ route('ideas.how-we-judge') }}" class="link">{{ __($t.'judge') }} <span aria-hidden="true">→</span></a>
+            <a href="{{ route('ideas.how-we-judge') }}" class="link inline-flex min-h-11 items-center gap-1">{{ __($t.'judge') }} <span aria-hidden="true">→</span></a>
         </div>
     </x-ui.section>
 </x-layouts.public>

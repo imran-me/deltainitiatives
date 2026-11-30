@@ -115,7 +115,7 @@
                     <p class="micro mt-2.5">{{ $roleOf($founder) ?: ($bn ? 'প্রতিষ্ঠাতা' : 'Founder') }} · {{ $bn ? 'ডেল্টা ইনিশিয়েটিভস' : 'Delta Initiatives' }}</p>
                     <p class="mt-6 max-w-[44ch] text-lg text-[var(--text)]">{{ $bn ? 'যে আইডিয়া শুধু শুনতে চমকপ্রদ নয়, বরং বাস্তব সমস্যার সমাধান করে, সেগুলোর পাশে দাঁড়াতে ডেল্টা শুরু করেছেন।' : 'Started Delta to back ideas that solve real problems, not the ones that only sound impressive.' }}</p>
                     @if(filled($founder->linkedin_url ?? null))
-                        <a class="link mt-4 inline-block text-small" href="{{ $founder->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                        <a class="link mt-2 inline-flex min-h-11 items-center text-small" href="{{ $founder->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                     @endif
                 </div>
             </div>
@@ -137,7 +137,7 @@
                             <h3 class="text-h3"><span class="person-name">{{ $nameOf($member) }}</span></h3>
                             @if($roleOf($member))<p class="mt-1 text-[var(--muted)]">{{ $roleOf($member) }}</p>@endif
                             @if(filled($member->linkedin_url ?? null))
-                                <a class="link mt-3 inline-block text-small" href="{{ $member->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                                <a class="link mt-1 inline-flex min-h-11 items-center text-small" href="{{ $member->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
                             @endif
                         </div>
                     </li>

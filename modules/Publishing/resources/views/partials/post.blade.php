@@ -50,7 +50,7 @@
     @if($post->link_url)
         <a class="post-link mx-5 mt-3 flex items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface-alt)] px-4 py-3 transition hover:border-[var(--link)]" href="{{ $post->link_url }}">
             <span class="grid size-9 shrink-0 place-items-center rounded-lg bg-[var(--surface)] text-[var(--link)] ring-1 ring-[var(--border)]"><x-icon name="arrow-right" class="size-4" /></span>
-            <span class="min-w-0"><span class="micro block">{{ $t('Read', 'পড়ুন') }}</span><b class="block truncate text-sm text-[var(--heading)]">{{ $post->link_title ?: $post->link_url }}</b></span>
+            <span class="min-w-0"><span class="micro block">{{ $t('Read', 'পড়ুন') }}</span><b class="block text-sm leading-relaxed wrap-anywhere text-[var(--heading)]">{{ $post->link_title ?: $post->link_url }}</b></span>
         </a>
     @endif
 
@@ -68,20 +68,20 @@
     <div class="mx-3 mt-2 flex flex-wrap items-center gap-1 border-t border-[var(--border)] py-1.5" role="group" aria-label="{{ $t('Reactions', 'প্রতিক্রিয়া') }}">
         @foreach(\Modules\Publishing\Models\FeedPost::REACTIONS as $type => $label)
             <button type="button" data-react="{{ $type }}" aria-pressed="false"
-                    class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)] aria-pressed:text-[var(--link)] aria-pressed:[&_svg]:text-[var(--proof-rule)] disabled:opacity-60">
+                    class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)] aria-pressed:text-[var(--link)] aria-pressed:[&_svg]:text-[var(--proof-rule)] disabled:opacity-60">
                 <svg class="size-[1.15rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $reactIcons[$type] !!}</svg>
                 <span>{{ $bn ? $reactLabels[$type] : $label }}</span> <b data-n class="text-xs font-semibold tabular-nums">{{ ($counts[$type] ?? 0) > 0 ? bn_digits($counts[$type]) : '' }}</b>
             </button>
         @endforeach
         <a href="{{ $shareUrl }}" data-copy-link data-url="{{ $shareUrl }}"
-           class="share-copy inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)]">
+           class="share-copy inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)]">
             <svg class="size-[1.15rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
             {{ $t('Share', 'শেয়ার') }}
         </a>
     </div>
 
-    <details class="comments group border-t border-[var(--border)] bg-[var(--surface-alt)] px-5 py-3" @if($formErr) open @endif>
-        <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[var(--heading)]">
+    <details class="comments group border-t border-[var(--border)] bg-[var(--surface-alt)] px-5 py-1" @if($formErr) open @endif>
+        <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[var(--heading)]">
             <svg class="size-4 transition group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
             {{ $t('Comments', 'মন্তব্য') }} ({{ bn_digits($comments->count()) }})
         </summary>
@@ -95,7 +95,7 @@
                 @endforeach
             </ul>
         @endif
-        <form method="POST" action="{{ route('feed.comment', $post) }}" class="c-form mt-4 space-y-3" data-guard novalidate>
+        <form method="POST" action="{{ route('feed.comment', $post) }}" class="c-form mt-4 space-y-3 pb-2" data-guard novalidate>
             @csrf
             <x-honeypot />
             <input type="hidden" name="post_id" value="{{ $post->id }}">

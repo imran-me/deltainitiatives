@@ -14,7 +14,7 @@
     :alternates="['en' => route('ideas.create'), 'bn' => route('bn.ideas.create')]">
 
     <x-ui.page-hero :eyebrow="__($t.'eyebrow')" :title="__($t.'title')" :lead="__($t.'lead')">
-        <p class="mt-6"><a href="{{ $judge }}" class="link">{{ __($t.'judge_link') }} <span aria-hidden="true">→</span></a></p>
+        <p class="mt-4"><a href="{{ $judge }}" class="link inline-flex min-h-11 items-center gap-1">{{ __($t.'judge_link') }} <span aria-hidden="true">→</span></a></p>
     </x-ui.page-hero>
 
     <x-ui.section tone="mist" id="submit-form">

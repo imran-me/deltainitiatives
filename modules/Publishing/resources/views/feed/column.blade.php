@@ -4,8 +4,8 @@
     <div class="wrap">
         <div class="mb-6 lg:mx-auto lg:max-w-[calc(42rem+18rem+2rem)]">
         <div class="inline-flex rounded-full border border-[var(--border)] bg-[var(--surface)] p-1 text-sm font-semibold" role="group" aria-label="{{ $t('View', 'দেখুন') }}">
-            <button type="button" data-view-btn="list" aria-pressed="true" class="rounded-full px-4 py-1.5 text-[var(--muted)] aria-pressed:bg-[var(--heading)] aria-pressed:text-[var(--bg)]">{{ $t('Posts', 'পোস্ট') }}</button>
-            <button type="button" data-view-btn="grid" aria-pressed="false" class="rounded-full px-4 py-1.5 text-[var(--muted)] aria-pressed:bg-[var(--heading)] aria-pressed:text-[var(--bg)]">{{ $t('Photos', 'ছবি') }}</button>
+            <button type="button" data-view-btn="list" aria-pressed="true" class="min-h-11 rounded-full px-4 py-1.5 text-[var(--muted)] aria-pressed:bg-[var(--heading)] aria-pressed:text-[var(--bg)]">{{ $t('Posts', 'পোস্ট') }}</button>
+            <button type="button" data-view-btn="grid" aria-pressed="false" class="min-h-11 rounded-full px-4 py-1.5 text-[var(--muted)] aria-pressed:bg-[var(--heading)] aria-pressed:text-[var(--bg)]">{{ $t('Photos', 'ছবি') }}</button>
         </div>
         </div>
 

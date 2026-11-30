@@ -26,7 +26,7 @@
                     <h3 class="mt-3 text-h3">{{ $ask }}</h3>
                     <p class="mt-2">{{ $what }}</p>
                     <p class="mt-2 text-small text-[var(--muted)]">{{ $who }}</p>
-                    <a href="{{ route('partners', ['audience' => $key]) }}#inquiry" class="link mt-auto pt-4">{{ $ask }} <span aria-hidden="true">→</span></a>
+                    <a href="{{ route('partners', ['audience' => $key]) }}#inquiry" class="link mt-auto min-h-11 pt-4">{{ $ask }} <span aria-hidden="true">→</span></a>
                 </article>
             @endforeach
         </div>
