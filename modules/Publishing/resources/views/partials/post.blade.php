@@ -68,14 +68,14 @@
     <div class="mx-3 mt-2 flex flex-wrap items-center gap-1 border-t border-[var(--border)] py-1.5" role="group" aria-label="{{ $t('Reactions', 'প্রতিক্রিয়া') }}">
         @foreach(\Modules\Publishing\Models\FeedPost::REACTIONS as $type => $label)
             <button type="button" data-react="{{ $type }}" aria-pressed="false"
-                    class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)] aria-pressed:text-[var(--link)] aria-pressed:[&_svg]:text-[var(--proof-rule)] disabled:opacity-60">
-                <svg class="size-[1.15rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $reactIcons[$type] !!}</svg>
+                    class="inline-flex min-h-11 flex-1 basis-2/5 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm sm:basis-0 font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)] aria-pressed:text-[var(--link)] aria-pressed:[&_svg]:text-[var(--proof-rule)] disabled:opacity-60">
+                <svg class="size-[1.15rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $reactIcons[$type] !!}</svg>
                 <span>{{ $bn ? $reactLabels[$type] : $label }}</span> <b data-n class="text-xs font-semibold tabular-nums">{{ ($counts[$type] ?? 0) > 0 ? bn_digits($counts[$type]) : '' }}</b>
             </button>
         @endforeach
         <a href="{{ $shareUrl }}" data-copy-link data-url="{{ $shareUrl }}"
-           class="share-copy inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)]">
-            <svg class="size-[1.15rem]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
+           class="share-copy inline-flex min-h-11 flex-1 basis-2/5 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm sm:basis-0 font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)]">
+            <svg class="size-[1.15rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
             {{ $t('Share', 'শেয়ার') }}
         </a>
     </div>

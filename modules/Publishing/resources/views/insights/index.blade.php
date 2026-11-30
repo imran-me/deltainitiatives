@@ -54,7 +54,7 @@
             <nav class="mt-12 flex flex-wrap items-center gap-2" aria-label="Pages">
                 @if(! $articles->onFirstPage())<a class="btn btn-sm btn-secondary" href="{{ $articles->previousPageUrl() }}">← Previous</a>@endif
                 @foreach(range(1, $articles->lastPage()) as $n)
-                    @if($n === $articles->currentPage())<span class="chip chip-green chip-mono" aria-current="page">{{ $n }}</span>@else<a class="chip chip-ink chip-mono" href="{{ $articles->url($n) }}">{{ $n }}</a>@endif
+                    @if($n === $articles->currentPage())<span class="chip chip-green chip-mono min-h-11 min-w-11 justify-center" aria-current="page">{{ $n }}</span>@else<a class="chip chip-ink chip-mono" href="{{ $articles->url($n) }}">{{ $n }}</a>@endif
                 @endforeach
                 @if($articles->hasMorePages())<a class="btn btn-sm btn-secondary" href="{{ $articles->nextPageUrl() }}">Next →</a>@endif
             </nav>
