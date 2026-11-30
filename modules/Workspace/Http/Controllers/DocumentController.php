@@ -62,7 +62,7 @@ class DocumentController extends Controller
             'viewers.*' => ['integer', 'exists:users,id'],
             'file' => ['required', 'file', 'max:'.config('workspace.attachment_max_kb'), 'mimes:'.self::MIMES],
         ]);
-        abort_if($data['visibility'] === 'board' && ! $user->can('documents.manage'), 403, 'Only document managers can create board-only documents.');
+        abort_if($data['visibility'] === 'board' && ! $user->can('documents.manage'), 403, 'Only document managers can create co-founder-only documents.');
 
         $document = Document::query()->create([
             'title' => $data['title'], 'description' => $data['description'] ?? null, 'folder_id' => $data['folder_id'] ?? null,

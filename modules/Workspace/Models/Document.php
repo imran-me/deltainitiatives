@@ -11,7 +11,7 @@ use Modules\Users\Models\User;
 
 class Document extends Model
 {
-    public const VISIBILITY = ['everyone' => 'Everyone with document access', 'board' => 'Board of Directors only', 'users' => 'Chosen people'];
+    public const VISIBILITY = ['everyone' => 'Everyone with document access', 'board' => 'Co-founders only', 'users' => 'Chosen people'];
 
     protected $guarded = [];
 

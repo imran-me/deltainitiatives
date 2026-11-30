@@ -92,7 +92,7 @@
     <x-ui.section tone="mist" id="team" number="04" :eyebrow="$bn ? 'দল' : 'Team'" :title="$bn ? ($teamCount > 1 ? 'যাঁরা ডেল্টা চালান' : 'যিনি নেতৃত্বে') : ($teamCount > 1 ? 'The people behind Delta' : 'Who leads Delta')">
         @php
             $members = $people->isNotEmpty() ? $people : collect([(object) [
-                'name' => 'Md Imran Hossain', 'name_bn' => 'মো. ইমরান হোসেন', 'role' => 'Founder', 'role_bn' => 'প্রতিষ্ঠাতা',
+                'name' => 'Md Imran Hossain', 'name_bn' => 'মো. ইমরান হোসেন', 'role' => 'Co-founder', 'role_bn' => 'সহ-প্রতিষ্ঠাতা',
                 'photo' => asset('images/people/md-imran-hossain.webp'), 'linkedin_url' => 'https://www.linkedin.com/in/msgimran/',
             ]]);
         @endphp
@@ -112,7 +112,7 @@
                 </div>
                 <div class="flex flex-col justify-center p-8 md:p-12">
                     <p class="text-h2 leading-tight text-[var(--heading)]"><span class="person-name">{{ $nameOf($founder) }}</span></p>
-                    <p class="micro mt-2.5">{{ $roleOf($founder) ?: ($bn ? 'প্রতিষ্ঠাতা' : 'Founder') }} · {{ $bn ? 'ডেল্টা ইনিশিয়েটিভস' : 'Delta Initiatives' }}</p>
+                    <p class="micro mt-2.5">{{ $roleOf($founder) ?: ($bn ? 'সহ-প্রতিষ্ঠাতা' : 'Co-founder') }} · {{ $bn ? 'ডেল্টা ইনিশিয়েটিভস' : 'Delta Initiatives' }}</p>
                     <p class="mt-6 max-w-[44ch] text-lg text-[var(--text)]">{{ $bn ? 'যে আইডিয়া শুধু শুনতে চমকপ্রদ নয়, বরং বাস্তব সমস্যার সমাধান করে, সেগুলোর পাশে দাঁড়াতে ডেল্টা শুরু করেছেন।' : 'Started Delta to back ideas that solve real problems, not the ones that only sound impressive.' }}</p>
                     @if(filled($founder->linkedin_url ?? null))
                         <a class="link mt-2 inline-flex min-h-11 items-center text-small" href="{{ $founder->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>

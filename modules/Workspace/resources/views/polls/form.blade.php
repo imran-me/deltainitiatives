@@ -1,5 +1,5 @@
 <x-admin::layout title="New resolution or poll">
-    <x-admin::page-header title="New resolution or poll" description="Pick who may vote, a deadline and a quorum. The result is locked at the deadline and posted to the Board channel." :back="route('admin.polls.index')" back-label="Resolutions & polls" />
+    <x-admin::page-header title="New resolution or poll" description="Pick who may vote, a deadline and a quorum. The result is locked at the deadline and posted to the Co-founders channel." :back="route('admin.polls.index')" back-label="Resolutions & polls" />
 
     <form method="POST" action="{{ route('admin.polls.store') }}" class="max-w-3xl">
         @csrf

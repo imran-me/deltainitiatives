@@ -1,5 +1,5 @@
 <x-admin::layout title="Group spaces">
-    <x-admin::page-header title="Group spaces" description="One space per team, e.g. Board of Founders: its own group chat, shared task board and member list. Add someone once and they get the chat and the board." />
+    <x-admin::page-header title="Group spaces" description="One space per team, e.g. Co-founders: its own group chat, shared task board and member list. Add someone once and they get the chat and the board." />
 
     <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div class="grid content-start gap-4 sm:grid-cols-2">
@@ -20,7 +20,7 @@
                     </div>
                 </a>
             @empty
-                <div class="sm:col-span-2"><x-admin::empty icon="users-round" title="No spaces yet" text="Create one for each team, e.g. Board of Founders, so they share one chat and one task board." /></div>
+                <div class="sm:col-span-2"><x-admin::empty icon="users-round" title="No spaces yet" text="Create one for each team, e.g. Co-founders, so they share one chat and one task board." /></div>
             @endforelse
         </div>
 
@@ -28,7 +28,7 @@
             <x-admin::panel title="New space">
                 <form method="POST" action="{{ route('admin.spaces.store') }}" class="space-y-4">
                     @csrf
-                    <x-form.input name="name" label="Name" required placeholder="e.g. Board of Founders" :optional-label="false" />
+                    <x-form.input name="name" label="Name" required placeholder="e.g. Co-founders" :optional-label="false" />
                     <x-form.input name="description" label="What is it for?" placeholder="Strategy, partners, funding" />
                     <fieldset>
                         <legend class="text-sm font-medium text-navy-800">Colour</legend>

@@ -87,7 +87,7 @@ class PollController extends Controller
             'poll' => $poll,
             'eligible' => $poll->isEligible($user),
             'myVote' => $poll->votes()->where('user_id', $user->id)->value('choice'),
-            // Who voted what: directors only.
+            // Who voted what: co-founders and admins only.
             'votes' => $showVotes ? $poll->votes()->with('user')->get() : collect(),
             'pending' => $showVotes ? $poll->eligibleUsers()->reject(fn ($u) => $poll->votes()->where('user_id', $u->id)->exists()) : collect(),
             'liveCounts' => $showVotes ? $poll->votes()->selectRaw('choice, count(*) c')->groupBy('choice')->pluck('c', 'choice') : collect(),
@@ -113,7 +113,7 @@ class PollController extends Controller
         $poll->finalize(early: true);
         audit('poll.closed', $poll, "Closed {$poll->title} early");
 
-        return back()->with('success', 'Closed. The result was posted to the Board channel.');
+        return back()->with('success', 'Closed. The result was posted to the Co-founders channel.');
     }
 
     /** @return \Illuminate\Support\Collection<int, User> */

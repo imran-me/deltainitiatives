@@ -1,5 +1,5 @@
 <x-admin::layout title="Access requests">
-    <x-admin::page-header title="Access requests" description="People who registered themselves. Their password works only after you approve them. Board of Directors, Admin and Super Admin roles can only be approved by a Super Admin." :back="route('admin.users.index')" back-label="Users & roles" />
+    <x-admin::page-header title="Access requests" description="People who registered themselves. Their password works only after you approve them. Co-founder, Admin and Super Admin roles can only be approved by a Super Admin." :back="route('admin.users.index')" back-label="Users & roles" />
 
     <x-admin::panel :title="'Waiting for approval ('.$pending->count().')'" :padding="false">
         @forelse($pending as $p)

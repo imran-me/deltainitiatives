@@ -31,7 +31,7 @@
     @endif
 
     @can('polls.manage')
-        <x-admin::panel title="Who voted what" description="Visible to directors only." class="mt-6" :padding="false">
+        <x-admin::panel title="Who voted what" description="Visible to co-founders and admins only." class="mt-6" :padding="false">
             <ul class="divide-y divide-navy-100 text-sm" role="list">
                 @foreach($votes as $v)<li class="flex justify-between px-5 py-2.5"><span>{{ $v->user?->name }}</span><span class="font-medium">{{ $v->choice }}</span></li>@endforeach
                 @foreach($pending as $u)<li class="flex justify-between px-5 py-2.5 text-navy-400"><span>{{ $u->name }}</span><span>not voted yet</span></li>@endforeach

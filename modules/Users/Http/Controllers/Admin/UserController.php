@@ -114,6 +114,13 @@ class UserController extends Controller
             'is_active' => $isActive,
         ])->save();
 
+        // Activating a pending or declined request here approves it too; otherwise sign-in would still be refused.
+        if ($isActive && in_array($user->approval_status, ['pending', 'rejected'], true)) {
+            $user->forceFill([
+                'approval_status' => 'approved', 'reviewed_by' => $request->user()->id, 'reviewed_at' => now(), 'review_note' => null,
+            ])->save();
+        }
+
         audit('user.updated', $user, "Updated account {$user->email}", app(AuditLogger::class)->diff($user));
 
         return redirect()->route('admin.users.index')->with('success', 'Account updated.');
@@ -132,14 +139,14 @@ class UserController extends Controller
     protected function guardRoleAssignment(Request $request, string $role): void
     {
         abort_if(in_array($role, config('users.protected_roles', []), true) && ! $request->user()->isSuperAdmin(),
-            403, 'Only a Super Admin can create Board of Directors or Super Admin accounts.');
+            403, 'Only a Super Admin can create Co-founder, Administrator or Super Admin accounts.');
     }
 
-    /** Board Directors and Super Admins can only be managed by a Super Admin. */
+    /** Co-founders, Administrators and Super Admins can only be managed by a Super Admin. */
     protected function guardTarget(Request $request, User $user): void
     {
         abort_if(in_array($user->role, config('users.protected_roles', []), true) && ! $request->user()->isSuperAdmin(),
-            403, 'Only a Super Admin can manage Board of Directors or Super Admin accounts.');
+            403, 'Only a Super Admin can manage Co-founder, Administrator or Super Admin accounts.');
     }
 
     /** Roles the current user may assign. */

@@ -35,7 +35,7 @@ return [
         'polls.vote' => 'Vote on resolutions and polls you are eligible for',
         'polls.manage' => 'Create resolutions and polls, close them and see who voted what',
         'documents.use' => 'Browse the document library and upload documents',
-        'documents.manage' => 'Manage folders and create board-only documents',
+        'documents.manage' => 'Manage folders and create co-founder-only documents',
     ],
 
     /*
@@ -55,7 +55,7 @@ return [
             'permissions' => [
                 'dashboard.view', 'ideas.view', 'ideas.score', 'ideas.status', 'ideas.export', 'ideas.notify',
                 'content.manage', 'programmes.manage', 'inbox.manage', 'newsletter.manage', 'audit.view', 'settings.manage',
-                'users.manage', // every role except Board of Directors and Super Admin (see protected_roles)
+                'users.manage', // every role except Co-founder, Administrator and Super Admin (see protected_roles)
                 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage',
                 'meetings.use', 'meetings.manage', 'polls.vote', 'polls.manage', 'documents.use', 'documents.manage',
             ],
@@ -76,7 +76,7 @@ return [
             'permissions' => ['dashboard.view', 'programmes.manage', 'inbox.manage', 'newsletter.manage'],
     ],
         'board_director' => [
-            'label' => 'Board of Directors',
+            'label' => 'Co-founder',
             'description' => 'Internal workspace: posts and approves them, messages, and manages the shared task boards.',
             'permissions' => ['dashboard.view', 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage',
                 'meetings.use', 'meetings.manage', 'polls.vote', 'polls.manage', 'documents.use', 'documents.manage'],

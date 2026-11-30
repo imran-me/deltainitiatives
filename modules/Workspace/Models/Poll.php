@@ -73,7 +73,7 @@ class Poll extends Model
 
     /**
      * Lock the result (once). Called at the deadline by the scheduler, on page views, or when closed early.
-     * Posts the outcome to the Board channel.
+     * Posts the outcome to the Co-founders channel.
      */
     public function finalize(bool $early = false): bool
     {

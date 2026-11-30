@@ -6,7 +6,7 @@
         <x-form.input name="email" type="email" label="E-mail" required autocomplete="email" :optional-label="false" hint="Use the address you check — your approval e-mail goes here." />
         <div class="grid gap-5 sm:grid-cols-2">
             <x-form.input name="phone" type="tel" label="Phone" autocomplete="tel" />
-            <x-form.input name="title" label="Position / title" placeholder="e.g. Director, Finance" />
+            <x-form.input name="title" label="Position / title" placeholder="e.g. Co-founder, Finance" />
         </div>
         <div>
             <label for="requested_role" class="block text-sm font-medium text-navy-800">I am joining as <span class="text-red-600">*</span></label>

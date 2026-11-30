@@ -22,7 +22,7 @@ class AccessRequestTest extends TestCase
 
     public function test_register_page_is_public_and_linked_from_sign_in(): void
     {
-        $this->get(route('admin.register'))->assertOk()->assertSee('Choose a password');
+        $this->get(route('admin.register'))->assertOk()->assertSee('Choose a password')->assertSee('Co-founder')->assertDontSee('Director');
         $this->get(route('admin.login'))->assertOk()->assertSee('Request access');
     }
 
@@ -107,6 +107,23 @@ class AccessRequestTest extends TestCase
         $this->actingAs($super)->post(route('admin.users.approve', $user), ['role' => 'board_director'])->assertRedirect();
         $this->assertSame('board_director', $user->fresh()->role);
         $this->assertTrue($user->fresh()->is_active);
+    }
+
+    public function test_activating_a_pending_account_on_the_edit_page_lets_it_sign_in(): void
+    {
+        Notification::fake();
+        $super = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->register(['requested_role' => 'board_director']);
+        $user = User::query()->where('email', 'farhana@example.com')->firstOrFail();
+
+        $this->actingAs($super)->put(route('admin.users.update', $user), [
+            'name' => $user->name, 'email' => $user->email, 'role' => 'board_director', 'is_active' => '1',
+        ])->assertRedirect(route('admin.users.index'));
+        $this->assertSame('approved', $user->fresh()->approval_status);
+
+        auth()->logout();
+        $this->post(route('admin.login.store'), ['email' => 'farhana@example.com', 'password' => 'Str0ng-Passw0rd!'])
+            ->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_declined_request_stays_locked_and_is_told(): void

@@ -40,7 +40,7 @@ class AdminUserSeeder extends Seeder
         if (app()->environment('local')) {
             $demoPassword = (string) env('DEMO_PASSWORD', 'Delta-Demo-2026');
 
-            foreach (['admin' => 'Demo Administrator', 'reviewer' => 'Demo Reviewer', 'editor' => 'Demo Content Editor', 'community' => 'Demo Community Lead', 'board_director' => 'Demo Board Director', 'member' => 'Demo Team Member'] as $role => $name) {
+            foreach (['admin' => 'Demo Administrator', 'reviewer' => 'Demo Reviewer', 'editor' => 'Demo Content Editor', 'community' => 'Demo Community Lead', 'board_director' => 'Demo Co-founder', 'member' => 'Demo Team Member'] as $role => $name) {
                 User::query()->firstOrCreate(['email' => "{$role}@delta.test"], [
                     'name' => $name,
                     'password' => $demoPassword,

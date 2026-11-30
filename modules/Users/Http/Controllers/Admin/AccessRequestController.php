@@ -11,7 +11,7 @@ use Illuminate\View\View;
 use Modules\Users\Models\User;
 use Modules\Users\Notifications\AccessRequestMail;
 
-/** Approve / decline self-registered accounts. Protected roles (Super Admin, Admin, Board) need a Super Admin. */
+/** Approve / decline self-registered accounts. Protected roles (Super Admin, Admin, Co-founder) need a Super Admin. */
 class AccessRequestController extends Controller
 {
     public function index(Request $request): View
@@ -30,7 +30,7 @@ class AccessRequestController extends Controller
     {
         abort_unless($user->isPending(), 404);
         $data = $request->validate(['role' => ['required', Rule::in(array_keys(config('users.roles')))]]);
-        abort_unless(User::canAssign($request->user(), $data['role']), 403, 'Only a Super Admin can approve Board of Directors, Admin or Super Admin accounts.');
+        abort_unless(User::canAssign($request->user(), $data['role']), 403, 'Only a Super Admin can approve Co-founder, Admin or Super Admin accounts.');
 
         $user->forceFill([
             'role' => $data['role'], 'is_active' => true, 'approval_status' => 'approved',
