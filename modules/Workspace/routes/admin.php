@@ -45,6 +45,7 @@ Route::middleware('can:posts.approve')->group(function () {
 Route::middleware('can:messages.use')->prefix('messages')->name('messages.')->group(function () {
     Route::get('/', [MessageController::class, 'index'])->name('index');
     Route::get('widget', [MessageController::class, 'widget'])->name('widget');
+    Route::get('list', [MessageController::class, 'list'])->name('list');
     Route::post('channels', [MessageController::class, 'storeChannel'])->name('channels.store');
     Route::post('dm/{user}', [MessageController::class, 'direct'])->whereNumber('user')->name('dm');
     Route::get('c/{channel}', [MessageController::class, 'show'])->whereNumber('channel')->name('show');

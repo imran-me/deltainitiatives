@@ -89,8 +89,13 @@ class Channel extends Model
     /** Receivers of a new message (everyone who can access it except the sender). */
     public function audienceUsers(): \Illuminate\Support\Collection
     {
-        return User::query()->active()->get()
-            ->filter(fn (User $u) => $this->canAccess($u));
+        $memberIds = $this->members()->pluck('users.id')->flip();
+
+        return User::query()->active()->get()->filter(fn (User $u) => $u->hasPermission('messages.use') && (
+            $this->audience === 'all'
+            || ($this->audience === 'role' && $this->audience_role === $u->role)
+            || $memberIds->has($u->id)
+        ));
     }
 
     public static function directBetween(User $a, User $b): self

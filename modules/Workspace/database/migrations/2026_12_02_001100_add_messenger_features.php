@@ -25,7 +25,10 @@ return new class extends Migration
             $t->unsignedBigInteger('pinned_by')->nullable();
         });
 
-        Schema::table('channel_members', fn (Blueprint $t) => $t->timestamp('pinned_at')->nullable());
+        Schema::table('channel_members', function (Blueprint $t) {
+            $t->timestamp('pinned_at')->nullable();
+            $t->unsignedBigInteger('last_read_id')->nullable(); // exact read position; null = use last_read_at (older rows)
+        });
         Schema::table('channels', fn (Blueprint $t) => $t->softDeletes());
     }
 
@@ -33,7 +36,7 @@ return new class extends Migration
     {
         Schema::dropIfExists('message_reactions');
         Schema::table('messages', fn (Blueprint $t) => $t->dropColumn(['reply_to_id', 'is_forwarded', 'pinned_at', 'pinned_by']));
-        Schema::table('channel_members', fn (Blueprint $t) => $t->dropColumn('pinned_at'));
+        Schema::table('channel_members', fn (Blueprint $t) => $t->dropColumn(['pinned_at', 'last_read_id']));
         Schema::table('channels', fn (Blueprint $t) => $t->dropSoftDeletes());
     }
 };

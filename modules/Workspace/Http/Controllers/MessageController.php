@@ -29,7 +29,7 @@ class MessageController extends Controller
         return view('workspace::messages.show', $this->sidebar($request) + [
             'channel' => null,
             'messages' => collect(),
-            'people' => User::query()->active()->orderBy('name')->get()->filter(fn ($u) => $u->hasPermission('messages.use') || $u->isSuperAdmin()),
+            'people' => $this->teammates($request->user()),
         ]);
     }
 
@@ -37,28 +37,42 @@ class MessageController extends Controller
     {
         Gate::authorize('view', $channel);
 
-        Messenger::markRead($channel, $request->user());
         $messages = $this->latest($channel);
+        Messenger::markRead($channel, $request->user(), (int) $messages->max('id'));
 
         return view('workspace::messages.show', $this->sidebar($request) + [
             'channel' => $channel->load('members'),
             'messages' => $messages,
             'mentionable' => $channel->audienceUsers(),
             'mentionOptions' => Mentions::options($channel->audienceUsers(), $request->user()),
-            'people' => User::query()->active()->orderBy('name')->get()->filter(fn ($u) => $u->hasPermission('messages.use') || $u->isSuperAdmin()),
+            'people' => $this->teammates($request->user()),
         ]);
+    }
+
+    /** The chat list on its own, so previews, order and unread counts stay fresh without a reload. */
+    public function list(Request $request): JsonResponse
+    {
+        $active = $request->integer('active') ?: null;
+
+        return response()->json(['html' => view('workspace::messages._list', $this->sidebar($request) + [
+            'activeId' => $active,
+            'people' => $this->teammates($request->user()),
+        ])->render()]);
     }
 
     public function poll(Request $request, Channel $channel): JsonResponse
     {
         Gate::authorize('view', $channel);
 
-        Messenger::markRead($channel, $request->user());
-
+        $messages = $this->latest($channel);
+        Messenger::markRead($channel, $request->user(), (int) $messages->max('id'));
         $mentionable = $channel->audienceUsers();
+        $other = $channel->isDirect() ? $channel->load('members')->otherUser($request->user()) : null;
 
         return response()->json([
-            'messages' => $this->latest($channel)->map(fn (Message $m) => $m->toPayload($request->user(), $mentionable))->values(),
+            'presence' => $other ? ['online' => $other->isOnline(), 'label' => $other->presenceLabel()] : null,
+            'audience' => $mentionable->reject(fn (User $u) => $u->is($request->user()))->count(),
+            'messages' => $messages->map(fn (Message $m) => $m->toPayload($request->user(), $mentionable))->values(),
             'reads' => Messenger::reads($channel, $mentionable, $request->user()),
             'pinned' => $channel->messages()->with('user')->whereNotNull('pinned_at')->latest('pinned_at')->limit(20)->get()
                 ->map(fn (Message $m) => ['id' => $m->id, 'author' => $m->user?->name, 'text' => $m->snippet()])->values(),
@@ -87,7 +101,7 @@ class MessageController extends Controller
         }
 
         $message->save();
-        Messenger::markRead($channel, $request->user());
+        Messenger::markRead($channel, $request->user(), $message->id);
         $this->notifyAudience($channel, $message, $request->user());
 
         return $request->expectsJson()
@@ -197,7 +211,7 @@ class MessageController extends Controller
             }
             abort_if(! $copy->body && ! $copy->attachment_path, 422, 'There is nothing to forward.');
             $copy->save();
-            Messenger::markRead($target, $me);
+            Messenger::markRead($target, $me, $copy->id);
             $this->notifyAudience($target, $copy, $me);
         }
 
@@ -275,7 +289,7 @@ class MessageController extends Controller
 
                 return [
                     'user_id' => $u->id, 'name' => $u->name, 'initials' => initials($u->name), 'photo' => $u->photoUrl(), 'title' => $u->title ?: $u->roleLabel(),
-                    'online' => (bool) ($u->last_seen_at && $u->last_seen_at->gt(now()->subMinutes(5))),
+                    'online' => $u->isOnline(),
                     'seen' => $u->last_seen_at ? $u->last_seen_at->diffForHumans(short: true) : null,
                     'channel' => $c?->id, 'unread' => $c ? ($s['unread'][$c->id] ?? 0) : 0,
                     'preview' => $last ? Str::limit(Mentions::plain($last->body) ?: '📎 '.$last->attachment_name, 40) : null,
@@ -316,6 +330,13 @@ class MessageController extends Controller
         $this->notifier->sendMany($audience->diff($mentioned), 'message', "#{$channel->name} · {$sender->name}", $preview, $url);
     }
 
+    /** Everyone this person can message. */
+    protected function teammates(User $me)
+    {
+        return User::query()->active()->where('id', '!=', $me->id)->orderBy('name')->get()
+            ->filter(fn (User $u) => $u->hasPermission('messages.use'))->values();
+    }
+
     /** @param array<int, int|string> $ids @return array<int, int> */
     protected function eligibleIds(array $ids, ?User $include): array
     {
@@ -352,7 +373,7 @@ class MessageController extends Controller
             'conversations' => $conversations,
             'lastMessages' => $last,
             'pins' => $pins,
-            'unread' => Messenger::unreadByChannel($request->user()),
+            'unread' => Messenger::unreadByChannel($request->user(), $channels),
         ];
     }
 }

@@ -30,6 +30,16 @@ class User extends Authenticatable
         return $this->belongsTo(self::class, 'reviewed_by');
     }
 
+    public function isOnline(): bool
+    {
+        return (bool) $this->last_seen_at?->gt(now()->subMinutes(5));
+    }
+
+    public function presenceLabel(): string
+    {
+        return $this->isOnline() ? 'Active now' : ($this->last_seen_at ? 'Active '.$this->last_seen_at->diffForHumans() : $this->roleLabel());
+    }
+
     /** Private photo (signed-in people only). The version changes with the file, so browsers can cache it. */
     public function photoUrl(): ?string
     {
