@@ -70,13 +70,16 @@
         @endif
     </x-ui.section>
 
-    {{-- Dashed = not yet proven: nothing here is invented (spec §10.5). --}}
+    {{-- Dashed = not yet proven: nothing here is invented (spec §10.5). Hidden until the owner sets real pay terms
+         (config core.talent.show_pay_terms / DELTA_SHOW_PAY_TERMS); write the terms into the two rows when turning it on. --}}
+    @if(config('core.talent.show_pay_terms'))
     <x-ui.section id="paid" :eyebrow="$bn ? 'ট্যালেন্টদের জন্য' : 'For talent'" :title="$bn ? 'আপনি কীভাবে আয় করবেন' : 'How you get paid'">
         <dl class="grid gap-4 border-2 border-dashed border-[var(--border)] p-6 sm:grid-cols-2">
             <div><dt class="micro">{{ $bn ? 'আয়ের ভাগ' : 'Revenue share' }}</dt><dd class="mt-1 text-[var(--muted)]">{{ $bn ? 'প্রকাশ করা হবে' : 'To be published' }}</dd></div>
             <div><dt class="micro">{{ $bn ? 'পেমেন্টের সময়' : 'Payment timing' }}</dt><dd class="mt-1 text-[var(--muted)]">{{ $bn ? 'প্রকাশ করা হবে' : 'To be published' }}</dd></div>
         </dl>
     </x-ui.section>
+    @endif
 
     <x-ui.section tone="mist" align="center"
         :title="$bn ? 'ফ্রিল্যান্সার নয়, কোম্পানি হিসেবে নিয়োগ দিন' : 'Hire us as a company, not a freelancer'"

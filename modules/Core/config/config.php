@@ -54,4 +54,6 @@ return [
     'marketplaces' => ['fiverr' => env('DELTA_FIVERR_URL'), 'upwork' => env('DELTA_UPWORK_URL')],
     // Home: real team photo path (public disk or absolute URL). Section hides while null.
     'home' => ['team_photo' => env('DELTA_TEAM_PHOTO')],
+    // Talent: the "How you get paid" box stays hidden until the owner publishes real pay terms. OWNER: set to true then.
+    'talent' => ['show_pay_terms' => (bool) env('DELTA_SHOW_PAY_TERMS', false)],
 ];

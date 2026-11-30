@@ -39,10 +39,21 @@ class TalentCardTest extends TestCase
         $this->assertStringNotContainsString('bg-[var(--px-done)]', $html);
     }
 
-    public function test_talent_page_has_how_hiring_works_paid_box_and_coming_next(): void
+    public function test_talent_page_has_how_hiring_works_and_coming_next(): void
     {
-        $this->get('/talent')->assertOk()->assertSee('How hiring works')->assertSee('How you get paid')->assertSee('To be published')
+        $this->get('/talent')->assertOk()->assertSee('How hiring works')
             ->assertSee('Coming next: hire a dedicated team monthly');
         $this->get('/bn/talent')->assertOk()->assertSee('নিয়োগ যেভাবে কাজ করে');
+    }
+
+    // Round 23: no pay terms exist yet, so the "How you get paid" box stays hidden until the flag is turned on.
+    public function test_pay_box_is_hidden_until_real_terms_exist(): void
+    {
+        $this->get('/talent')->assertOk()->assertDontSee('How you get paid')->assertDontSee('To be published');
+        $this->get('/bn/talent')->assertOk()->assertDontSee('প্রকাশ করা হবে');
+
+        app()->setLocale('en'); // the /bn request above leaves the shared test app in Bangla
+        config(['core.talent.show_pay_terms' => true]);
+        $this->get('/talent')->assertOk()->assertSee('How you get paid');
     }
 }
