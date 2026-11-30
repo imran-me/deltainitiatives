@@ -17,7 +17,9 @@ class FounderAndFeedTest extends TestCase
         $this->get('/about')->assertSee('linkedin.com/in/msgimran', false);
         // /bn/about is the full Bangla About page, paired with /about by hreflang.
         $this->get('/bn/about')->assertOk()->assertSee('lang="bn"', false)->assertSee('hreflang="en"', false)
-            ->assertSee('চমকের সমস্যা')->assertSee('যিনি নেতৃত্বে')->assertSee('Md Imran Hossain')->assertDontSee('শীঘ্রই');
+            ->assertSee('চমকের সমস্যা')->assertSee('যিনি নেতৃত্বে')->assertDontSee('শীঘ্রই')
+            // Round 23: founder name, role and label in Bangla (name_bn/role_bn set by migration).
+            ->assertSee('মো. ইমরান হোসেন')->assertSee('প্রতিষ্ঠাতা · ডেল্টা ইনিশিয়েটিভস');
         $this->get('/about')->assertSee('hreflang="bn"', false);
         // The people pages moved into the About team section.
         foreach (['/people' => '/about#team', '/bn/people' => '/bn/about#team', '/people/md-imran-hossain' => '/about#team'] as $old => $new) {

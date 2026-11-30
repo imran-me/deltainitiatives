@@ -15,6 +15,7 @@ class CurrentFactsTest extends TestCase
             $this->get($url)->assertOk();
         }
 
+        app()->setLocale('en'); // the /bn requests above leave the shared test app in Bangla; real requests start fresh
         $this->get('/')->assertSee('youth-led think tank', false)
             ->assertSee('deltainitiativesbd@gmail.com')->assertSee('+8801641606561')
             ->assertSee('facebook.com/deltainitiatives', false)->assertSee('linkedin.com/company/delta_initiatives', false)
