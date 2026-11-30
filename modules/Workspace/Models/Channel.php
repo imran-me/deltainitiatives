@@ -6,10 +6,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Users\Models\User;
 
 class Channel extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = ['name', 'slug', 'type', 'audience', 'audience_role', 'dm_key', 'description', 'created_by'];
 
     public function members(): BelongsToMany
@@ -31,6 +35,12 @@ class Channel extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    /** The group space this chat belongs to, if any. */
+    public function space(): HasOne
+    {
+        return $this->hasOne(Space::class);
     }
 
     public function isDirect(): bool

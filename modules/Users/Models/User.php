@@ -30,6 +30,14 @@ class User extends Authenticatable
         return $this->belongsTo(self::class, 'reviewed_by');
     }
 
+    /** Private photo (signed-in people only). The version changes with the file, so browsers can cache it. */
+    public function photoUrl(): ?string
+    {
+        return $this->photo_path && \Illuminate\Support\Facades\Route::has('admin.directory.photo')
+            ? route('admin.directory.photo', ['user' => $this->id, 'v' => substr(md5($this->photo_path), 0, 8)])
+            : null;
+    }
+
     public function isPending(): bool
     {
         return $this->approval_status === 'pending';

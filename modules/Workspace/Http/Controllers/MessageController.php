@@ -9,6 +9,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 use Modules\Users\Models\User;
 use Modules\Workspace\Models\Channel;
@@ -58,6 +59,9 @@ class MessageController extends Controller
 
         return response()->json([
             'messages' => $this->latest($channel)->map(fn (Message $m) => $m->toPayload($request->user(), $mentionable))->values(),
+            'reads' => Messenger::reads($channel, $mentionable, $request->user()),
+            'pinned' => $channel->messages()->with('user')->whereNotNull('pinned_at')->latest('pinned_at')->limit(20)->get()
+                ->map(fn (Message $m) => ['id' => $m->id, 'author' => $m->user?->name, 'text' => $m->snippet()])->values(),
             'unread_total' => Messenger::unreadTotal($request->user()),
         ]);
     }
@@ -68,12 +72,13 @@ class MessageController extends Controller
 
         $data = $request->validate([
             'body' => ['nullable', 'string', 'max:4000'],
+            'reply_to_id' => ['nullable', 'integer', Rule::exists('messages', 'id')->where('channel_id', $channel->id)->whereNull('deleted_at')],
             'file' => ['nullable', 'file', 'max:'.config('workspace.attachment_max_kb'), 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,csv,txt,png,jpg,jpeg,webp,zip'],
         ]);
         $body = trim((string) ($data['body'] ?? ''));
         abort_if($body === '' && ! $request->hasFile('file'), 422, 'Write a message or attach a file.');
 
-        $message = new Message(['channel_id' => $channel->id, 'user_id' => $request->user()->id, 'body' => $body ?: null]);
+        $message = new Message(['channel_id' => $channel->id, 'user_id' => $request->user()->id, 'body' => $body ?: null, 'reply_to_id' => $data['reply_to_id'] ?? null]);
 
         if ($file = $request->file('file')) {
             $message->attachment_path = $file->store('workspace/messages');
@@ -118,7 +123,85 @@ class MessageController extends Controller
         Gate::authorize('view', $message->channel);
         abort_unless($message->attachment_path && Storage::exists($message->attachment_path), 404);
 
+        // Photos open in the browser; every other file downloads. The type comes from the stored file, not the name.
+        $mime = (string) Storage::mimeType($message->attachment_path);
+        if (in_array($mime, ['image/png', 'image/jpeg', 'image/webp'], true)) {
+            return Storage::response($message->attachment_path, null, [
+                'Content-Type' => $mime, 'Cache-Control' => 'private, max-age=86400', 'X-Content-Type-Options' => 'nosniff',
+            ], 'inline');
+        }
+
         return Storage::download($message->attachment_path, $message->attachment_name);
+    }
+
+    /** One reaction per person: the same one again removes it, another one replaces it. */
+    public function react(Request $request, Message $message): JsonResponse
+    {
+        Gate::authorize('view', $message->channel);
+        $data = $request->validate(['reaction' => ['required', Rule::in(array_keys(Message::REACTIONS))]]);
+
+        $mine = $message->reactions()->where('user_id', $request->user()->id)->first();
+        $mine && $mine->reaction === $data['reaction']
+            ? $mine->delete()
+            : $message->reactions()->updateOrCreate(['user_id' => $request->user()->id], ['reaction' => $data['reaction']]);
+
+        return response()->json(['ok' => true]);
+    }
+
+    /** Anyone in the chat can pin or unpin a message for everyone in it. */
+    public function pin(Request $request, Message $message): JsonResponse
+    {
+        Gate::authorize('view', $message->channel);
+        $message->timestamps = false;
+        $message->update($message->pinned_at
+            ? ['pinned_at' => null, 'pinned_by' => null]
+            : ['pinned_at' => now(), 'pinned_by' => $request->user()->id]);
+
+        return response()->json(['pinned' => (bool) $message->pinned_at]);
+    }
+
+    /** Copy a message (and its file) into other chats the sender can already use. */
+    public function forward(Request $request, Message $message): JsonResponse
+    {
+        $me = $request->user();
+        Gate::authorize('view', $message->channel);
+        $data = $request->validate([
+            'channels' => ['nullable', 'array', 'max:10'],
+            'channels.*' => ['integer', 'distinct'],
+            'users' => ['nullable', 'array', 'max:10'],
+            'users.*' => ['integer', 'distinct'],
+        ]);
+
+        // Check every target before anything is sent or created.
+        $targets = Channel::query()->whereIn('id', $data['channels'] ?? [])->with('members')->get();
+        abort_unless($targets->count() === count($data['channels'] ?? []), 404);
+        $targets->each(fn (Channel $c) => Gate::authorize('view', $c));
+        $people = User::query()->active()->whereIn('id', $data['users'] ?? [])->get()
+            ->filter(fn (User $u) => ! $u->is($me) && $u->hasPermission('messages.use'));
+        abort_unless($people->count() === count($data['users'] ?? []), 404);
+        $targets = $targets->concat($people->map(fn (User $u) => Channel::directBetween($me, $u)->load('members')))->unique('id');
+        abort_if($targets->isEmpty() || $targets->count() > 10, 422, 'Choose between 1 and 10 chats.');
+
+        foreach ($targets as $target) {
+            $copy = new Message([
+                'channel_id' => $target->id, 'user_id' => $me->id, 'is_forwarded' => true,
+                // Plain names, so people from the first chat aren't tagged again.
+                'body' => $message->body ? str_replace('@', '@\u{2060}', Mentions::plain($message->body)) : null,
+            ]);
+            if ($message->attachment_path && Storage::exists($message->attachment_path)) {
+                $path = 'workspace/messages/'.Str::random(40).'.'.pathinfo($message->attachment_path, PATHINFO_EXTENSION);
+                abort_unless(Storage::copy($message->attachment_path, $path), 500);
+                $copy->attachment_path = $path;
+                $copy->attachment_name = $message->attachment_name;
+                $copy->attachment_size = $message->attachment_size;
+            }
+            abort_if(! $copy->body && ! $copy->attachment_path, 422, 'There is nothing to forward.');
+            $copy->save();
+            Messenger::markRead($target, $me);
+            $this->notifyAudience($target, $copy, $me);
+        }
+
+        return response()->json(['sent' => $targets->count()], 201);
     }
 
     public function storeChannel(Request $request): RedirectResponse
@@ -147,8 +230,13 @@ class MessageController extends Controller
 
         $data = $request->validate(['members' => ['required', 'array'], 'members.*' => ['integer', 'exists:users,id']]);
         $ids = $this->eligibleIds($data['members'], null);
-        $channel->claimReadRows($ids);
-        $channel->members()->syncWithoutDetaching($ids);
+        if ($channel->space) {
+            // A space's chat, board and members always change together.
+            $channel->space->syncMembers(array_merge($channel->space->members()->pluck('users.id')->all(), $ids));
+        } else {
+            $channel->claimReadRows($ids);
+            $channel->members()->syncWithoutDetaching($ids);
+        }
         audit('channel.members_added', $channel, "Added people to {$channel->name}", ['users' => $ids]);
 
         foreach (User::query()->whereIn('id', $ids)->get() as $user) {
@@ -186,7 +274,7 @@ class MessageController extends Controller
                 $last = $c ? ($s['lastMessages'][$c->id] ?? null) : null;
 
                 return [
-                    'user_id' => $u->id, 'name' => $u->name, 'initials' => initials($u->name), 'title' => $u->title ?: $u->roleLabel(),
+                    'user_id' => $u->id, 'name' => $u->name, 'initials' => initials($u->name), 'photo' => $u->photoUrl(), 'title' => $u->title ?: $u->roleLabel(),
                     'online' => (bool) ($u->last_seen_at && $u->last_seen_at->gt(now()->subMinutes(5))),
                     'seen' => $u->last_seen_at ? $u->last_seen_at->diffForHumans(short: true) : null,
                     'channel' => $c?->id, 'unread' => $c ? ($s['unread'][$c->id] ?? 0) : 0,
@@ -239,7 +327,7 @@ class MessageController extends Controller
 
     protected function latest(Channel $channel)
     {
-        return $channel->messages()->with('user')->latest('id')->limit(100)->get()->reverse()->values();
+        return $channel->messages()->with(['user', 'reactions.user', 'replyTo.user'])->latest('id')->limit(100)->get()->reverse()->values();
     }
 
     /** @return array<string, mixed> */
@@ -251,13 +339,19 @@ class MessageController extends Controller
         $lastIds = Message::query()->whereIn('channel_id', $channels->pluck('id'))
             ->selectRaw('MAX(id) as id')->groupBy('channel_id')->pluck('id');
         $last = Message::query()->with('user')->whereIn('id', $lastIds)->get()->keyBy('channel_id');
-        $conversations = $channels->sortByDesc(fn ($c) => $last[$c->id]->id ?? 0)->values();
+        $pins = \DB::table('channel_members')->where('user_id', $request->user()->id)->whereNotNull('pinned_at')->pluck('pinned_at', 'channel_id');
+        // Pinned chats first, then the newest conversation.
+        $conversations = $channels->sortBy([
+            fn ($a, $b) => isset($pins[$b->id]) <=> isset($pins[$a->id]),
+            fn ($a, $b) => ($last[$b->id]->id ?? 0) <=> ($last[$a->id]->id ?? 0),
+        ])->values();
 
         return [
             'groups' => $channels->reject->isDirect(),
             'directs' => $channels->filter->isDirect(),
             'conversations' => $conversations,
             'lastMessages' => $last,
+            'pins' => $pins,
             'unread' => Messenger::unreadByChannel($request->user()),
         ];
     }

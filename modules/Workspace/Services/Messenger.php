@@ -39,6 +39,20 @@ class Messenger
         return $result;
     }
 
+    /**
+     * When everyone else in the chat last read it, for "Seen".
+     *
+     * @return Collection<int, array{id: int, name: string, at: int}>
+     */
+    public static function reads(Channel $channel, Collection $audience, User $viewer): Collection
+    {
+        $rows = \DB::table('channel_members')->where('channel_id', $channel->id)->whereNotNull('last_read_at')->pluck('last_read_at', 'user_id');
+
+        return $audience->reject(fn (User $u) => $u->is($viewer))->filter(fn (User $u) => isset($rows[$u->id]))
+            ->map(fn (User $u) => ['id' => $u->id, 'name' => $u->name, 'at' => \Illuminate\Support\Carbon::parse($rows[$u->id])->getTimestamp()])
+            ->values();
+    }
+
     public static function unreadTotal(User $user): int
     {
         return array_sum(self::unreadByChannel($user));

@@ -50,6 +50,6 @@ class DirectoryController extends Controller
     {
         abort_unless($user->is_active && $user->photo_path && Storage::exists($user->photo_path), 404);
 
-        return Storage::response($user->photo_path);
+        return Storage::response($user->photo_path, null, ['Cache-Control' => 'private, max-age=604800', 'X-Content-Type-Options' => 'nosniff']);
     }
 }
