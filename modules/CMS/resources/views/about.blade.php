@@ -100,7 +100,7 @@
         @php
             $photoOf = fn ($m) => $m->photo ?? (method_exists($m, 'photoUrl') ? $m->photoUrl() : null);
             $nameOf = fn ($m) => (($bn ? ($m->name_bn ?? null) : null) ?: $m->name);
-            $linksOf = fn ($m) => array_filter(['LinkedIn' => $m->linkedin_url ?? null, 'GitHub' => $m->github_url ?? null, 'Facebook' => $m->facebook_url ?? null]);
+            $linksOf = fn ($m) => array_filter(['LinkedIn' => $m->linkedin_url ?? null, 'GitHub' => $m->github_url ?? null, 'Facebook' => $m->facebook_url ?? null, 'Portfolio' => $m->portfolio_url ?? null]);
             $roleOf = fn ($m) => (($bn ? ($m->role_bn ?? null) : null) ?: ($m->role ?? null));
             $founder = $members->first(fn ($m) => strtolower(trim((string) ($m->role ?? ''))) === 'founder')
                 ?? $members->first(fn ($m) => str_contains(strtolower((string) ($m->role ?? '')), 'founder')) ?? $members->first();

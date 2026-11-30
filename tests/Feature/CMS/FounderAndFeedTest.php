@@ -52,6 +52,20 @@ class FounderAndFeedTest extends TestCase
         $this->assertFileExists(public_path('images/people/moriom-binte-habib.webp'));
     }
 
+    public function test_the_second_co_founder_card_shows_photo_and_four_links(): void
+    {
+        foreach (['/about', '/bn/about'] as $url) {
+            $this->get($url)->assertOk()->assertSee('Nafisa Tabassum Nusrat')
+                ->assertSeeInOrder(['Moriom Binte Habib', 'Nafisa Tabassum Nusrat', 'Co-founder (Events & Coordination)'])
+                ->assertSee('images/people/nafisa-tabassum-nusrat.webp', false)
+                ->assertSee('linkedin.com/in/nafisa-tabassum-nusrat-957a85452', false)
+                ->assertSee('github.com/nafisatabassumnusrat', false)
+                ->assertSee('facebook.com/nafisa.tabassum.nusrat.2024/', false)
+                ->assertSee('nafisa-tabassum-nusrat-upadeted-por.vercel.app', false);
+        }
+        $this->assertFileExists(public_path('images/people/nafisa-tabassum-nusrat.webp'));
+    }
+
     public function test_layouts_bust_the_favicon_cache(): void
     {
         $this->get('/')->assertSee('favicon.svg?v=20261128', false)->assertSee('favicon.ico?v=20261128', false)
