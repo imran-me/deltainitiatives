@@ -6,10 +6,14 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Users\Models\User;
 
 class Channel extends Model
 {
+    use SoftDeletes;
+
     protected $fillable = ['name', 'slug', 'type', 'audience', 'audience_role', 'dm_key', 'description', 'created_by'];
 
     public function members(): BelongsToMany
@@ -31,6 +35,12 @@ class Channel extends Model
     public function messages(): HasMany
     {
         return $this->hasMany(Message::class);
+    }
+
+    /** The group space this chat belongs to, if any. */
+    public function space(): HasOne
+    {
+        return $this->hasOne(Space::class);
     }
 
     public function isDirect(): bool
@@ -79,8 +89,13 @@ class Channel extends Model
     /** Receivers of a new message (everyone who can access it except the sender). */
     public function audienceUsers(): \Illuminate\Support\Collection
     {
-        return User::query()->active()->get()
-            ->filter(fn (User $u) => $this->canAccess($u));
+        $memberIds = $this->members()->pluck('users.id')->flip();
+
+        return User::query()->active()->get()->filter(fn (User $u) => $u->hasPermission('messages.use') && (
+            $this->audience === 'all'
+            || ($this->audience === 'role' && $this->audience_role === $u->role)
+            || $memberIds->has($u->id)
+        ));
     }
 
     public static function directBetween(User $a, User $b): self

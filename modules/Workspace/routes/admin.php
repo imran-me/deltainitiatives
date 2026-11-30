@@ -45,12 +45,20 @@ Route::middleware('can:posts.approve')->group(function () {
 Route::middleware('can:messages.use')->prefix('messages')->name('messages.')->group(function () {
     Route::get('/', [MessageController::class, 'index'])->name('index');
     Route::get('widget', [MessageController::class, 'widget'])->name('widget');
+    Route::get('list', [MessageController::class, 'list'])->name('list');
     Route::post('channels', [MessageController::class, 'storeChannel'])->name('channels.store');
     Route::post('dm/{user}', [MessageController::class, 'direct'])->whereNumber('user')->name('dm');
     Route::get('c/{channel}', [MessageController::class, 'show'])->whereNumber('channel')->name('show');
     Route::get('c/{channel}/poll', [MessageController::class, 'poll'])->whereNumber('channel')->name('poll');
     Route::post('c/{channel}', [MessageController::class, 'store'])->whereNumber('channel')->name('store');
     Route::post('c/{channel}/members', [MessageController::class, 'addMembers'])->whereNumber('channel')->name('members.store');
+    Route::put('c/{channel}', [\Modules\Workspace\Http\Controllers\ChannelController::class, 'update'])->whereNumber('channel')->name('channels.update');
+    Route::delete('c/{channel}', [\Modules\Workspace\Http\Controllers\ChannelController::class, 'destroy'])->whereNumber('channel')->name('channels.destroy');
+    Route::post('c/{channel}/pin', [\Modules\Workspace\Http\Controllers\ChannelController::class, 'pin'])->whereNumber('channel')->name('channels.pin');
+    Route::delete('c/{channel}/members/{user}', [\Modules\Workspace\Http\Controllers\ChannelController::class, 'removeMember'])->whereNumber(['channel', 'user'])->name('members.destroy');
+    Route::post('m/{message}/react', [MessageController::class, 'react'])->whereNumber('message')->name('react');
+    Route::post('m/{message}/pin', [MessageController::class, 'pin'])->whereNumber('message')->name('pin');
+    Route::post('m/{message}/forward', [MessageController::class, 'forward'])->whereNumber('message')->name('forward');
     Route::put('m/{message}', [MessageController::class, 'update'])->whereNumber('message')->name('update');
     Route::delete('m/{message}', [MessageController::class, 'destroy'])->whereNumber('message')->name('destroy');
     Route::get('m/{message}/attachment', [MessageController::class, 'attachment'])->whereNumber('message')->name('attachment');

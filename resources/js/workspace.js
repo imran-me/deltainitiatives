@@ -2,6 +2,8 @@
  * Internal workspace: chat polling, Kanban drag-and-drop, task drawer, Web Push opt-in.
  * Vanilla JS, no inline handlers (strict CSP). Every page still works without it.
  */
+import { initChat, initChatList } from './chat.js';
+
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content ?? '';
@@ -16,169 +18,18 @@ async function api(url, { method = 'GET', json, form } = {}) {
         body = form;
     }
     const res = await fetch(url, { method, headers, body, credentials: 'same-origin' });
-    if (!res.ok) throw new Error(String(res.status));
+    if (!res.ok) {
+        const error = new Error(String(res.status));
+        error.status = res.status;
+        if (res.status === 422) error.message_text = (await res.json().catch(() => null))?.message;
+        throw error;
+    }
     return res.json();
 }
 
 /* ---------- Service worker (needed for push; also makes the site installable) ---------- */
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});
-}
-
-/* ---------- Chat: poll every ~10 s, AJAX send, edit / delete own messages ---------- */
-function initChat() {
-    const chat = $('#chat');
-    const log = $('#chat-log');
-    const form = $('#chat-form');
-    if (!chat || !log || !form) return;
-
-    const urlFor = (tpl, id) => tpl.replace(/\/0(\/|$)/, `/${id}$1`);
-    let signature = '';
-    let busy = false;
-
-    const render = (messages) => {
-        const sig = JSON.stringify(messages.map((m) => [m.id, m.html, m.edited]));
-        if (sig === signature) return;
-        const stick = log.scrollTop + log.clientHeight >= log.scrollHeight - 40;
-        signature = sig;
-        /* Messenger-style bubbles: mine right (blue), others left (grey), consecutive
-           messages from one person grouped, day separators, time gaps > 15 min marked. */
-        const isGroup = chat.dataset.group === '1';
-        const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-        const nodes = [];
-        if (!messages.length) nodes.push(el('p', 'py-16 text-center text-sm text-slate-400', 'No messages yet. Say hello 👋'));
-        messages.forEach((m, i) => {
-            const prev = messages[i - 1];
-            const next = messages[i + 1];
-            if (!prev || prev.day !== m.day) nodes.push(el('p', 'my-4 text-center text-[0.7rem] font-semibold uppercase tracking-wide text-slate-400', m.day));
-            else if (m.ts - prev.ts > 900) nodes.push(el('p', 'my-3 text-center text-[0.7rem] text-slate-400', m.clock));
-            const joinPrev = prev && prev.user_id === m.user_id && prev.day === m.day && m.ts - prev.ts <= 900;
-            const joinNext = next && next.user_id === m.user_id && next.day === m.day && next.ts - m.ts <= 900;
-
-            const row = el('div', `group flex items-end gap-2 ${m.mine ? 'justify-end' : ''} ${joinPrev ? 'mt-0.5' : 'mt-3'}`);
-            row.dataset.message = m.id;
-
-            if (!m.mine) {
-                const av = el('span', `grid size-7 shrink-0 place-items-center rounded-full bg-slate-700 text-[0.6rem] font-semibold text-white ${joinNext ? 'invisible' : ''}`, m.initials);
-                av.title = m.author;
-                row.append(av);
-            }
-            const col = el('div', `flex max-w-[78%] flex-col ${m.mine ? 'items-end' : 'items-start'}`);
-            if (!m.mine && isGroup && !joinPrev) col.append(el('span', 'mb-0.5 ml-3 text-[0.7rem] text-slate-500', m.author));
-
-            const r = m.mine
-                ? `rounded-[1.15rem] ${joinPrev ? 'rounded-tr-md' : ''} ${joinNext ? 'rounded-br-md' : ''}`
-                : `rounded-[1.15rem] ${joinPrev ? 'rounded-tl-md' : ''} ${joinNext ? 'rounded-bl-md' : ''}`;
-            if (m.body) {
-                const b = el('div', `${r} whitespace-pre-line break-words px-3.5 py-2 text-[0.94rem] leading-snug ${m.mine ? 'bg-sky-600 text-white [&_.mention]:text-white [&_.mention]:underline' : 'bg-slate-100 text-slate-900'}`);
-                b.innerHTML = m.html; // server-escaped, mentions highlighted
-                b.title = `${m.clock}${m.edited ? ' · edited' : ''}`;
-                col.append(b);
-            }
-            if (m.attachment) {
-                const a = el('a', m.attachment.image ? 'mt-0.5 block overflow-hidden rounded-2xl ring-1 ring-slate-200' : `mt-0.5 inline-flex items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-medium ${m.mine ? 'bg-sky-50 text-sky-800' : 'bg-slate-100 text-slate-800'}`);
-                a.href = m.attachment.url;
-                if (m.attachment.image) { const img = el('img', 'max-h-64 max-w-full object-cover'); img.src = m.attachment.url; img.alt = m.attachment.name; img.loading = 'lazy'; a.append(img); }
-                else a.textContent = `📎 ${m.attachment.name}`;
-                col.append(a);
-            }
-            if (m.edited) col.append(el('span', 'mx-3 mt-0.5 text-[0.65rem] text-slate-400', 'Edited'));
-
-            if (m.mine) {
-                const actions = el('div', 'mb-1 flex shrink-0 gap-0.5 opacity-0 transition group-hover:opacity-100 focus-within:opacity-100');
-                for (const [label, act, icon] of [['Edit', 'edit', '✎'], ['Delete', 'delete', '🗑']]) {
-                    const btn = el('button', 'grid size-7 place-items-center rounded-full text-xs text-slate-500 hover:bg-slate-100', icon);
-                    btn.type = 'button';
-                    btn.title = label;
-                    btn.setAttribute('aria-label', `${label} message`);
-                    btn.dataset.act = act;
-                    btn.dataset.id = m.id;
-                    btn.dataset.body = m.body ?? '';
-                    actions.append(btn);
-                }
-                row.append(actions);
-            }
-            row.append(col);
-            nodes.push(row);
-        });
-        log.replaceChildren(...nodes);
-        if (stick) log.scrollTop = log.scrollHeight;
-    };
-
-    const poll = async () => {
-        if (busy || document.hidden) return;
-        try {
-            const data = await api(chat.dataset.poll);
-            render(data.messages);
-        } catch {
-            /* offline or session ended: try again next tick */
-        }
-    };
-
-    log.scrollTop = log.scrollHeight;
-    poll();
-    setInterval(poll, 10000);
-    document.addEventListener('visibilitychange', () => !document.hidden && poll());
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        busy = true;
-        try {
-            await api(chat.dataset.send, { method: 'POST', form: new FormData(form) });
-            form.reset();
-        } catch {
-            alert('The message could not be sent. Write something or attach a file under 10 MB.');
-        } finally {
-            busy = false;
-            signature = '';
-            await poll();
-            log.scrollTop = log.scrollHeight;
-        }
-    });
-
-    log.addEventListener('click', async (e) => {
-        const btn = e.target.closest('button[data-act]');
-        if (!btn) return;
-        const url = urlFor(btn.dataset.act === 'edit' ? chat.dataset.edit : chat.dataset.delete, btn.dataset.id);
-        try {
-            if (btn.dataset.act === 'edit') {
-                const body = prompt('Edit your message', btn.dataset.body);
-                if (body === null || body.trim() === '') return;
-                await api(url, { method: 'PUT', json: { body } });
-            } else {
-                if (!confirm('Delete this message?')) return;
-                await api(url, { method: 'DELETE' });
-            }
-            signature = '';
-            poll();
-        } catch {
-            alert('That did not work.');
-        }
-    });
-
-    /* Enter sends, Shift+Enter = new line (unless the @-mention list is open) */
-    const box = $('textarea[name="body"]', form);
-    box?.addEventListener('keydown', (e) => {
-        if (e.key !== 'Enter' || e.shiftKey || e.isComposing || e.defaultPrevented) return;
-        if ($('[data-mention-menu]:not(.hidden)')) return;
-        e.preventDefault();
-        if (box.value.trim() || $('[data-file-input]', form)?.files.length) form.requestSubmit();
-    });
-    const grow = () => { if (!box) return; box.style.height = 'auto'; box.style.height = `${Math.min(box.scrollHeight, 160)}px`; };
-    box?.addEventListener('input', grow);
-    form.addEventListener('reset', () => setTimeout(() => { grow(); fileChip(); }));
-
-    const file = $('[data-file-input]', form);
-    const chip = $('[data-file-chip]', form);
-    const fileChip = () => {
-        if (!chip) return;
-        const f = file?.files[0];
-        chip.classList.toggle('hidden', !f);
-        chip.classList.toggle('flex', !!f);
-        if (f) $('[data-file-name]', chip).textContent = `📎 ${f.name}`;
-    };
-    file?.addEventListener('change', fileChip);
-    $('[data-file-clear]', form)?.addEventListener('click', () => { file.value = ''; fileChip(); });
 }
 
 /* ---------- EON-style floating Messaging panel (every admin page) ---------- */
@@ -221,7 +72,9 @@ function initWidget() {
             feed.people.filter((p) => (!q || p.name.toLowerCase().includes(q)) && (tab === 'all' || (tab === 'online') === p.online)).forEach((p) => out.push(row({
                 attrs: `data-open-user="${p.user_id}"`, name: p.name, unread: p.unread,
                 sub: p.preview || (p.online ? 'Active now' : (p.seen ? `Last active ${p.seen}` : p.title)),
-                avatar: `<span class="grid size-9 place-items-center rounded-full bg-slate-700 text-[11px] font-semibold text-white">${esc(p.initials)}</span>`,
+                avatar: p.photo
+                    ? `<img src="${esc(p.photo)}" alt="" class="size-9 rounded-full object-cover">`
+                    : `<span class="grid size-9 place-items-center rounded-full bg-slate-700 text-[11px] font-semibold text-white">${esc(p.initials)}</span>`,
                 dot: `<span class="absolute -bottom-0.5 -right-0.5 size-3 rounded-full ring-2 ring-white ${p.online ? 'bg-emerald-500' : 'bg-slate-300'}"></span>`,
             })));
         }
@@ -318,24 +171,6 @@ function initMessenger() {
         const q = people.value.trim().toLowerCase();
         $$('[data-person]').forEach((li) => li.classList.toggle('hidden', !!q && !li.dataset.name.includes(q)));
     });
-
-    const search = $('[data-chat-search]');
-    if (!search) return;
-    let tab = 'all';
-    const apply = () => {
-        const q = search.value.trim().toLowerCase();
-        $$('[data-chat-item]').forEach((li) => {
-            const ok = (!q || li.dataset.name.includes(q))
-                && (tab === 'all' || (tab === 'unread' && li.dataset.unread !== '0') || li.dataset.kind === tab);
-            li.classList.toggle('hidden', !ok);
-        });
-    };
-    search.addEventListener('input', apply);
-    $$('[data-chat-tab]').forEach((b) => b.addEventListener('click', () => {
-        tab = b.dataset.chatTab;
-        $$('[data-chat-tab]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-        apply();
-    }));
 }
 
 function initDirectPicker() {
@@ -880,8 +715,8 @@ function initInstall() {
     window.addEventListener('appinstalled', () => (btn.hidden = true));
 }
 
-initChat();
 initMessenger();
+initChat(api, initChatList(api));
 initWidget();
 initInstall();
 initReorder();
