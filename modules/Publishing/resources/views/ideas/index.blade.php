@@ -28,15 +28,15 @@
                     <div class="filter-chips">
                         @foreach($stageChips as $chip)
                             <label class="fchip">
-                                <input type="radio" name="stage" value="{{ $chip['value'] }}" @checked($filters['stage'] === $chip['value']) data-autosubmit>
+                                <input type="radio" name="stage" value="{{ $chip['value'] }}" @checked($filters['stage'] === $chip['value']) data-autosubmit="pointer">
                                 <span>@if($chip['stage'])<x-ui.px-strip :stage="$chip['stage']" />@endif{{ $chip['label'] }}</span>
                             </label>
                         @endforeach
                     </div>
                 </fieldset>
                 <div class="filter-row">
-                    <x-form.select class="filter-field" name="sector" :label="__($t.'sector')" :options="$sectorOptions" :placeholder="__($t.'all')" :value="$filters['sector']" data-autosubmit />
-                    <x-form.select class="filter-field" name="sdg" :label="__($t.'sdg')" :options="$sdgOptions" :placeholder="__($t.'all')" :value="$filters['sdg'] ?: ''" data-autosubmit />
+                    <x-form.select class="filter-field" name="sector" :label="__($t.'sector')" :options="$sectorOptions" :placeholder="__($t.'all')" :value="$filters['sector']" data-autosubmit="pointer" />
+                    <x-form.select class="filter-field" name="sdg" :label="__($t.'sdg')" :options="$sdgOptions" :placeholder="__($t.'all')" :value="$filters['sdg'] ?: ''" data-autosubmit="pointer" />
                     <div class="flex flex-wrap items-center gap-3">
                         <x-ui.button variant="secondary" size="sm">{{ __($t.'apply') }}</x-ui.button>
                         @if($filtered)

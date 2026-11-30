@@ -43,6 +43,12 @@ function initMobileNav() {
             toggle.focus();
         }
     });
+    // Tabbing out of the header closes the menu, so focus never lands on a link hidden behind it.
+    toggle.closest('[data-site-header]')?.addEventListener('focusout', (e) => {
+        if (toggle.getAttribute('aria-expanded') === 'true' && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) {
+            setOpen(false);
+        }
+    });
     window.matchMedia('(min-width: 80rem)').addEventListener('change', (e) => e.matches && setOpen(false));
 }
 
@@ -224,9 +230,19 @@ function initConfirm() {
     );
 }
 
-/* ---------- Auto-submit filters: <select data-autosubmit> ---------- */
+/* ---------- Auto-submit filters: <select data-autosubmit> ----------
+   data-autosubmit="pointer" (forms that also have an Apply button): mouse and touch submit at once.
+   Arrow keys step through every option, so keyboard users choose first, then press Apply or Enter. */
 function initAutoSubmit() {
-    $$('[data-autosubmit]').forEach((el) => el.addEventListener('change', () => el.form?.requestSubmit()));
+    const fields = $$('[data-autosubmit]');
+    if (!fields.length) return;
+    let keyboard = false;
+    document.addEventListener('keydown', () => { keyboard = true; }, true);
+    document.addEventListener('pointerdown', () => { keyboard = false; }, true);
+    fields.forEach((el) => el.addEventListener('change', () => {
+        if (el.dataset.autosubmit === 'pointer' && keyboard) return;
+        el.form?.requestSubmit();
+    }));
 }
 
 /* ---------- Copy to clipboard: <button data-copy="text"> ---------- */
