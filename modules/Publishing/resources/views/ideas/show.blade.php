@@ -65,9 +65,9 @@
                 @if($sdgTags->isNotEmpty())
                     <section aria-labelledby="sec-sdg">
                         <h2 id="sec-sdg" class="micro">{{ __($t.'sdgs') }}</h2>
-                        <ul class="mt-3 flex flex-wrap gap-2" role="list">
+                        <ul class="mt-3 flex flex-wrap gap-x-5 gap-y-2" role="list">
                             @foreach($sdgTags as $n)
-                                <li><x-ui.chip tone="ink">SDG {{ $n }} · {{ config("core.taxonomy.sdgs.$n.$loc") ?? config("core.taxonomy.sdgs.$n.en") }}</x-ui.chip></li>
+                                <li class="flex items-center gap-2 text-small"><span class="sdg" lang="en"><i aria-hidden="true"></i>SDG {{ $n }}</span><span class="text-[var(--heading)]">{{ config("core.taxonomy.sdgs.$n.$loc") ?? config("core.taxonomy.sdgs.$n.en") }}</span></li>
                             @endforeach
                         </ul>
                     </section>
