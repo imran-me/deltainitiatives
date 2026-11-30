@@ -217,6 +217,10 @@
     h1 { font-size: var(--text-h1); line-height: 1.05; font-weight: 800; letter-spacing: -0.02em; }
     h2 { font-size: var(--text-h2); line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; }
     h3 { font-size: var(--text-h3); line-height: 1.25; font-weight: 700; }
+    /* Admin: a heading without its own text-* class is normal text size, never the big public size. */
+    [data-admin] :where(h1, h2, h3, h4) { font-size: 1rem; line-height: 1.5; }
+    /* Admin menu: slim scrollbar on the navy, no white track. */
+    [data-admin-nav] { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.28) transparent; }
 
     a { color: inherit; }
 
@@ -256,6 +260,15 @@
 }
 
 @layer components {
+    /* Error pages (404, 500) */
+    .phead.nf { padding-block: clamp(4rem, 12vh, 9rem); }
+    .phead.nf .phead-in > div > * + * { margin-top: 1.25rem; }
+    .phead.nf h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3.25rem); max-width: 18ch; }
+    .phead.nf .phead-btns, .phead.nf .btns { margin-top: 2rem; }
+    .phead.nf .err-search { display: flex; flex-wrap: wrap; gap: 0.75rem; max-width: 36rem; }
+    .phead.nf .err-search input { flex: 1 1 14rem; min-width: 0; }
+    .phead.nf .nf-links { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+    .phead.nf .nf-links a { display: inline-flex; align-items: center; min-height: 2.75rem; text-decoration: underline; text-underline-offset: 4px; }
     /* Layout */
     .container-delta,
     .wrap {

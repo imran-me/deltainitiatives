@@ -20,7 +20,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/workspace.js'])
 </head>
-<body class="h-full text-navy-900">
+<body data-admin class="h-full text-navy-900">
     <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold">Skip to content</a>
 
     {{-- Mobile backdrop --}}
@@ -43,7 +43,7 @@
                 <input id="admin-search" name="q" type="search" minlength="2" placeholder="Search…" class="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-white placeholder-white/40 outline-none focus:bg-white/15">
             </form>
         @endif
-        <nav class="flex-1 overflow-y-auto px-3 py-5">
+        <nav data-admin-nav class="flex-1 overflow-y-auto overscroll-contain px-3 py-5">
             @foreach($groups as $group => $items)
                 <div class="mb-6">
                     <p class="px-3 text-[0.68rem] font-semibold tracking-[0.18em] text-white/40 uppercase">{{ $group }}</p>
@@ -78,6 +78,7 @@
                 </div>
             </div>
             <a href="{{ route('admin.notifications.index') }}" class="mt-3 flex items-center justify-between rounded-lg px-3 py-2 text-xs text-white/70 ring-1 ring-white/15 hover:bg-white/5 hover:text-white"><span class="inline-flex items-center gap-1.5"><x-icon name="bell" class="size-3.5" /> Notifications</span>@if($unreadNotifications)<span class="rounded-full bg-river-500 px-2 py-0.5 text-[0.68rem] font-semibold text-navy-950 tabular-nums">{{ $unreadNotifications }}</span>@endif</a>
+            <button type="button" data-install hidden class="mt-2 w-full rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/15">Install app</button>
             <div class="mt-2 grid grid-cols-2 gap-2">
                 <a href="{{ route('admin.profile.edit') }}" class="inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs text-white/70 ring-1 ring-white/15 hover:bg-white/5 hover:text-white"><x-icon name="user" class="size-3.5" /> Profile</a>
                 <form method="POST" action="{{ route('admin.logout') }}">
@@ -87,6 +88,19 @@
             </div>
         </div>
     </aside>
+    {{-- Keep the menu where it was, before first paint, once the whole sidebar (footer too) has its real height; move it only if the active item is out of view. --}}
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+        (function () {
+            var nav = document.querySelector('[data-admin-nav]'), key = 'admin-nav-scroll';
+            try { nav.scrollTop = Number(sessionStorage.getItem(key)) || 0; } catch (e) {}
+            var active = nav.querySelector('[aria-current="page"]');
+            if (active) {
+                var a = active.getBoundingClientRect(), n = nav.getBoundingClientRect();
+                if (a.top < n.top + 8 || a.bottom > n.bottom - 8) nav.scrollTop += a.top - n.top - (nav.clientHeight - a.height) / 2;
+            }
+            window.addEventListener('pagehide', function () { try { sessionStorage.setItem(key, nav.scrollTop); } catch (e) {} });
+        })();
+    </script>
 
     <div class="lg:pl-72">
         {{-- Mobile top bar --}}
@@ -98,7 +112,7 @@
             <a href="{{ route('admin.notifications.index') }}" class="relative" aria-label="Notifications"><x-icon name="bell" class="size-6 text-navy-700" />@if($unreadNotifications)<span class="absolute -top-1 -right-1 rounded-full bg-river-500 px-1.5 text-[0.6rem] font-semibold text-navy-950">{{ $unreadNotifications }}</span>@endif</a>
         </div>
 
-        <main id="admin-main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 pb-24 outline-none sm:px-6 lg:px-10 lg:py-10 lg:pb-10">
+        <main id="admin-main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 pb-24 outline-none sm:px-6 lg:px-10 lg:py-10 lg:pb-28">
             <x-flash class="mb-6" />
             {{ $slot }}
         </main>
@@ -120,7 +134,7 @@
             @endif
         @endforeach
     </nav>
-    <button type="button" data-install hidden class="fixed left-4 bottom-20 z-30 rounded-full bg-navy-900 px-4 py-2 text-xs font-semibold text-white shadow-lg lg:bottom-6 lg:left-[19rem]">Install app</button>
+    
 
     {{-- EON-style floating Messaging panel (every admin page) --}}
     @if(auth()->user()?->can('messages.use') && ! request()->routeIs('admin.messages.*'))
