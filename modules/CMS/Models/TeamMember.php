@@ -15,7 +15,7 @@ class TeamMember extends Model
 
     public const GROUPS = ['team' => 'Team', 'advisor' => 'Advisory Board'];
 
-    protected $fillable = ['name', 'role', 'group', 'bio', 'photo_path', 'name_bn', 'role_bn', 'bio_bn', 'linkedin_url', 'sort_order', 'is_published', 'is_demo'];
+    protected $fillable = ['name', 'role', 'group', 'bio', 'photo_path', 'name_bn', 'role_bn', 'bio_bn', 'linkedin_url', 'github_url', 'facebook_url', 'sort_order', 'is_published', 'is_demo'];
 
     protected static function booted(): void
     {

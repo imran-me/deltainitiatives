@@ -137,8 +137,13 @@
                         <div class="p-6">
                             <h3 class="text-h3"><span class="person-name">{{ $nameOf($member) }}</span></h3>
                             @if($roleOf($member))<p class="mt-1 text-[var(--muted)]">{{ $roleOf($member) }}</p>@endif
-                            @if(filled($member->linkedin_url ?? null))
-                                <a class="link mt-1 inline-flex min-h-11 items-center text-small" href="{{ $member->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                            @php($links = array_filter(['LinkedIn' => $member->linkedin_url ?? null, 'GitHub' => $member->github_url ?? null, 'Facebook' => $member->facebook_url ?? null]))
+                            @if($links)
+                                <div class="mt-1 flex flex-wrap gap-4">
+                                    @foreach($links as $label => $href)
+                                        <a class="link inline-flex min-h-11 items-center text-small" href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
+                                    @endforeach
+                                </div>
                             @endif
                         </div>
                     </li>

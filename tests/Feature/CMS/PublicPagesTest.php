@@ -39,7 +39,7 @@ class PublicPagesTest extends TestCase
             ->assertSee('Δ means change')
             ->assertSee('Four arms, one aim')
             ->assertSee('The rules we keep')
-            ->assertSee('Who leads Delta')
+            ->assertSee('The people behind Delta')
             ->assertSee('The credit stays with the person who had the idea');
     }
 

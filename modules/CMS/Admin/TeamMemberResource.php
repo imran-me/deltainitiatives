@@ -37,6 +37,8 @@ class TeamMemberResource extends Resource
             Field::text('role')->label('Role / title')->required()->half()->onIndex(),
             Field::select('group')->options(TeamMember::GROUPS)->required()->default('team')->half()->onIndex(),
             Field::url('linkedin_url')->label('LinkedIn URL')->half(),
+            Field::url('github_url')->label('GitHub URL')->half(),
+            Field::url('facebook_url')->label('Facebook URL')->half(),
             Field::textarea('bio')->label('Bio (English)')->rows(3)->maxLength(600)->help('One or two sentences.'),
             Field::text('name_bn')->label('Name (বাংলা)')->half(),
             Field::text('role_bn')->label('Role / title (বাংলা)')->half(),

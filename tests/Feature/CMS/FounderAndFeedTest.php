@@ -17,7 +17,7 @@ class FounderAndFeedTest extends TestCase
         $this->get('/about')->assertSee('linkedin.com/in/msgimran', false)->assertSee('>Founder · Delta Initiatives', false)->assertDontSee('Co-founder · Delta Initiatives');
         // /bn/about is the full Bangla About page, paired with /about by hreflang.
         $this->get('/bn/about')->assertOk()->assertSee('lang="bn"', false)->assertSee('hreflang="en"', false)
-            ->assertSee('চমকের সমস্যা')->assertSee('যিনি নেতৃত্বে')->assertDontSee('শীঘ্রই')
+            ->assertSee('চমকের সমস্যা')->assertSee('যাঁরা ডেল্টা চালান')->assertDontSee('শীঘ্রই')
             // Round 23: founder name, role and label in Bangla (name_bn/role_bn set by migration).
             ->assertSee('মো. ইমরান হোসেন')->assertDontSee('সহ-প্রতিষ্ঠাতা')->assertSee('প্রতিষ্ঠাতা · ডেল্টা ইনিশিয়েটিভস');
         $this->get('/about')->assertSee('hreflang="bn"', false);
@@ -36,6 +36,19 @@ class FounderAndFeedTest extends TestCase
 
         $this->get('/about')->assertOk()->assertSee('Test Cofounder')
             ->assertSee('>Founder · Delta Initiatives', false)->assertDontSee('Co-founder · Delta Initiatives');
+    }
+
+    public function test_the_co_founder_card_shows_photo_role_and_links(): void
+    {
+        foreach (['/about', '/bn/about'] as $url) {
+            $this->get($url)->assertOk()->assertSee('Moriom Binte Habib')->assertSee('Co-founder (Media &amp; Public Affairs)', false)
+                ->assertSee('images/people/moriom-binte-habib.webp', false)
+                ->assertSee('linkedin.com/in/moriom-binte-habib-265566452', false)
+                ->assertSee('github.com/moriombintehabib774', false)
+                ->assertSee('facebook.com/share/1BmZMEhMBw/', false)
+                ->assertDontSee('mailto:moriom', false);
+        }
+        $this->assertFileExists(public_path('images/people/moriom-binte-habib.webp'));
     }
 
     public function test_layouts_bust_the_favicon_cache(): void
