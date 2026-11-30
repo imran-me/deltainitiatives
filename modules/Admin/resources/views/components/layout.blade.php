@@ -71,7 +71,7 @@
 
         <div class="shrink-0 border-t border-white/10 p-4">
             <div class="flex items-center gap-3">
-                <x-avatar :name="$user->name" size="size-9" class="rounded-xl text-xs" />
+                <x-avatar :name="$user->name" :src="$user->photoUrl()" size="size-9" class="rounded-xl text-xs" />
                 <div class="min-w-0 flex-1">
                     <p class="truncate text-sm font-medium">{{ $user->name }}</p>
                     <p class="truncate text-xs text-white/50">{{ $user->roleLabel() }}</p>
@@ -113,7 +113,7 @@
         </div>
 
         <main id="admin-main" tabindex="-1" class="mx-auto max-w-7xl px-4 py-8 pb-24 outline-none sm:px-6 lg:px-10 lg:py-10 lg:pb-28">
-            <x-flash class="mb-6" />
+            <x-flash @class(['mb-6' => ! request()->routeIs('admin.messages.*'), 'fixed inset-x-4 top-20 z-50 mx-auto max-w-md shadow-lg lg:top-4' => request()->routeIs('admin.messages.*')]) />
             {{ $slot }}
         </main>
     </div>
