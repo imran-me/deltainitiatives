@@ -107,7 +107,9 @@ export function initChat(api, refreshList) {
     let messages = [];
     let signature = '';
     let first = true;
-    let sending = false;
+    let saving = false;
+    let pending = []; // shown as "Sending…" until the server has them
+    let outbox = Promise.resolve(); // one at a time, in the order they were sent
     let editing = null;
     let polling = null;
 
@@ -212,6 +214,18 @@ export function initChat(api, refreshList) {
         return row;
     };
 
+    const drawPending = () => {
+        $$('[data-pending]', log).forEach((n) => n.remove());
+        pending.forEach((job) => {
+            const row = el('div', 'mt-1 flex flex-col items-end');
+            row.dataset.pending = '';
+            if (job.text) row.append(el('div', 'max-w-[78%] whitespace-pre-line rounded-[1.15rem] bg-sky-700 px-3.5 py-2 text-[0.95rem] leading-snug text-white [overflow-wrap:anywhere]', plain({ body: job.text })));
+            if (job.file) row.append(el('div', 'mt-0.5 max-w-[78%] truncate rounded-2xl bg-slate-100 px-3.5 py-2 text-sm text-slate-900', `📎 ${job.file.name}`));
+            row.append(el('span', 'mx-2 mt-0.5 text-xs text-slate-600', 'Sending…'));
+            log.append(row);
+        });
+    };
+
     const render = (data) => {
         const sig = JSON.stringify([data.messages.map((m) => [m.id, m.html, m.edited, m.pinned, m.reactions, m.reply, m.photo, m.day]), data.reads, data.audience]);
         if (sig === signature) return;
@@ -233,6 +247,7 @@ export function initChat(api, refreshList) {
 
         const top = log.scrollTop;
         log.replaceChildren(...nodes);
+        drawPending();
         if (stick) {
             $$('img', log).forEach((img) => !img.complete && (img.dataset.stick = '1'));
             toBottom();
@@ -527,37 +542,76 @@ export function initChat(api, refreshList) {
         attach([...e.dataTransfer.files]);
     });
 
-    /* ---------- Sending ---------- */
-    form.addEventListener('submit', async (e) => {
+    /* ---------- Sending: the box clears at once, messages go out in order, a failed one comes back ---------- */
+    const putBack = (job) => {
+        box.value = [job.text, box.value].filter(Boolean).join('\n');
+        if (job.file && !fileInput.files.length) {
+            const back = new DataTransfer();
+            back.items.add(job.file);
+            fileInput.files = back.files;
+            showFile();
+        }
+        if (job.reply && !replyId.value && !editing) {
+            replyId.value = job.reply.id;
+            setBar(job.reply.title, job.reply.text);
+        }
+        grow();
+    };
+    const deliver = async (job) => {
+        try {
+            await api(chat.dataset.send, { method: 'POST', form: job.body });
+        } catch (e) {
+            pending = pending.filter((x) => x !== job);
+            drawPending();
+            if (editing) editing.draft = [job.text, editing.draft].filter(Boolean).join('\n');
+            else putBack(job);
+            return toast(e.status === 403 || e.status === 404 ? 'You no longer have access to that.'
+                : e.message_text || 'The message could not be sent. It is back in the box, so you can try again.');
+        }
+        pending = pending.filter((x) => x !== job);
+        await poll(true);
+        drawPending();
+        refreshList();
+    };
+    const saveEdit = async (text) => {
+        if (saving) return;
+        saving = true;
+        sendBtn.disabled = true;
+        const { id } = editing;
+        if (await act(() => api(url(id), { method: 'PUT', json: { body: text } }), 'Your change could not be saved.')) {
+            if (editing?.id === id) cancelCompose();
+            refreshList();
+        }
+        saving = false;
+        sendBtn.disabled = false;
+        box.focus();
+    };
+
+    form.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = box.value.trim();
-        if (sending || (!text && (editing || !fileInput.files.length))) return;
-        sending = true;
-        sendBtn.disabled = true;
-        let ok;
         if (editing) {
-            const { id } = editing;
-            ok = await act(() => api(url(id), { method: 'PUT', json: { body: text } }), 'Your change could not be saved.');
-            if (ok) cancelCompose();
-        } else {
-            const body = new FormData(form);
-            const sent = box.value;
-            ok = await act(() => api(chat.dataset.send, { method: 'POST', form: body }), 'The message could not be sent. It is still here, so you can try again.');
-            if (ok) {
-                // Keep anything typed while it was sending.
-                box.value = box.value.startsWith(sent) ? box.value.slice(sent.length) : box.value;
-                fileInput.value = '';
-                showFile();
-                cancelCompose();
-                toBottom();
-            }
+            if (text) saveEdit(text);
+            return;
         }
-        sending = false;
-        sendBtn.disabled = false;
-        grow();
+        const file = fileInput.files[0] ?? null;
+        if (!text && !file) return;
+        const job = {
+            text, file, body: new FormData(form),
+            reply: replyId.value ? { id: replyId.value, title: $('[data-compose-title]', bar).textContent, text: $('[data-compose-text]', bar).textContent } : null,
+        };
+        box.value = '';
+        fileInput.value = '';
+        showFile();
+        cancelCompose();
+        pending.push(job);
+        drawPending();
+        toBottom();
         box.focus();
-        if (ok) refreshList();
+        outbox = outbox.then(() => deliver(job));
     });
+    // A message still on its way would be lost by closing the page.
+    addEventListener('beforeunload', (e) => pending.length && e.preventDefault());
     box.addEventListener('input', grow);
     box.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !bar.hidden) { e.preventDefault(); return cancelCompose(); }
