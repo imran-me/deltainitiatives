@@ -93,7 +93,7 @@ if (! function_exists('hreflang_alternates')) {
             'public-ideas.index' => 'bn.ideas.list', 'insights.index' => 'bn.insights',
             'partners' => 'bn.partners', 'ideas.create' => 'bn.ideas.create',
             'services.index' => 'bn.services.index', 'feed.index' => 'bn.feed.index',
-            'talent.index' => 'bn.talent.index', 'talent.join' => 'bn.talent.join',
+            'team.index' => 'bn.team.index', 'talent.index' => 'bn.talent.index', 'talent.join' => 'bn.talent.join',
         ];
         $current = Route::currentRouteName();
         if (! $current || ! request()->isMethod('GET')) {

@@ -333,6 +333,49 @@ function initPreselect() {
     });
 }
 
+/* ---------- Our Team: area filters + profile window (/our-team#name opens that profile) ---------- */
+function initTeam() {
+    const cards = $('[data-team-cards]');
+    if (!cards) return;
+
+    const bar = $('[data-team-filters]');
+    if (bar) {
+        bar.hidden = false;
+        const buttons = $$('[data-team-filter]', bar);
+        buttons.forEach((btn) => btn.addEventListener('click', () => {
+            buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+            $$('[data-team-group]', cards).forEach((li) => {
+                li.hidden = btn.dataset.teamFilter !== '' && li.dataset.teamGroup !== btn.dataset.teamFilter;
+            });
+        }));
+    }
+
+    const clearHash = () => history.replaceState(null, '', location.pathname + location.search);
+    const openFromHash = () => {
+        const slug = decodeURIComponent(location.hash.slice(1));
+        const target = $$('dialog[data-slug]').find((d) => d.dataset.slug === slug);
+        $$('dialog[data-slug][open]').forEach((d) => d !== target && d.close());
+        if (target && !target.open) target.showModal();
+    };
+
+    $$('[data-team-open]').forEach((link) => link.addEventListener('click', (e) => {
+        const dialog = document.getElementById(link.dataset.teamOpen);
+        if (!dialog?.showModal || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        history.replaceState(null, '', link.getAttribute('href'));
+        dialog.showModal();
+    }));
+    $$('dialog[data-slug]').forEach((dialog) => {
+        $('[data-team-close]', dialog)?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
+        dialog.addEventListener('close', () => {
+            if (decodeURIComponent(location.hash.slice(1)) === dialog.dataset.slug) clearHash();
+        });
+    });
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     initTheme();
@@ -351,4 +394,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initRubric();
     initFlash();
     initPreselect();
+    initTeam();
 });
