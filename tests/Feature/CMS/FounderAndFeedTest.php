@@ -14,17 +14,28 @@ class FounderAndFeedTest extends TestCase
         foreach (['/about'] as $url) {
             $this->get($url)->assertOk()->assertSee('Md Imran Hossain')->assertSee('images/people/md-imran-hossain.webp', false);
         }
-        $this->get('/about')->assertSee('linkedin.com/in/msgimran', false)->assertSee('Co-founder · Delta Initiatives')->assertDontSee('>Founder ·', false);
+        $this->get('/about')->assertSee('linkedin.com/in/msgimran', false)->assertSee('>Founder · Delta Initiatives', false)->assertDontSee('Co-founder · Delta Initiatives');
         // /bn/about is the full Bangla About page, paired with /about by hreflang.
         $this->get('/bn/about')->assertOk()->assertSee('lang="bn"', false)->assertSee('hreflang="en"', false)
             ->assertSee('চমকের সমস্যা')->assertSee('যিনি নেতৃত্বে')->assertDontSee('শীঘ্রই')
             // Round 23: founder name, role and label in Bangla (name_bn/role_bn set by migration).
-            ->assertSee('মো. ইমরান হোসেন')->assertSee('সহ-প্রতিষ্ঠাতা · ডেল্টা ইনিশিয়েটিভস');
+            ->assertSee('মো. ইমরান হোসেন')->assertDontSee('সহ-প্রতিষ্ঠাতা')->assertSee('প্রতিষ্ঠাতা · ডেল্টা ইনিশিয়েটিভস');
         $this->get('/about')->assertSee('hreflang="bn"', false);
         // The people pages moved into the About team section.
         foreach (['/people' => '/about#team', '/bn/people' => '/bn/about#team', '/people/md-imran-hossain' => '/about#team'] as $old => $new) {
             $this->get($old)->assertStatus(301)->assertRedirect($new);
         }
+    }
+
+    public function test_the_founder_keeps_the_main_card_when_a_co_founder_is_listed_first(): void
+    {
+        \Illuminate\Support\Facades\DB::table('team_members')->insert([
+            'name' => 'Test Cofounder', 'role' => 'Co-founder', 'group' => 'team', 'sort_order' => -1,
+            'is_published' => true, 'is_demo' => false, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->get('/about')->assertOk()->assertSee('Test Cofounder')
+            ->assertSee('>Founder · Delta Initiatives', false)->assertDontSee('Co-founder · Delta Initiatives');
     }
 
     public function test_layouts_bust_the_favicon_cache(): void
