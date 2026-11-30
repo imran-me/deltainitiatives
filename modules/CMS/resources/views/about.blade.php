@@ -93,12 +93,14 @@
         @php
             $members = $people->isNotEmpty() ? $people : collect([(object) [
                 'name' => 'Md Imran Hossain', 'name_bn' => 'মো. ইমরান হোসেন', 'role' => 'Founder', 'role_bn' => 'প্রতিষ্ঠাতা',
-                'photo' => asset('images/people/md-imran-hossain.webp'), 'linkedin_url' => 'https://www.linkedin.com/in/msgimran/',
+                'photo' => asset('images/people/md-imran-hossain.webp'), 'linkedin_url' => 'https://www.linkedin.com/in/imranactually/',
+                'github_url' => 'https://github.com/imran-me/', 'facebook_url' => 'https://www.facebook.com/imranactually',
             ]]);
         @endphp
         @php
             $photoOf = fn ($m) => $m->photo ?? (method_exists($m, 'photoUrl') ? $m->photoUrl() : null);
             $nameOf = fn ($m) => (($bn ? ($m->name_bn ?? null) : null) ?: $m->name);
+            $linksOf = fn ($m) => array_filter(['LinkedIn' => $m->linkedin_url ?? null, 'GitHub' => $m->github_url ?? null, 'Facebook' => $m->facebook_url ?? null]);
             $roleOf = fn ($m) => (($bn ? ($m->role_bn ?? null) : null) ?: ($m->role ?? null));
             $founder = $members->first(fn ($m) => strtolower(trim((string) ($m->role ?? ''))) === 'founder')
                 ?? $members->first(fn ($m) => str_contains(strtolower((string) ($m->role ?? '')), 'founder')) ?? $members->first();
@@ -115,8 +117,12 @@
                     <p class="text-h2 leading-tight text-[var(--heading)]"><span class="person-name">{{ $nameOf($founder) }}</span></p>
                     <p class="micro mt-2.5">{{ $roleOf($founder) ?: ($bn ? 'প্রতিষ্ঠাতা' : 'Founder') }} · {{ $bn ? 'ডেল্টা ইনিশিয়েটিভস' : 'Delta Initiatives' }}</p>
                     <p class="mt-6 max-w-[44ch] text-lg text-[var(--text)]">{{ $bn ? 'যে আইডিয়া শুধু শুনতে চমকপ্রদ নয়, বরং বাস্তব সমস্যার সমাধান করে, সেগুলোর পাশে দাঁড়াতে ডেল্টা শুরু করেছেন।' : 'Started Delta to back ideas that solve real problems, not the ones that only sound impressive.' }}</p>
-                    @if(filled($founder->linkedin_url ?? null))
-                        <a class="link mt-2 inline-flex min-h-11 items-center text-small" href="{{ $founder->linkedin_url }}" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+                    @if($linksOf($founder))
+                        <div class="mt-2 flex flex-wrap gap-4">
+                            @foreach($linksOf($founder) as $label => $href)
+                                <a class="link inline-flex min-h-11 items-center text-small" href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
+                            @endforeach
+                        </div>
                     @endif
                 </div>
             </div>
@@ -137,10 +143,9 @@
                         <div class="p-6">
                             <h3 class="text-h3"><span class="person-name">{{ $nameOf($member) }}</span></h3>
                             @if($roleOf($member))<p class="mt-1 text-[var(--muted)]">{{ $roleOf($member) }}</p>@endif
-                            @php($links = array_filter(['LinkedIn' => $member->linkedin_url ?? null, 'GitHub' => $member->github_url ?? null, 'Facebook' => $member->facebook_url ?? null]))
-                            @if($links)
+                            @if($linksOf($member))
                                 <div class="mt-1 flex flex-wrap gap-4">
-                                    @foreach($links as $label => $href)
+                                    @foreach($linksOf($member) as $label => $href)
                                         <a class="link inline-flex min-h-11 items-center text-small" href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
                                     @endforeach
                                 </div>

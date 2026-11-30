@@ -14,7 +14,8 @@ class FounderAndFeedTest extends TestCase
         foreach (['/about'] as $url) {
             $this->get($url)->assertOk()->assertSee('Md Imran Hossain')->assertSee('images/people/md-imran-hossain.webp', false);
         }
-        $this->get('/about')->assertSee('linkedin.com/in/msgimran', false)->assertSee('>Founder · Delta Initiatives', false)->assertDontSee('Co-founder · Delta Initiatives');
+        $this->get('/about')->assertSee('linkedin.com/in/imranactually', false)->assertDontSee('msgimran', false)
+            ->assertSee('facebook.com/imranactually', false)->assertSee('href="https://github.com/imran-me/"', false)->assertSee('>Founder · Delta Initiatives', false)->assertDontSee('Co-founder · Delta Initiatives');
         // /bn/about is the full Bangla About page, paired with /about by hreflang.
         $this->get('/bn/about')->assertOk()->assertSee('lang="bn"', false)->assertSee('hreflang="en"', false)
             ->assertSee('চমকের সমস্যা')->assertSee('যাঁরা ডেল্টা চালান')->assertDontSee('শীঘ্রই')
