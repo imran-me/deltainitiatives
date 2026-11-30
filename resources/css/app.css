@@ -159,6 +159,7 @@
     --px-off: var(--color-ink-400);
     --px-done: var(--color-green-600);
     --hollow-fill: var(--bg);
+    --proof-label: var(--color-green-700);
 }
 @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) {
@@ -166,6 +167,7 @@
         --px-off: rgb(220 232 247 / 0.6);
         --px-done: var(--color-green-400);
         --hollow-fill: var(--color-night);
+        --proof-label: var(--color-night-text);
     }
 }
 :root[data-theme='dark'] {
@@ -173,6 +175,7 @@
     --px-off: rgb(220 232 247 / 0.6);
     --px-done: var(--color-green-400);
     --hollow-fill: var(--color-night);
+    --proof-label: var(--color-night-text);
 }
 
 @layer base {

@@ -23,7 +23,7 @@
             <p class="mt-5 text-[var(--muted)]">{{ $bn ? 'দারুণ শিরোনাম। বাজার নেই।' : 'Great headline. No market.' }}</p>
         </div>
         <div class="rounded-card border border-[var(--border)] border-l-[3px] border-l-green-600 bg-[var(--surface)] p-6 shadow-rest md:p-8">
-            <p class="micro text-green-700 dark:text-green-400">{{ $bn ? 'কাজ করে' : 'Works' }}</p>
+            <p class="micro text-[var(--proof-label)]">{{ $bn ? 'কাজ করে' : 'Works' }}</p>
             <p class="mt-4 text-h3">{{ $bn ? 'ঢাকার ট্রাফিকের জন্য এআই ক্যামেরা।' : 'AI cameras for Dhaka traffic.' }}</p>
             <dl class="mt-5 space-y-2 text-small">
                 <div class="flex gap-2"><dt class="text-[var(--muted)]">{{ $whoPays }}</dt><dd class="font-semibold text-[var(--heading)]">{{ $bn ? 'নগর কর্তৃপক্ষ' : 'The city' }}</dd></div>
