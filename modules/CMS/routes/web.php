@@ -8,6 +8,7 @@ use Modules\CMS\Http\Controllers\PageController;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/about', [PageController::class, 'about'])->name('about');
+Route::get('/our-team', [PageController::class, 'team'])->name('team.index');
 Route::view('/about/idea-ownership', 'cms::about-idea-ownership')->name('about.idea-ownership');
 // /what-we-do and /careers: 301s live in routes/web.php (WP7).
 Route::permanentRedirect('/eon', '/impact/eon')->name('eon');
@@ -17,6 +18,7 @@ Route::permanentRedirect('/initiators', '/submit-an-idea#recognition')->name('in
 Route::prefix('bn')->middleware('locale:bn')->as('bn.')->group(function () {
     Route::get('/', [BanglaController::class, 'home'])->name('home');
     Route::get('/about', [BanglaController::class, 'about'])->name('about');
+    Route::get('/our-team', [PageController::class, 'team'])->name('team.index');
     Route::get('/ideas', [\Modules\Publishing\Http\Controllers\PublicIdeaController::class, 'index'])->name('ideas.list');
     Route::get('/insights', [BanglaController::class, 'insights'])->name('insights');
     Route::get('/people', [BanglaController::class, 'people'])->name('people');

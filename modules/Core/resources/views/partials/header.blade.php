@@ -28,6 +28,7 @@
         [$link(['services.index'], '/services'), $bn ? 'সেবা' : 'Services', 'services.*|bn.services.*'],
         [$bn ? $link(['bn.feed.index'], '/bn/feed') : $link(['feed.index'], '/feed'), $bn ? 'ফিড' : 'Feed', 'feed.*|bn.feed.*'],
         [$link(['about'], '/about'), $bn ? 'আমাদের কথা' : 'About', 'about|about.*|bn.about'],
+        [$link(['team.index'], '/our-team'), $bn ? 'আমাদের টিম' : 'Our Team', 'team.*|bn.team.*'],
     ];
     $hireUrl = $link(['hire', 'hire.create'], '/hire');
     $submitUrl = $link(['ideas.create'], '/submit-an-idea');

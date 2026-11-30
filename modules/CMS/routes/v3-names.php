@@ -10,6 +10,8 @@ return [
     'about.idea-ownership',
     'ideas.how-we-judge',
     'hackathons.index',
+    'team.index',
+    'bn.team.index',
     'talent.index',
     'talent.join',
     'bn.talent.index',

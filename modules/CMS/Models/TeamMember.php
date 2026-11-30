@@ -33,6 +33,12 @@ class TeamMember extends Model
             return null;
         }
 
-        return str_starts_with($this->photo_path, 'images/') ? asset($this->photo_path) : Storage::disk('public')->url($this->photo_path);
+        if (str_starts_with($this->photo_path, 'images/')) {
+            $file = public_path($this->photo_path);
+
+            return asset($this->photo_path).(is_file($file) ? '?v='.filemtime($file) : '');
+        }
+
+        return Storage::disk('public')->url($this->photo_path);
     }
 }
