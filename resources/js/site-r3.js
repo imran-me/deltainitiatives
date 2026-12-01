@@ -137,14 +137,11 @@
   function bindReactions(scope) {
     $$('.post', scope).forEach(function (post) {
       if (post.dataset.bound) return; post.dataset.bound = '1';
-      var url = post.dataset.reactUrl, id = post.dataset.post, mine = store('di-reacts') || {};
+      var url = post.dataset.reactUrl;
       $$('[data-react]', post).forEach(function (b) {
-        var key = id + ':' + b.dataset.react;
-        if (mine[key]) b.setAttribute('aria-pressed', 'true');
         b.addEventListener('click', function () {
           var on = b.getAttribute('aria-pressed') !== 'true', cnt = $('[data-n]', b), n = +cnt.textContent || 0;
           b.setAttribute('aria-pressed', on); cnt.textContent = Math.max(0, n + (on ? 1 : -1)); tally(post);
-          var m = store('di-reacts') || {}; if (on) m[key] = 1; else delete m[key]; store('di-reacts', m);
           if (!url) return;
           b.disabled = true;
           fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf(), 'X-Requested-With': 'XMLHttpRequest' },
@@ -161,6 +158,7 @@
     });
   }
   bindReactions(doc);
+  doc.addEventListener('feed:added', function () { bindReactions(doc); });
 
   /* ---------- feed: infinite scroll ---------- */
   var more = $('[data-feed-more]'), feedList = $('#feed-list');
@@ -175,7 +173,8 @@
         .then(function (html) {
           var tpl = doc.createElement('template'); tpl.innerHTML = html;
           var page = tpl.content.querySelector('[data-next]');
-          $$('.post', tpl.content).forEach(function (p) { p.classList.add('in'); feedList.appendChild(p); });
+          /* a new post moves the pages along: never show the same post twice */
+          $$('.post', tpl.content).forEach(function (p) { if (doc.getElementById(p.id)) return; p.classList.add('in'); feedList.appendChild(p); });
           bindReactions(feedList);
           more.dataset.next = page ? page.dataset.next : '';
           if (!more.dataset.next) more.classList.add('done');

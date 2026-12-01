@@ -5,16 +5,15 @@ namespace Modules\Workspace\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\View\View;
 use Modules\Publishing\Models\FeedPost;
-use Modules\Users\Models\User;
+use Modules\Publishing\Services\FeedPublisher;
 use Modules\Workspace\Services\Notifier;
 
 /** Feed posts written by the team: draft -> pending -> approved | rejected. */
 class PostController extends Controller
 {
-    public function __construct(protected Notifier $notifier) {}
+    public function __construct(protected Notifier $notifier, protected FeedPublisher $publisher) {}
 
     public function index(Request $request): View
     {
@@ -85,7 +84,7 @@ class PostController extends Controller
     public function queue(): View
     {
         return view('workspace::posts.queue', [
-            'pending' => FeedPost::query()->where('status', 'pending')->with('submitter')->oldest('submitted_at')->get(),
+            'pending' => FeedPost::query()->where('status', 'pending')->with(['submitter', 'media'])->oldest('submitted_at')->get(),
             'recent' => FeedPost::query()->whereIn('status', ['approved', 'rejected'])->whereNotNull('approved_by')
                 ->with(['submitter', 'approver'])->latest('approved_at')->limit(10)->get(),
         ]);
@@ -95,7 +94,7 @@ class PostController extends Controller
     {
         abort_unless($post->status === 'pending', 422, 'Only posts awaiting approval can be approved.');
 
-        $this->publish($post, $request->user());
+        $this->publisher->publish($post, $request->user());
         audit('post.approved', $post, 'Approved a feed post', ['submitted_by' => $post->submitted_by]);
 
         if ($post->submitter) {
@@ -126,33 +125,19 @@ class PostController extends Controller
     protected function transition(Request $request, FeedPost $post, string $action): RedirectResponse
     {
         if ($action === 'publish') {
-            $this->publish($post, $request->user());
+            $this->publisher->publish($post, $request->user());
             audit('post.published', $post, 'Published a feed post (approver)');
 
             return redirect()->route('admin.posts.index')->with('success', 'Post published.');
         }
 
         if ($action === 'submit') {
-            $post->update(['status' => 'pending', 'submitted_at' => now(), 'review_note' => null]);
-            audit('post.submitted', $post, 'Submitted a feed post for approval');
-
-            $approvers = User::query()->active()->withPermission('posts.approve')->get();
-            $this->notifier->sendMany($approvers, 'post', 'Post awaiting approval', $request->user()->name.': '.$post->body, route('admin.posts.queue'), $request->user());
+            $this->publisher->submit($post, $request->user());
 
             return redirect()->route('admin.posts.index')->with('success', 'Submitted for approval.');
         }
 
         return redirect()->route('admin.posts.index')->with('success', 'Draft saved.');
-    }
-
-    protected function publish(FeedPost $post, User $by): void
-    {
-        $post->update([
-            'status' => 'approved', 'is_published' => true, 'approved_by' => $by->id, 'approved_at' => now(),
-            'published_at' => $post->published_at && $post->published_at->isFuture() ? $post->published_at : now(),
-            'review_note' => null,
-        ]);
-        Cache::forget('feed.latest');
     }
 
     protected function authorizeEdit(Request $request, FeedPost $post): void

@@ -64,7 +64,8 @@ class TextOverrides
      */
     public function transform(string $html, callable $handler): string
     {
-        $chunks = preg_split('/(<script\b.*?<\/script>|<style\b.*?<\/style>|<!--.*?-->|<textarea\b.*?<\/textarea>|<pre\b.*?<\/pre>|<svg\b.*?<\/svg>)/is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
+        // <!--user-->...<!--/user--> holds people's own words (names, posts, comments): never recorded or replaced.
+        $chunks = preg_split('/(<!--user-->.*?<!--\/user-->|<script\b.*?<\/script>|<style\b.*?<\/style>|<!--.*?-->|<textarea\b.*?<\/textarea>|<pre\b.*?<\/pre>|<svg\b.*?<\/svg>)/is', $html, -1, PREG_SPLIT_DELIM_CAPTURE);
 
         if ($chunks === false) {
             return $html;

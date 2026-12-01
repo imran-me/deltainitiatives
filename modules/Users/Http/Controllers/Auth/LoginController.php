@@ -53,6 +53,13 @@ class LoginController extends Controller
 
         $request->session()->regenerate();
 
+        // People without a dashboard (Feed Members) always go to the feed, even if an admin page was saved.
+        if (! $request->user()->hasPermission('dashboard.view')) {
+            $next = (string) $request->session()->pull('url.intended');
+
+            return redirect()->to($next === route('bn.feed.index') && ! $request->user()->must_change_password ? $next : $request->user()->homeUrl());
+        }
+
         return redirect()->intended(route('admin.dashboard'));
     }
 

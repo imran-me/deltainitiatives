@@ -34,6 +34,8 @@ class UserFactory extends Factory
             'title' => null,
             'phone' => null,
             'photo_path' => null,
+            'public_headline' => null,
+            'public_photo_path' => null,
             'last_seen_at' => null,
         ];
     }

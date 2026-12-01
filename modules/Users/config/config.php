@@ -81,6 +81,11 @@ return [
             'permissions' => ['dashboard.view', 'posts.create', 'posts.approve', 'messages.use', 'tasks.use', 'tasks.manage',
                 'meetings.use', 'meetings.manage', 'polls.vote', 'polls.manage', 'documents.use', 'documents.manage'],
         ],
+        'feed_member' => [
+            'label' => 'Feed Member',
+            'description' => 'For people outside the team: posts on the public Feed (after approval) and comments. Cannot see the dashboard, people, messages, tasks, polls or documents.',
+            'permissions' => ['posts.create'],
+        ],
         'member' => [
             'label' => 'Team Member',
             'description' => 'Internal workspace: drafts posts for approval, messages and works on shared tasks.',
