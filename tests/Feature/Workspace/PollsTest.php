@@ -117,4 +117,53 @@ class PollsTest extends WorkspaceTestCase
         $member = $this->user('member');
         $this->actingAs($member)->post(route('admin.polls.close', $poll))->assertForbidden();
     }
+
+    public function test_the_vote_form_starts_with_co_founders_and_says_how_many_can_vote(): void
+    {
+        $director = $this->user('board_director');
+        $this->user('board_director');
+        $this->user('super_admin');
+
+        $html = $this->actingAs($director)->get(route('admin.polls.create'))->assertOk()->getContent();
+
+        preg_match('/<select name="audience_role".*?<\/select>/s', $html, $select);
+        preg_match('/<option value="([^"]+)"[^>]*>([^<]+)</', $select[0], $first);
+        $this->assertSame(['board_director', 'Co-founder (2)'], [$first[1], trim($first[2])]);
+    }
+
+    public function test_a_wrong_vote_form_comes_back_with_a_message_and_creates_nothing(): void
+    {
+        $director = $this->user('board_director');
+        $good = ['title' => 'Lunch', 'type' => 'poll', 'options' => "Rice\nBread", 'audience' => 'role', 'audience_role' => 'board_director',
+            'deadline_at' => now('Asia/Dhaka')->addDay()->format('Y-m-d\TH:i')];
+
+        foreach ([
+            'deadline_at' => ['deadline_at' => now('Asia/Dhaka')->subDay()->format('Y-m-d\TH:i')],
+            'options' => ['options' => 'Only one'],
+            'voters' => ['audience' => 'users', 'voters' => []],
+            'audience_role' => ['audience_role' => null],
+        ] as $field => $change) {
+            $this->actingAs($director)->from(route('admin.polls.create'))->post(route('admin.polls.store'), $change + $good)
+                ->assertRedirect(route('admin.polls.create'))->assertSessionHasErrors($field);
+        }
+
+        $this->assertSame(0, Poll::query()->count());
+        $this->actingAs($director)->post(route('admin.polls.store'), $good)->assertSessionHasNoErrors();
+        $this->assertSame(1, Poll::query()->count());
+    }
+
+    public function test_a_background_check_does_not_use_up_a_form_message(): void
+    {
+        $director = $this->user('board_director');
+        $this->actingAs($director)->from(route('admin.polls.create'))
+            ->post(route('admin.polls.store'), ['title' => 'Keep my text', 'type' => 'poll'])->assertSessionHasErrors('deadline_at');
+
+        // The chat on every admin page checks for messages, sometimes before the form comes back.
+        $this->actingAs($director)->getJson(route('admin.messages.widget'))->assertOk();
+        $this->actingAs($director)->getJson(route('admin.messages.widget'))->assertOk();
+
+        $this->actingAs($director)->get(route('admin.polls.create'))->assertOk()->assertSee('Keep my text')->assertSee('deadline at field is required');
+        // It still shows only once.
+        $this->actingAs($director)->get(route('admin.polls.create'))->assertOk()->assertDontSee('Keep my text');
+    }
 }

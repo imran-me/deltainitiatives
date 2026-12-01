@@ -3,7 +3,7 @@
     <x-admin::page-header
         :eyebrow="now()->setTimezone('Asia/Dhaka')->format('l, j F Y')"
         :title="($hour >= 5 && $hour < 12 ? 'Good morning' : ($hour >= 12 && $hour < 17 ? 'Good afternoon' : 'Good evening')).', '.\Illuminate\Support\Str::before(preg_replace('/^md\.?[ ]+/i', '', auth()->user()->name), ' ')"
-        description="Here is what needs attention across the Idea Portal, programmes and inboxes.">
+        description="Here is what needs your attention.">
         @can('ideas.view')
             @if(Route::has('admin.ideas.index'))
                 <x-button variant="dark" size="sm" icon-left="lightbulb" :href="route('admin.ideas.index')">Review ideas</x-button>

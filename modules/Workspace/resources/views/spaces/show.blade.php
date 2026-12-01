@@ -16,7 +16,7 @@
         <p class="hidden text-sm text-slate-600 sm:block">{{ $space->description ?: 'Group chat, shared task board and members in one place.' }}</p>
     </div>
     <span class="max-sm:hidden"><x-staff-avatar-group :users="$space->members" label="Members" /></span>
-    @if($board)<a href="{{ route('admin.boards.show', $board) }}" class="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"><span class="max-sm:hidden">Open task&nbsp;</span><span class="capitalize">board</span></a>@endif
+    @if($board)<a href="{{ route('admin.boards.show', $board) }}" class="inline-flex min-h-11 items-center rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"><span class="sm:hidden">Board</span><span class="max-sm:hidden">Open task board</span></a>@endif
 </div>
 
 <div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_24rem]">

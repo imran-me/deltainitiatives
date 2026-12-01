@@ -20,7 +20,7 @@
         'ready' => $t('Ready to post', 'পোস্টের জন্য প্রস্তুত'),
         'remove' => $t('Remove', 'বাদ দিন'),
         'deletePost' => $t('Delete this post? This cannot be undone.', 'পোস্টটি মুছবেন? এটি আর ফেরানো যাবে না।'),
-        'hidePost' => $t('Take this post off the feed? You can publish it again in the admin.', 'পোস্টটি ফিড থেকে সরাবেন? অ্যাডমিন থেকে আবার প্রকাশ করা যাবে।'),
+        'hidePost' => $t('Take this post off the feed? It is not deleted: a Super Admin can publish it again.', 'পোস্টটি ফিড থেকে সরাবেন? অ্যাডমিন থেকে আবার প্রকাশ করা যাবে।'),
         'removeComment' => $t('Remove this comment?', 'মন্তব্যটি সরাবেন?'),
         'save' => $t('Save', 'সেভ করুন'),
         'cancel' => $t('Cancel', 'বাতিল'),

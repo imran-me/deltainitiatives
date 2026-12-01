@@ -5,6 +5,7 @@
     'hint' => null,
     'value' => null,
     'required' => false,
+    'optionalLabel' => true,
     'rows' => 5,
     'maxlength' => null,
 ])
@@ -16,7 +17,7 @@
 @endphp
 <div {{ $attributes->only('class') }}>
     @if($label)
-        <x-form.label :for="$id" :required="$required">{{ $label }}</x-form.label>
+        <x-form.label :for="$id" :required="$required" :optional="$optionalLabel">{{ $label }}</x-form.label>
     @endif
     @if($hint)
         <p id="{{ $id }}_hint" class="mt-1 text-sm leading-relaxed field-hint">{{ $hint }}</p>

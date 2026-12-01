@@ -3,6 +3,7 @@
  * Vanilla JS, no inline handlers (strict CSP). Every page still works without it.
  */
 import { initChat, initChatList } from './chat.js';
+import { encodeMentions, mentionList, mentionText } from './mentions.js';
 
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
@@ -218,7 +219,15 @@ function initKanban() {
     const refreshCounts = () => $$('[data-column]', board).forEach((col) => {
         const n = col.closest('[data-column-wrap]')?.querySelector('[data-count]') ?? col.parentElement?.querySelector('[data-count]');
         if (n) n.textContent = $$('[data-task]', col).length;
+        refreshEmpty(col);
     });
+    const refreshEmpty = (col) => {
+        const cards = $$('[data-task]', col);
+        const note = $('[data-empty]', col);
+        if (!note) return;
+        note.textContent = cards.length ? 'No matching tasks' : 'No tasks here yet';
+        note.classList.toggle('hidden', cards.some((c) => !c.classList.contains('hidden')));
+    };
     const before = (col, y) => $$('[data-task]', col).filter((c) => c !== drag?.card)
         .find((c) => y < c.getBoundingClientRect().top + c.offsetHeight / 2) ?? null;
 
@@ -429,6 +438,7 @@ function initKanban() {
                     || (mode === 'urgent' && ['high', 'urgent'].includes(c.dataset.prio)));
                 c.classList.toggle('hidden', !ok);
             });
+            $$('[data-column]', board).forEach(refreshEmpty);
         };
         text?.addEventListener('input', apply);
         $$('[data-filter]', bar).forEach((b) => b.addEventListener('click', () => {
@@ -679,6 +689,11 @@ async function initAlertsNudge() {
 
 /* ---------- @mention autocomplete (chat + task comments) ---------- */
 function initMentions() {
+    // Fires for normal sends and for every new FormData(form), so all message boxes are covered.
+    document.addEventListener('formdata', (e) => $$('textarea[data-mentions]', e.target).forEach((area) => {
+        if (e.formData.has(area.name)) e.formData.set(area.name, encodeMentions(area.value, mentionList(area)));
+    }));
+
     let menu = null;
     let state = null; // { area, options, index, start }
 
@@ -691,7 +706,7 @@ function initMentions() {
     const insert = (option) => {
         const { area, start } = state;
         const end = area.selectionStart;
-        const token = `@[${option.name}](user:${option.id}) `;
+        const token = `${mentionText(option, state.options_all)} `;
         area.value = area.value.slice(0, start) + token + area.value.slice(end);
         area.selectionStart = area.selectionEnd = start + token.length;
         area.focus();
@@ -745,7 +760,7 @@ function initMentions() {
             .filter((o) => o.name.toLowerCase().split(/\s+/).some((w) => w.startsWith(q)) || o.name.toLowerCase().startsWith(q))
             .slice(0, 8);
         if (!options.length) return close();
-        state = { area, options, index: 0, start: area.selectionStart - m[1].length - 1 };
+        state = { area, options, options_all: list, index: 0, start: area.selectionStart - m[1].length - 1 };
         draw();
     });
 

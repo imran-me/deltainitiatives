@@ -10,7 +10,7 @@ use Modules\Users\Models\User;
 
 class Task extends Model
 {
-    public const PRIORITIES = ['low' => 'Low', 'normal' => 'Normal', 'high' => 'High', 'urgent' => 'Urgent'];
+    public const PRIORITIES = ['low' => 'Low', 'normal' => 'Medium', 'high' => 'High', 'urgent' => 'Urgent'];
 
     protected $fillable = ['board_id', 'column_id', 'title', 'description', 'notes', 'priority', 'due_date', 'labels', 'position', 'created_by', 'completed_at', 'due_reminded_on', 'overdue_reminded_on'];
 
