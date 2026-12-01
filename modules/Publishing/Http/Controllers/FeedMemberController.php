@@ -17,6 +17,7 @@ use Modules\Publishing\Services\FeedPublisher;
 use Modules\Publishing\Support\FeedUploads;
 use Modules\Publishing\Support\FeedViewer;
 use Modules\Users\Models\User;
+use Modules\Users\Services\ProfilePhotos;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /** What approved members do on the public feed: post, add photos and videos, and set their public profile. */
@@ -173,7 +174,7 @@ class FeedMemberController extends Controller
     }
 
     /** The photo and headline shown on the public feed. Separate from the private staff profile. */
-    public function profile(Request $request): JsonResponse
+    public function profile(Request $request, ProfilePhotos $photos): JsonResponse
     {
         $user = FeedViewer::from($request)->user;
         abort_unless($user !== null, 403);
@@ -184,19 +185,8 @@ class FeedMemberController extends Controller
             'remove_photo' => ['nullable', 'boolean'],
         ]);
 
-        $old = $user->public_photo_path;
-        $values = ['public_headline' => trim((string) ($data['headline'] ?? '')) ?: null];
-
-        if ($request->hasFile('photo')) {
-            $values['public_photo_path'] = $this->uploads->image($request->file('photo'), 'feed-people/'.$user->id, 400, true)['path'];
-        } elseif ($request->boolean('remove_photo')) {
-            $values['public_photo_path'] = null;
-        }
-
-        $user->forceFill($values)->save();
-        if ($old && array_key_exists('public_photo_path', $values)) {
-            Storage::disk('local')->delete($old);
-        }
+        $user->forceFill(['public_headline' => trim((string) ($data['headline'] ?? '')) ?: null])->save();
+        $photos->public($user, $request->file('photo'), $request->boolean('remove_photo'));
 
         return response()->json(['ok' => true, 'photo' => $user->publicPhotoUrl(), 'headline' => $user->public_headline]);
     }

@@ -231,4 +231,32 @@ class MessengerFeaturesTest extends WorkspaceTestCase
         $this->assertStringStartsWith('attachment', (string) $this->get(route('admin.messages.attachment', $pdf))->headers->get('Content-Disposition'));
         $this->actingAs($this->user('member'))->get(route('admin.messages.attachment', $photo))->assertForbidden();
     }
+
+    /** The chat inside a space once missed parts that chat.js needs, so it never loaded (1 Dec 2026). */
+    public function test_a_space_has_exactly_the_same_chat_as_messages(): void
+    {
+        $lead = $this->user('board_director');
+        $this->actingAs($lead)->post(route('admin.spaces.store'), ['name' => 'Same Chat'])->assertRedirect();
+        $space = \Modules\Workspace\Models\Space::query()->where('name', 'Same Chat')->firstOrFail();
+        $other = $this->user('member', ['name' => 'Forward Target']);
+
+        $hooks = function (string $html): array {
+            $this->assertSame(1, substr_count($html, 'id="chat"'));
+            preg_match('#<div id="chat".*?</form>\s*<div data-drop#s', $html, $chat);
+            preg_match('#<dialog id="forward".*?</dialog>#s', $html, $forward);
+            $this->assertNotEmpty($chat);
+            $this->assertNotEmpty($forward);
+            preg_match_all('/\sdata-[a-z-]+/', $chat[0].$forward[0], $found);
+
+            return collect($found[0])->map(fn ($h) => trim($h))->unique()->sort()->values()->all();
+        };
+        $messages = $this->get(route('admin.messages.show', $space->channel))->assertOk()->getContent();
+        $inSpace = $this->get(route('admin.spaces.show', $space))->assertOk()->assertSee('Forward Target')->getContent();
+
+        $this->assertSame($hooks($messages), $hooks($inSpace));
+        foreach (['data-reactions', 'data-message', 'data-poll', 'data-send', 'data-compose-bar', 'data-send-button', 'data-jump-latest', 'data-forward-form'] as $hook) {
+            $this->assertContains($hook, $hooks($inSpace));
+        }
+        $this->assertStringContainsString('data-poll="'.route('admin.messages.poll', $space->channel).'"', $inSpace);
+    }
 }

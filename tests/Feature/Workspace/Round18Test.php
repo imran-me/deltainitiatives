@@ -75,7 +75,7 @@ class Round18Test extends WorkspaceTestCase
         $user = $this->user('member');
         $this->actingAs($user)->put(route('admin.notifications.preferences'), ['digest_email' => '1'])->assertRedirect();
         $this->assertTrue($user->fresh()->digest_email);
-        $this->actingAs($user)->get(route('admin.notifications.index'))->assertOk()->assertSee('Daily task e-mail digest');
+        $this->actingAs($user)->get(route('admin.notifications.index'))->assertOk()->assertSee('Daily task summary (e-mail)');
     }
 
     public function test_phone_layout_has_a_bottom_nav_and_install_button(): void

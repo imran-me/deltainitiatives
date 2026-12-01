@@ -19,7 +19,7 @@
         <a href="{{ route('admin.messages.show', $c) }}" @class(['flex min-h-16 items-center gap-3 rounded-xl px-2.5 py-2 hover:bg-slate-100', 'bg-sky-50 hover:bg-sky-50' => $active]) @if($active) aria-current="page" @endif>
             <span class="relative shrink-0">
                 @if($c->isDirect())
-                    <x-avatar :name="$title" :src="$other?->photoUrl()" size="size-12" class="!rounded-full text-sm" />
+                    <x-staff-avatar :user="$other" :name="$title" size="lg" />
                     @if($other?->isOnline())<span class="absolute right-0 bottom-0 size-3.5 rounded-full bg-emerald-500 ring-2 ring-white"><span class="sr-only">Active now</span></span>@endif
                 @else
                     <span class="grid size-12 place-items-center rounded-full bg-gradient-to-br from-sky-700 to-violet-700 text-lg font-bold text-white" aria-hidden="true">{{ mb_strtoupper(mb_substr($title, 0, 1)) }}</span>
@@ -47,7 +47,7 @@
             <form method="POST" action="{{ route('admin.messages.dm', $p) }}">@csrf
                 <button class="flex min-h-16 w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left hover:bg-slate-100">
                     <span class="relative shrink-0">
-                        <x-avatar :name="$p->name" :src="$p->photoUrl()" size="size-12" class="!rounded-full text-sm" />
+                        <x-staff-avatar :user="$p" size="lg" />
                         @if($p->isOnline())<span class="absolute right-0 bottom-0 size-3.5 rounded-full bg-emerald-500 ring-2 ring-white"></span>@endif
                     </span>
                     <span class="min-w-0 flex-1">

@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Modules\Core\Support\SafeImage;
 use Modules\Users\Models\User;
 
 /**
@@ -22,48 +23,10 @@ class FeedUploads
 
     public const VIDEO_TYPES = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
 
-    protected const MAX_PIXELS = 24_000_000;
-
     /** @return array{type: string, path: string, mime: string, width: int, height: int} */
-    public function image(UploadedFile $file, string $folder, int $max = 2048, bool $square = false): array
+    public function image(UploadedFile $file, string $folder): array
     {
-        $bytes = (string) file_get_contents($file->getRealPath());
-        $size = @getimagesizefromstring($bytes);
-
-        if (! $size || $size[0] < 1 || $size[1] < 1 || $size[0] * $size[1] > self::MAX_PIXELS) {
-            $this->fail('images', 'That photo is too large or could not be read. Please use a smaller JPG, PNG or WebP.');
-        }
-
-        $src = @imagecreatefromstring($bytes);
-        if (! $src) {
-            $this->fail('images', 'That photo could not be read. Please use a JPG, PNG or WebP.');
-        }
-
-        [$w, $h] = [imagesx($src), imagesy($src)];
-        [$sx, $sy, $sw, $sh] = [0, 0, $w, $h];
-
-        if ($square) {
-            $sw = $sh = min($w, $h);
-            $sx = intdiv($w - $sw, 2);
-            $sy = (int) round(($h - $sh) * 0.3); // keep heads
-        }
-
-        $scale = min(1, $max / max($sw, $sh));
-        [$dw, $dh] = [max(1, (int) round($sw * $scale)), max(1, (int) round($sh * $scale))];
-        $dst = imagecreatetruecolor($dw, $dh);
-        imagealphablending($dst, false);
-        imagesavealpha($dst, true);
-        imagecopyresampled($dst, $src, 0, 0, $sx, $sy, $dw, $dh, $sw, $sh);
-
-        ob_start();
-        $webp = function_exists('imagewebp') && imagewebp($dst, null, 84);
-        $webp || imagejpeg($dst, null, 86);
-        $out = (string) ob_get_clean();
-
-        $path = $folder.'/'.Str::uuid().($webp ? '.webp' : '.jpg');
-        Storage::disk('local')->put($path, $out);
-
-        return ['type' => 'image', 'path' => $path, 'mime' => $webp ? 'image/webp' : 'image/jpeg', 'width' => $dw, 'height' => $dh];
+        return SafeImage::store($file, $folder, 2048, false, 'local', 'images');
     }
 
     /** Adds the next piece of a video and returns how much has arrived. */

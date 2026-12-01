@@ -7,11 +7,12 @@
     'value' => null,
     'required' => false,
     'optionalLabel' => true,
+    'bag' => 'default', // the form's own error list, when a page has several forms
 ])
 @php
     $key = trim(str_replace(['[', ']'], ['.', ''], $name), '.');
     $id = $attributes->get('id', 'f_'.str_replace('.', '_', $key));
-    $hasError = $errors->has($key);
+    $hasError = $errors->getBag($bag)->has($key);
     $describedBy = trim(($hint ? $id.'_hint ' : '').($hasError ? $id.'_error' : ''));
 @endphp
 <div {{ $attributes->only('class')->merge(['class' => '']) }}>
@@ -31,5 +32,5 @@
     @if($hint)
         <p id="{{ $id }}_hint" class="mt-2 text-sm field-hint">{{ $hint }}</p>
     @endif
-    <x-form.error :for="$key" :id="$id.'_error'" />
+    <x-form.error :for="$key" :id="$id.'_error'" :bag="$bag" />
 </div>

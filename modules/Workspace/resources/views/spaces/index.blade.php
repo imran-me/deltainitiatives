@@ -16,7 +16,7 @@
                     </div>
                     @if($space->description)<p class="mt-3 line-clamp-2 text-sm text-slate-600">{{ $space->description }}</p>@endif
                     <div class="mt-4 flex -space-x-2">
-                        @foreach($space->members->take(7) as $m)<span class="grid size-7 place-items-center rounded-full bg-slate-700 text-[10px] font-semibold text-white ring-2 ring-white" title="{{ $m->name }}">{{ initials($m->name) }}</span>@endforeach
+                        <x-staff-avatar-group :users="$space->members" label="Members" />
                     </div>
                 </a>
             @empty

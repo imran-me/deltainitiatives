@@ -22,7 +22,7 @@
         'normal' => ['Medium', 'text-yellow-500', 2],
         'low' => ['Low', 'text-blue-500', 1],
     ];
-    $memberJson = $board->members->map(fn ($m) => ['id' => $m->id, 'name' => $m->name, 'initials' => initials($m->name)])->values();
+    $memberJson = $board->members->map(fn ($m) => ['id' => $m->id, 'name' => $m->name, 'initials' => initials($m->name), 'photo' => $m->photoUrl()])->values();
 @endphp
 
 <style>
@@ -60,7 +60,7 @@
             <svg class="pointer-events-none absolute right-2.5 top-1/2 size-3 -translate-y-1/2 text-gray-400" viewBox="0 0 20 20" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 8l4 4 4-4"/></svg>
         </div>
         <div class="flex -space-x-2">
-            @foreach($board->members->take(5) as $m)<span class="grid size-7 place-items-center rounded-full bg-indigo-500 text-[10px] font-semibold text-white ring-2 ring-white" title="{{ $m->name }}">{{ initials($m->name) }}</span>@endforeach
+            <x-staff-avatar-group :users="$board->members" label="Board members" />
             @if($board->members->count() > 5)<span class="grid size-7 place-items-center rounded-full bg-gray-200 text-[10px] font-semibold text-gray-600 ring-2 ring-white">+{{ $board->members->count() - 5 }}</span>@endif
         </div>
         <div class="ml-auto flex flex-wrap items-center gap-2" data-board-toolbar>
@@ -108,8 +108,7 @@
             <section class="rounded-xl border border-gray-200 bg-white shadow-sm">
                 <header class="flex flex-wrap items-center gap-3 border-b border-gray-100 px-4 py-3">
                     @if($group['user'])
-                        <span class="relative grid size-10 place-items-center rounded-full bg-indigo-500 text-xs font-semibold text-white">{{ initials($group['user']->name) }}
-                            <span class="absolute -bottom-0.5 -right-0.5 size-3 rounded-full ring-2 ring-white {{ $group['user']->last_seen_at && $group['user']->last_seen_at->gt(now()->subMinutes(5)) ? 'bg-emerald-500' : 'bg-gray-300' }}"></span></span>
+                        <x-staff-avatar :user="$group['user']" size="md" presence />
                         <div class="min-w-0"><p class="font-semibold text-gray-900">{{ $group['user']->name }}</p><p class="text-xs text-gray-500">{{ $group['user']->title ?: $group['user']->roleLabel() }}</p></div>
                     @else
                         <span class="grid size-10 place-items-center rounded-full bg-gray-200 text-gray-500"><svg class="size-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg></span>
@@ -206,8 +205,7 @@
                             <div class="tk-foot flex items-center gap-1">
                                 <button type="button" data-pop="assignees" class="inline-flex items-center" title="{{ $users->pluck('name')->implode(', ') ?: 'Unassigned' }}">
                                     @if($users->count())
-                                        <span class="flex -space-x-2">@foreach($users->take($maxAv) as $u)<span class="grid size-5 place-items-center rounded-full bg-indigo-500 text-[9px] font-semibold text-white ring-2 ring-white">{{ strtoupper(mb_substr($u->name, 0, 1)) }}</span>@endforeach</span>
-                                        @if($users->count() > 3)<span class="ml-1 rounded-full border border-gray-200 bg-gray-100 px-1.5 py-0.5 text-[10px] font-semibold text-gray-600">+{{ $users->count() - 2 }}</span>@endif
+                                        <x-staff-avatar-group :users="$users" size="xs" :max="$maxAv" label="Assigned to" />
                                     @else
                                         <span class="grid size-5 place-items-center rounded-full bg-gray-300 text-gray-500 ring-2 ring-white"><svg class="size-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/></svg></span>
                                     @endif

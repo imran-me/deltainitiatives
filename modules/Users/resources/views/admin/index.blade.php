@@ -28,7 +28,7 @@
                     <tr>
                         <td>
                             <div class="flex items-center gap-3">
-                                <x-avatar :name="$u->name" size="size-9" class="rounded-xl text-xs" />
+                                <x-staff-avatar :user="$u" size="md" />
                                 <div>
                                     <a href="{{ route('admin.users.edit', $u) }}" class="font-medium text-navy-900 hover:text-river-700">{{ $u->name }}</a>
                                     @if($u->is(auth()->user()))<x-admin::badge tone="teal" class="ml-1">You</x-admin::badge>@endif

@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use Modules\Workspace\Models\PushSubscription;
+use Modules\Workspace\Services\PushSender;
 
 class NotificationController extends Controller
 {
@@ -18,7 +19,7 @@ class NotificationController extends Controller
         return view('workspace::notifications.index', [
             'notifications' => $user->notifications()->latest()->limit(50)->get(),
             'vapidPublic' => config('workspace.vapid.public'),
-            'devices' => PushSubscription::query()->where('user_id', $user->id)->count(),
+            'deviceHashes' => PushSubscription::query()->where('user_id', $user->id)->pluck('endpoint_hash'),
         ]);
     }
 
@@ -73,6 +74,25 @@ class NotificationController extends Controller
         );
 
         return response()->json(['ok' => true], 201);
+    }
+
+    /** Sends a test alert to the device that asked for it, and to no other. */
+    public function test(Request $request, PushSender $sender): JsonResponse
+    {
+        $data = $request->validate(['endpoint' => ['required', 'string', 'max:2000']]);
+        $device = PushSubscription::query()->where('user_id', $request->user()->id)
+            ->where('endpoint_hash', hash('sha256', $data['endpoint']))->firstOrFail();
+
+        $sent = $sender->send($device, [
+            'title' => 'Alerts are on', 'body' => 'This is a test from Delta Initiatives.',
+            'url' => route('admin.notifications.index'), 'tag' => 'test',
+        ]);
+
+        if ($sent === false) {
+            $device->delete(); // the browser has ended this subscription
+        }
+
+        return response()->json(['sent' => $sent === true, 'expired' => $sent === false]);
     }
 
     public function unsubscribe(Request $request): JsonResponse
