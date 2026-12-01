@@ -3,7 +3,7 @@
 **Decision:** the Delta Initiatives website will highlight **EON** as a Delta Initiatives project.
 Written 22 Nov 2026 from EON's own documents. Quotes are exact doc wording. Anything not found in the docs is marked **(unverified)**.
 
-## 1. What EON is
+## 1. What EON is: Introduction
 
 - Full name: **EON — Efficiency Operation Nexus.** "One brain, many bodies: an adaptive decision intelligence layer" (EON-Concept-Note.pdf).
 - "EON is an adaptive intelligence layer — not an application, not a chatbot, not an ERP feature. A portable reasoning core attaches to a system already running, learns it from its own source and database, and answers the people who depend on it" (eon-main\eon\EON-Concept-Note.pdf).
