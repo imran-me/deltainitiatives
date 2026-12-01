@@ -1,6 +1,6 @@
 {{--
     /our-team (owner, 1 Dec 2026). Layout follows the owner's reference (Epal Global Education team page) in Delta's colours:
-    photo tiles + counts, area filters with counts, photo cards with a profile window. No "leaders" section.
+    photo tiles, area filters with counts, photo cards with a profile window. No "leaders" section.
     The founder card is 30% wider than a co-founder card. Real, published people only. Photos always in full colour.
     The area is the text in brackets in the role: "Co-founder (Administration)" → Administration.
 --}}
@@ -24,7 +24,6 @@
         });
     $tag = fn ($m) => $m->area ?: $m->title;
     $groups = $members->groupBy($tag);
-    $areas = $members->pluck('area')->filter()->unique()->count();
 @endphp
 <x-layouts.public
     :title="$bn ? 'আমাদের টিম' : 'Our Team'"
@@ -38,12 +37,6 @@
                     <h1 id="team-title" class="team-title mt-4">যাঁরা <em>ডেল্টা চালান।</em></h1>
                 @else
                     <h1 id="team-title" class="team-title mt-4">The people <em>behind Delta.</em></h1>
-                @endif
-                @if($members->isNotEmpty())
-                    <ul class="team-stats" role="list">
-                        <li><b>{{ $num($members->count()) }}</b><span>{{ $bn ? 'জন' : ($members->count() === 1 ? 'person' : 'people') }}</span></li>
-                        @if($areas)<li><b>{{ $num($areas) }}</b><span>{{ $bn ? 'বিভাগ' : ($areas === 1 ? 'area' : 'areas') }}</span></li>@endif
-                    </ul>
                 @endif
             </div>
             @php($faces = $members->filter(fn ($m) => $m->photo)->take(6))

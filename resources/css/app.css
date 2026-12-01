@@ -752,10 +752,6 @@
 .team-mark { background: linear-gradient(var(--proof-rule), var(--proof-rule)) 0 100% / 100% 5px no-repeat; padding-bottom: 0.1em; }
 :lang(bn) .team-mark { padding-bottom: 0; background-position: 0 85%; }
 :lang(bn) .team-title { line-height: 1.25; letter-spacing: 0; }
-.team-stats { display: flex; flex-wrap: wrap; gap: 0.625rem; margin-top: 1.75rem; }
-.team-stats li { min-width: 6.5rem; padding: 0.875rem 1rem; border-radius: 1.25rem; border-top: 4px solid var(--proof-rule); background: var(--bg); text-align: right; }
-.team-stats b { display: block; font-size: 2.25rem; line-height: 1.15; font-weight: 800; color: var(--heading); font-variant-numeric: tabular-nums; }
-.team-stats span { display: block; text-align: left; font-size: var(--text-small); color: var(--muted); }
 
 .team-faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: 100%; max-width: 22rem; margin-inline: auto; padding-bottom: 1.375rem; }
 .team-faces.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 35rem; }
