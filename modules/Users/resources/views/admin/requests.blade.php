@@ -5,7 +5,7 @@
         @forelse($pending as $p)
             @php $canDecide = \Modules\Users\Models\User::canAssign(auth()->user(), (string) $p->requested_role); @endphp
             <div class="flex flex-wrap items-start gap-4 border-b border-navy-100 px-5 py-4 last:border-0">
-                <x-avatar :name="$p->name" size="size-11" class="shrink-0 rounded-full text-xs" />
+                <x-staff-avatar :user="$p" size="lg" />
                 <div class="min-w-56 flex-1">
                     <p class="font-semibold text-navy-900">{{ $p->name }} <span class="ml-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-800 ring-1 ring-amber-200">Pending</span></p>
                     <p class="text-sm text-navy-600">{{ $p->email }}@if($p->phone) · {{ $p->phone }}@endif @if($p->title) · {{ $p->title }}@endif</p>

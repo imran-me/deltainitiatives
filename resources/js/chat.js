@@ -137,16 +137,19 @@ export function initChat(api, refreshList) {
 
         if (!m.mine) {
             const hide = joinNext ? 'invisible' : '';
+            // Same as <x-staff-avatar>: initials stay underneath, in case the photo can't load.
+            const av = el('span', `staff-av ${hide}`);
+            av.dataset.size = 'sm';
+            av.dataset.tone = String((m.user_id ?? 0) % 6);
+            av.setAttribute('aria-hidden', 'true');
+            av.append(el('span', '', m.initials));
             if (m.photo) {
-                const img = el('img', `size-8 shrink-0 rounded-full object-cover ${hide}`);
+                const img = document.createElement('img');
                 img.src = m.photo;
                 img.alt = '';
-                row.append(img);
-            } else {
-                const av = el('span', `grid size-8 shrink-0 place-items-center rounded-full bg-slate-700 text-[0.65rem] font-semibold text-white ${hide}`, m.initials);
-                av.setAttribute('aria-hidden', 'true');
-                row.append(av);
+                av.append(img);
             }
+            row.append(av);
         }
 
         const col = el('div', `flex min-w-0 max-w-[78%] flex-col ${m.mine ? 'items-end' : 'items-start'}`);
@@ -189,7 +192,7 @@ export function initChat(api, refreshList) {
         if (m.reactions.length) {
             const line = el('div', 'z-[1] -mt-1 flex flex-wrap gap-1 px-1');
             m.reactions.forEach((x) => {
-                const b = el('button', `min-h-8 rounded-full px-2 text-xs font-semibold shadow-sm ring-1 ${x.mine ? 'bg-sky-100 text-sky-900 ring-sky-700' : 'bg-white text-slate-800 ring-slate-300'}`, `${x.emoji} ${x.count}`);
+                const b = el('button', `min-h-8 [@media(hover:none)]:min-h-11 [@media(hover:none)]:min-w-11 rounded-full px-2 text-xs font-semibold shadow-sm ring-1 ${x.mine ? 'bg-sky-100 text-sky-900 ring-sky-700' : 'bg-white text-slate-800 ring-slate-300'}`, `${x.emoji} ${x.count}`);
                 b.type = 'button';
                 b.title = x.names.join(', ');
                 b.setAttribute('aria-label', `${x.emoji} from ${x.names.join(', ')}. ${x.mine ? 'Remove yours' : 'Add yours'}`);
@@ -203,7 +206,7 @@ export function initChat(api, refreshList) {
         if (meta) col.append(el('span', 'mx-2 mt-0.5 text-xs text-slate-600', meta));
         row.append(col);
 
-        const more = el('button', 'grid size-9 shrink-0 place-items-center self-center rounded-full text-lg text-slate-600 opacity-0 transition-opacity hover:bg-slate-100 focus-visible:opacity-100 group-hover/msg:opacity-100 aria-expanded:bg-slate-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100', '⋯');
+        const more = el('button', 'grid size-9 [@media(hover:none)]:size-11 shrink-0 place-items-center self-center rounded-full text-lg text-slate-600 opacity-0 transition-opacity hover:bg-slate-100 focus-visible:opacity-100 group-hover/msg:opacity-100 aria-expanded:bg-slate-100 aria-expanded:opacity-100 [@media(hover:none)]:opacity-100', '⋯');
         more.type = 'button';
         more.dataset.more = '';
         more.title = 'React, reply and more';

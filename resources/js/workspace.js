@@ -33,6 +33,10 @@ if ('serviceWorker' in navigator) {
 }
 
 /* ---------- EON-style floating Messaging panel (every admin page) ---------- */
+/** The same avatar as <x-staff-avatar>. Initials stay underneath, in case the photo can't load. */
+const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const staffAvatar = (id, initials, photo, size) => `<span class="staff-av" data-size="${size}" data-tone="${(Number(id) || 0) % 6}" aria-hidden="true"><span>${escapeHtml(initials)}</span>${photo ? `<img src="${escapeHtml(photo)}" alt="">` : ''}</span>`;
+
 function initWidget() {
     const w = $('#msg-widget');
     if (!w) return;
@@ -56,9 +60,9 @@ function initWidget() {
     const setBadge = (n) => { badge.textContent = n > 99 ? '99+' : n; badge.classList.toggle('hidden', !n); };
     const row = (o) => `<li><button type="button" class="flex w-full items-center gap-3 px-3 py-2 text-left hover:bg-slate-50" ${o.attrs}>
             <span class="relative shrink-0">${o.avatar}${o.dot ?? ''}</span>
-            <span class="min-w-0 flex-1"><span class="block truncate text-[13px] ${o.unread ? 'font-bold text-slate-900' : 'font-medium text-slate-800'}">${esc(o.name)}</span>
-            <span class="block truncate text-[11px] ${o.unread ? 'font-semibold text-slate-700' : 'text-slate-400'}">${esc(o.sub)}</span></span>
-            ${o.unread ? `<span class="min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[10px] font-bold leading-5 text-white">${o.unread}</span>` : ''}</button></li>`;
+            <span class="min-w-0 flex-1"><span class="block truncate text-sm ${o.unread ? 'font-bold text-slate-900' : 'font-medium text-slate-800'}">${esc(o.name)}</span>
+            <span class="block truncate text-xs ${o.unread ? 'font-semibold text-slate-700' : 'text-slate-600'}">${esc(o.sub)}</span></span>
+            ${o.unread ? `<span class="min-w-5 rounded-full bg-red-600 px-1.5 text-center text-[0.6875rem] font-bold leading-5 text-white">${o.unread}</span>` : ''}</button></li>`;
     const draw = () => {
         const q = search.value.trim().toLowerCase();
         const out = [];
@@ -72,13 +76,11 @@ function initWidget() {
             feed.people.filter((p) => (!q || p.name.toLowerCase().includes(q)) && (tab === 'all' || (tab === 'online') === p.online)).forEach((p) => out.push(row({
                 attrs: `data-open-user="${p.user_id}"`, name: p.name, unread: p.unread,
                 sub: p.preview || (p.online ? 'Active now' : (p.seen ? `Last active ${p.seen}` : p.title)),
-                avatar: p.photo
-                    ? `<img src="${esc(p.photo)}" alt="" class="size-9 rounded-full object-cover">`
-                    : `<span class="grid size-9 place-items-center rounded-full bg-slate-700 text-[11px] font-semibold text-white">${esc(p.initials)}</span>`,
+                avatar: staffAvatar(p.user_id, p.initials, p.photo, 'md'),
                 dot: `<span class="absolute -bottom-0.5 -right-0.5 size-3 rounded-full ring-2 ring-white ${p.online ? 'bg-emerald-500' : 'bg-slate-300'}"></span>`,
             })));
         }
-        items.innerHTML = out.join('') || '<li class="px-4 py-8 text-center text-xs text-slate-400">Nobody here</li>';
+        items.innerHTML = out.join('') || '<li class="px-4 py-8 text-center text-xs text-slate-600">Nobody here</li>';
     };
     const load = async () => {
         try { feed = await api(w.dataset.feed); setBadge(feed.unread_total); if (!active) draw(); } catch { /* signed out / offline */ }
@@ -91,13 +93,13 @@ function initWidget() {
         const stick = logEl.scrollTop + logEl.clientHeight >= logEl.scrollHeight - 30;
         logEl.innerHTML = messages.length ? messages.map((m, i) => {
             const prev = messages[i - 1];
-            const day = !prev || prev.day !== m.day ? `<p class="my-2 text-center text-[10px] font-semibold uppercase tracking-wide text-slate-400">${esc(m.day)}</p>` : '';
+            const day = !prev || prev.day !== m.day ? `<p class="my-2 text-center text-xs font-semibold uppercase tracking-wide text-slate-600">${esc(m.day)}</p>` : '';
             const join = prev && prev.user_id === m.user_id && prev.day === m.day;
-            const who = !m.mine && !join && !active.direct ? `<span class="mb-0.5 ml-2 block text-[10px] text-slate-500">${esc(m.author)}</span>` : '';
+            const who = !m.mine && !join && !active.direct ? `<span class="mb-0.5 ml-2 block text-xs text-slate-500">${esc(m.author)}</span>` : '';
             const file = m.attachment ? (m.attachment.image ? `<a href="${m.attachment.url}" class="mt-0.5 block overflow-hidden rounded-xl"><img src="${m.attachment.url}" alt="" class="max-h-40"></a>` : `<a href="${m.attachment.url}" class="mt-0.5 block rounded-xl bg-white px-3 py-1.5 text-xs font-medium text-indigo-700 ring-1 ring-slate-200">📎 ${esc(m.attachment.name)}</a>`) : '';
-            const text = m.body ? `<div class="whitespace-pre-line break-words rounded-2xl px-3 py-1.5 text-[13px] ${m.mine ? 'bg-indigo-600 text-white' : 'bg-white text-slate-900 ring-1 ring-slate-200'}" title="${esc(m.clock)}">${m.html}</div>` : '';
+            const text = m.body ? `<div class="whitespace-pre-line break-words rounded-2xl px-3 py-1.5 text-sm ${m.mine ? 'bg-indigo-600 text-white' : 'bg-white text-slate-900 ring-1 ring-slate-200'}" title="${esc(m.clock)}">${m.html}</div>` : '';
             return `${day}<div class="${join ? 'mt-0.5' : 'mt-2'} flex ${m.mine ? 'justify-end' : 'justify-start'}"><div class="flex max-w-[80%] flex-col ${m.mine ? 'items-end' : 'items-start'}">${who}${text}${file}</div></div>`;
-        }).join('') : '<p class="py-10 text-center text-xs text-slate-400">No messages yet. Say hello 👋</p>';
+        }).join('') : '<p class="py-10 text-center text-xs text-slate-600">No messages yet. Say hello 👋</p>';
         if (stick) logEl.scrollTop = logEl.scrollHeight;
     };
     const pollChat = async () => { if (!active || document.hidden) return; try { const d = await api(active.poll); bubbles(d.messages); setBadge(d.unread_total); } catch { /* retry */ } };
@@ -109,7 +111,7 @@ function initWidget() {
         list.classList.add('hidden'); list.classList.remove('flex');
         chatBox.classList.remove('hidden'); chatBox.classList.add('flex');
         back.classList.remove('hidden');
-        logEl.innerHTML = '<p class="py-10 text-center text-xs text-slate-400">Loading…</p>';
+        logEl.innerHTML = '<p class="py-10 text-center text-xs text-slate-600">Loading…</p>';
         pollChat().then(() => { logEl.scrollTop = logEl.scrollHeight; $('textarea', form).focus(); });
         clearInterval(timer); timer = setInterval(pollChat, 5000);
     };
@@ -153,7 +155,18 @@ function initWidget() {
         try { await api(active.send, { method: 'POST', form: new FormData(form) }); form.reset(); box.style.height = ''; sig = ''; await pollChat(); logEl.scrollTop = logEl.scrollHeight; }
         catch { alert('The message could not be sent.'); }
     });
-    $('input[type=file]', form).addEventListener('change', () => form.requestSubmit());
+    // Choosing a file never sends by itself.
+    $('input[type=file]', form).addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (f && confirm(`Send ${f.name}?`)) form.requestSubmit();
+        else e.target.value = '';
+    });
+    panel.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const open = $('[data-mw-toggle]', w);
+        open.click();
+        open.focus();
+    });
 
     load();
     setInterval(() => { if (!active) load(); }, 20000);
@@ -299,7 +312,7 @@ function initKanban() {
             assignees: (c) => {
                 const sel = (c.dataset.assignees || '').split(',').filter(Boolean);
                 return `<input data-pop-search placeholder="Search people" class="mb-1 w-full rounded-md border border-gray-200 px-2 py-1.5 text-xs outline-none focus:border-blue-400">
-                    <div class="max-h-56 overflow-y-auto">${members.map((m) => `<label data-name="${esc(m.name.toLowerCase())}" class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] hover:bg-gray-50"><input type="checkbox" value="${m.id}" ${sel.includes(String(m.id)) ? 'checked' : ''} class="accent-blue-600"><span class="grid size-6 place-items-center rounded-full bg-indigo-500 text-[10px] font-semibold text-white">${esc(m.initials)}</span><span class="truncate">${esc(m.name)}</span></label>`).join('')}</div>
+                    <div class="max-h-56 overflow-y-auto">${members.map((m) => `<label data-name="${esc(m.name.toLowerCase())}" class="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-[13px] hover:bg-gray-50"><input type="checkbox" value="${m.id}" ${sel.includes(String(m.id)) ? 'checked' : ''} class="accent-blue-600">${staffAvatar(m.id, m.initials, m.photo, 'xs')}<span class="truncate">${esc(m.name)}</span></label>`).join('')}</div>
                     <button type="button" data-apply="assignees" class="mt-1 w-full rounded-md bg-blue-600 py-1.5 text-xs font-semibold text-white hover:bg-blue-700">Apply</button>`;
             },
             labels: (c) => {
@@ -526,48 +539,143 @@ const b64 = (s) => {
     return Uint8Array.from(raw, (c) => c.charCodeAt(0));
 };
 
-function initPush() {
-    const panel = $('#push-panel');
-    const btn = panel && $('[data-push-toggle]', panel);
-    const status = panel && $('[data-push-status]', panel);
-    if (!btn) return;
-    const say = (t) => status && (status.textContent = t);
+/* ---------- Alerts ---------- */
+const isIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const sha256 = async (text) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))), (b) => b.toString(16).padStart(2, '0')).join('');
+// navigator.serviceWorker.ready never settles if registration failed, so give up after 8 seconds.
+const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]);
 
-    if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-        btn.disabled = true;
-        say('This browser cannot receive push. On iPhone, add the site to your Home Screen first.');
-        return;
-    }
-
-    const refresh = async () => {
-        const reg = await navigator.serviceWorker.ready;
-        const sub = await reg.pushManager.getSubscription();
-        btn.textContent = sub ? 'Turn off notifications on this device' : 'Turn on notifications';
-        btn.dataset.on = sub ? '1' : '';
-    };
-    refresh().catch(() => {});
-
-    btn.addEventListener('click', async () => {
-        try {
-            const reg = await navigator.serviceWorker.ready;
-            const existing = await reg.pushManager.getSubscription();
-            if (existing) {
-                await api(panel.dataset.unsubscribe, { method: 'POST', json: { endpoint: existing.endpoint } });
-                await existing.unsubscribe();
-                say('Notifications are off on this device.');
-            } else {
-                if ((await Notification.requestPermission()) !== 'granted') return say('Permission was not granted.');
-                const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(panel.dataset.vapid) });
-                await api(panel.dataset.subscribe, { method: 'POST', json: { ...sub.toJSON(), contentEncoding: (PushManager.supportedContentEncodings || ['aesgcm'])[0] } });
-                say('Notifications are on for this device.');
-            }
-            refresh();
-        } catch {
-            say('Could not change notification settings. Try again.');
-        }
-    });
+/** Returns { state, sub }. "on" means on for the signed-in account, not just for this browser. */
+async function alertsState(data) {
+    if (!data.vapid) return { state: 'server' };
+    if (isIOS() && !isInstalled()) return { state: 'ios' }; // before the support check: Safari tabs have no push at all
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return { state: 'unsupported' };
+    if (Notification.permission === 'denied') return { state: 'blocked' };
+    const sub = await (await swReady()).pushManager.getSubscription();
+    if (!sub || Notification.permission !== 'granted') return { state: 'off', sub };
+    return { state: JSON.parse(data.endpoints || '[]').includes(await sha256(sub.endpoint)) ? 'on' : 'off', sub };
 }
 
+const ALERTS_COPY = {
+    server: ['Alerts are not ready yet', 'Alerts have not been set up yet. Your updates still appear on this page.'],
+    ios: ['iPhone or iPad: add to Home Screen first', 'Apple only allows alerts after you add Delta to your Home Screen and open it from there. Follow the steps below.'],
+    unsupported: ['This browser can\'t show alerts', 'Try an up-to-date Chrome, Edge, Firefox or Safari. On an iPhone or iPad, you need iOS or iPadOS 16.4 or later.'],
+    blocked: ['Alerts are blocked', 'Allow notifications for this site in your browser settings. If you use the Delta app, check its settings on your device. Then come back and choose Check again.'],
+    off: ['Alerts are off on this device', 'Turn them on, then choose Allow when your device asks.'],
+    on: ['Alerts are on for this device', 'Send a test to check that they arrive.'],
+    error: ['We couldn\'t check this device', 'Check your internet connection, then try again.'],
+};
+
+function initAlerts() {
+    initAlertsNudge();
+    const panel = $('[data-alerts]');
+    if (!panel) return;
+    // Closed on phones so your alerts come first. "Set up alerts" links (#push-panel) open it.
+    const setup = $('[data-alerts-setup]');
+    const openFromLink = () => {
+        if (!['#push-panel', '#install-panel'].includes(location.hash)) return;
+        setup.open = true;
+        $(location.hash)?.scrollIntoView();
+    };
+    if (setup) {
+        if (matchMedia('(min-width: 1024px)').matches) setup.open = true;
+        openFromLink();
+        addEventListener('hashchange', openFromLink);
+    }
+    const el = (name) => $(`[data-alerts-${name}]`, panel);
+    const result = (text) => (el('result').textContent = text);
+    const buttons = ['on', 'off', 'test', 'retry'].map(el);
+    let current = { state: 'checking' };
+
+    const show = (next) => {
+        current = next;
+        el('box').dataset.state = next.state;
+        [el('title').textContent, el('text').textContent] = ALERTS_COPY[next.state];
+        const line = $('[data-alerts-summary]');
+        if (line) line.textContent = ALERTS_COPY[next.state][0];
+        el('on').hidden = next.state !== 'off';
+        el('off').hidden = el('test').hidden = next.state !== 'on';
+        el('retry').hidden = !['blocked', 'error'].includes(next.state);
+        if (next.state === 'ios') $('[data-steps="ios"]')?.setAttribute('open', '');
+    };
+    const check = async () => show(await alertsState(panel.dataset).catch(() => ({ state: 'error' })));
+    const busy = async (work, failed) => {
+        buttons.forEach((b) => (b.disabled = true));
+        result('');
+        try { await work(); } catch (e) { result(e.status === 429 ? 'Please wait a minute, then try again.' : failed); await check(); }
+        buttons.forEach((b) => (b.disabled = false));
+        // The button that was pressed may be gone now: keep the keyboard on the next one.
+        if (!document.activeElement || document.activeElement === document.body) buttons.find((b) => !b.hidden)?.focus();
+    };
+    const remember = async (endpoint, mine) => {
+        const hash = await sha256(endpoint);
+        const list = JSON.parse(panel.dataset.endpoints || '[]').filter((x) => x !== hash);
+        panel.dataset.endpoints = JSON.stringify(mine ? [...list, hash] : list);
+    };
+
+    el('on').addEventListener('click', () => {
+        // Ask first, straight from the tap: Safari refuses if anything is awaited before this line.
+        const asked = Notification.requestPermission();
+        busy(async () => {
+            const answer = await asked;
+            if (answer !== 'granted') {
+                await check();
+                return result(answer === 'denied' ? '' : 'Nothing changed. You can turn alerts on at any time.');
+            }
+            const reg = await swReady();
+            const old = await reg.pushManager.getSubscription();
+            if (old) await old.unsubscribe(); // left by another account, or by an older server key
+            const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(panel.dataset.vapid) });
+            await api(panel.dataset.subscribe, { method: 'POST', json: { ...sub.toJSON(), contentEncoding: (PushManager.supportedContentEncodings || ['aesgcm'])[0] } });
+            await remember(sub.endpoint, true);
+            show({ state: 'on', sub });
+        }, 'Alerts could not be turned on. Please try again.');
+    });
+
+    el('off').addEventListener('click', () => busy(async () => {
+        const { endpoint } = current.sub;
+        await api(panel.dataset.unsubscribe, { method: 'POST', json: { endpoint } });
+        await remember(endpoint, false);
+        await current.sub.unsubscribe();
+        show({ state: 'off' });
+        result('Alerts are off on this device. Your other devices have not changed.');
+    }, 'Alerts could not be turned off. Please try again.'));
+
+    el('test').addEventListener('click', () => busy(async () => {
+        const { endpoint } = current.sub;
+        const r = await api(panel.dataset.test, { method: 'POST', json: { endpoint } });
+        if (r.expired) {
+            await remember(endpoint, false);
+            await current.sub.unsubscribe();
+            show({ state: 'off' });
+            return result('This device had stopped getting alerts. Turn them on again.');
+        }
+        result(r.sent ? 'Test sent. If nothing appears within a minute, check the notification settings on this device.' : 'The test could not be sent. Please try again later.');
+    }, 'The test could not be sent. Please try again.'));
+
+    el('retry').addEventListener('click', () => busy(check, ''));
+    document.addEventListener('visibilitychange', () => !document.hidden && current.state === 'blocked' && check());
+
+    const platform = isIOS() ? 'ios' : /Android/.test(navigator.userAgent) ? 'android' : 'computer';
+    if (!isInstalled()) $(`[data-steps="${platform}"]`)?.setAttribute('open', '');
+    check();
+}
+
+/* Dashboard card. It never asks for permission; it only links to the Alerts page. */
+async function initAlertsNudge() {
+    const card = $('[data-alerts-nudge]');
+    if (!card) return;
+    const key = 'delta-alerts-nudge';
+    try { if (Date.now() - Number(localStorage.getItem(key) || 0) < 30 * 864e5) return; } catch { /* private window */ }
+    const { state } = await alertsState(card.dataset).catch(() => ({ state: 'error' }));
+    card.hidden = !['off', 'ios'].includes(state);
+    $('[data-nudge-dismiss]', card).addEventListener('click', () => {
+        card.hidden = true;
+        $('#admin-main')?.focus({ preventScroll: true }); // keep keyboard focus on the page
+        try { localStorage.setItem(key, String(Date.now())); } catch { /* shows again next time */ }
+    });
+}
 
 /* ---------- @mention autocomplete (chat + task comments) ---------- */
 function initMentions() {
@@ -695,32 +803,99 @@ function initReorder() {
     });
 }
 
-/* ---------- PWA install prompt ---------- */
+/* ---------- Install: every [data-install] button. Browsers that don't offer it keep the written steps. ---------- */
 function initInstall() {
-    const btn = $('[data-install]');
-    if (!btn) return;
-    let deferred = null;
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferred = e;
-        btn.hidden = false;
-    });
-    btn.addEventListener('click', async () => {
-        if (!deferred) return;
-        deferred.prompt();
-        await deferred.userChoice;
-        deferred = null;
-        btn.hidden = true;
-    });
-    window.addEventListener('appinstalled', () => (btn.hidden = true));
+    const buttons = $$('[data-install]');
+    const note = $('[data-installed]');
+    if (note) note.hidden = !isInstalled();
+    let prompt = null;
+    const toggle = (on) => buttons.forEach((b) => (b.hidden = !on));
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prompt = e; toggle(true); });
+    window.addEventListener('appinstalled', () => toggle(false));
+    buttons.forEach((b) => b.addEventListener('click', async () => {
+        if (!prompt) return;
+        prompt.prompt();
+        await prompt.userChoice;
+        prompt = null; // a prompt can be used only once
+        toggle(false);
+    }));
 }
 
-initMessenger();
-initChat(api, initChatList(api));
-initWidget();
-initInstall();
-initReorder();
-initMentions();
-initDirectPicker();
-initKanban();
-initPush();
+/* ---------- Profile: photo preview and removal, password box for e-mail changes ---------- */
+function initProfile() {
+    const page = $('[data-profile-page]');
+    if (!page) return;
+
+    $$('[data-photo-form]', page).forEach((form) => {
+        const input = $('[data-photo-input]', form);
+        const remove = $('[data-photo-remove]', form);
+        const avatar = $('[data-photo-preview]', form);
+        const error = $('[data-photo-error]', form);
+        const status = $('[data-photo-status]', form);
+        const saved = $('img', avatar)?.getAttribute('src') ?? null;
+        let url = null;
+        const draw = (src) => {
+            $('img', avatar)?.remove();
+            if (!src) return;
+            const img = document.createElement('img');
+            img.src = src;
+            img.alt = '';
+            avatar.append(img);
+        };
+        const fail = (text) => {
+            error.textContent = text;
+            error.hidden = !text;
+            if (text) input.setAttribute('aria-invalid', 'true');
+            else input.removeAttribute('aria-invalid');
+        };
+        input.addEventListener('change', () => {
+            if (url) URL.revokeObjectURL(url);
+            url = null;
+            const f = input.files[0];
+            const problem = !f ? '' : !['image/jpeg', 'image/png', 'image/webp'].includes(f.type) ? 'Choose a JPG, PNG or WebP photo.'
+                : f.size > 8 * 1024 * 1024 ? 'That photo is over 8 MB. Choose a smaller one.' : '';
+            fail(problem);
+            if (problem) input.value = '';
+            const ok = f && !problem;
+            if (ok) url = URL.createObjectURL(f);
+            if (remove) remove.checked = false;
+            draw(ok ? url : saved);
+            status.textContent = ok ? 'New photo chosen. It is not saved yet.' : '';
+        });
+        remove?.addEventListener('change', () => {
+            if (url) URL.revokeObjectURL(url);
+            url = null;
+            input.value = '';
+            fail('');
+            draw(remove.checked ? null : saved);
+            status.textContent = remove.checked ? 'Your photo will be removed when you save.' : '';
+        });
+    });
+
+    const email = $('[data-email-input]', page);
+    const block = $('[data-email-password]', page);
+    if (email && block) {
+        const password = $('input', block);
+        const sync = () => {
+            const changed = email.value.trim().toLowerCase() !== email.dataset.saved.toLowerCase();
+            block.hidden = !changed && !('hasError' in block.dataset);
+            password.required = changed;
+            if (block.hidden) password.value = '';
+        };
+        email.addEventListener('input', sync);
+        sync();
+    }
+    $('[aria-invalid="true"]', page)?.focus(); // after a failed save, go straight to the problem
+}
+
+// Each part starts on its own: an error in one is still reported, but never stops the rest.
+[
+    initMessenger, () => initChat(api, initChatList(api)), initWidget, initInstall, initReorder,
+    initMentions, initDirectPicker, initKanban, initAlerts, initProfile,
+].forEach((start) => {
+    try {
+        start();
+    } catch (error) {
+        setTimeout(() => { throw error; });
+    }
+});

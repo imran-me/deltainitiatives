@@ -14,6 +14,7 @@ Route::get('notifications/{id}/open', [NotificationController::class, 'open'])->
 Route::put('notifications/preferences', [NotificationController::class, 'preferences'])->name('notifications.preferences');
 Route::post('push/subscribe', [NotificationController::class, 'subscribe'])->name('push.subscribe');
 Route::post('push/unsubscribe', [NotificationController::class, 'unsubscribe'])->name('push.unsubscribe');
+Route::post('push/test', [NotificationController::class, 'test'])->middleware('throttle:5,1')->name('push.test');
 
 // Search and directory: any signed-in account (results are filtered by what the user may see).
 Route::get('search', \Modules\Workspace\Http\Controllers\SearchController::class)->name('search');

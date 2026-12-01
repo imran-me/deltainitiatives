@@ -64,6 +64,10 @@ class SpaceController extends Controller
             'canManage' => $me->isSuperAdmin() || $me->can('tasks.manage') || $space->members->firstWhere('id', $me->id)?->pivot->is_lead,
             'candidates' => $this->eligible()->reject(fn ($u) => $space->members->contains('id', $u->id))->values(),
             'mentionOptions' => $space->channel ? Mentions::options($space->channel->audienceUsers(), $me) : [],
+            // For "Forward to" in the shared chat.
+            'conversations' => $space->channel ? Messenger::channelsFor($me) : collect(),
+            'people' => $space->channel ? User::query()->active()->where('id', '!=', $me->id)->orderBy('name')->get()
+                ->filter(fn (User $u) => $u->hasPermission('messages.use'))->values() : collect(),
         ]);
     }
 

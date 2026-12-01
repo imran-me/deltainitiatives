@@ -88,7 +88,7 @@ class PushNotificationTest extends WorkspaceTestCase
         app(Notifier::class)->send($user, 'dm', 'New DM', 'Hello', route('admin.messages.index'));
         $id = $user->notifications()->firstOrFail()->id;
 
-        $this->actingAs($user)->get(route('admin.notifications.index'))->assertOk()->assertSee('New DM')->assertSee('Turn on notifications');
+        $this->actingAs($user)->get(route('admin.notifications.index'))->assertOk()->assertSee('New DM')->assertSee('Turn on alerts');
         $this->actingAs($user)->get(route('admin.notifications.open', $id))->assertRedirect(route('admin.messages.index'));
         $this->assertNotNull($user->notifications()->firstOrFail()->read_at);
 

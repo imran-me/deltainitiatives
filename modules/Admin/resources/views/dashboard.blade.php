@@ -11,6 +11,8 @@
         @endcan
     </x-admin::page-header>
 
+    <x-admin::alerts-nudge />
+
     @if($demoCount > 0)
         <div class="mb-8 flex flex-col gap-4 rounded-2xl bg-silt-100/70 p-5 ring-1 ring-silt/30 sm:flex-row sm:items-center sm:justify-between">
             <div class="flex items-start gap-3">
@@ -49,7 +51,7 @@
                 <ul class="divide-y divide-navy-100" role="list">
                     @foreach($recentActivity as $log)
                         <li class="flex gap-3 px-5 py-3">
-                            <x-avatar :name="$log->user->name" size="size-7" class="rounded-lg text-[0.6rem]" />
+                            <x-staff-avatar :user="$log->user" size="sm" />
                             <div class="min-w-0">
                                 <p class="text-sm text-navy-800"><span class="font-medium">{{ $log->user->name }}</span> · {{ $log->description }}</p>
                                 <p class="text-xs text-navy-400" title="{{ dhaka_time($log->created_at) }}">{{ $log->created_at?->diffForHumans() }}</p>

@@ -101,7 +101,7 @@
                 </div>
                 <div data-panel="comments" class="pt-4">
                     <form method="POST" action="{{ route('admin.tasks.comments.store', $task) }}" class="flex gap-3">@csrf
-                        <x-avatar :name="$me->name" size="size-8" class="shrink-0 rounded-full text-[0.6rem]" />
+                        <x-staff-avatar :user="$me" size="sm" />
                         <div class="flex-1">
                             <textarea name="body" data-mentions="{{ json_encode(\Modules\Workspace\Services\Mentions::options($members, $me)) }}" required rows="2" maxlength="4000"
                                       class="w-full rounded-xl border border-slate-200 p-2.5 text-sm outline-none focus:border-slate-400" placeholder="Add a comment… type &#64; to mention someone" aria-label="Comment"></textarea>
@@ -111,7 +111,7 @@
                     <ul class="mt-5 space-y-4" role="list">
                         @foreach($task->comments->sortByDesc('id') as $c)
                             <li class="flex gap-3">
-                                <x-avatar :name="(string) $c->user?->name" size="size-8" class="shrink-0 rounded-full text-[0.6rem]" />
+                                <x-staff-avatar :user="$c->user" size="sm" />
                                 <div class="min-w-0">
                                     <p class="text-xs text-slate-500"><span class="font-semibold text-slate-900">{{ $c->user?->name }}</span> · {{ $c->created_at->diffForHumans() }}</p>
                                     <div class="mt-1 whitespace-pre-line rounded-xl rounded-tl-sm bg-slate-100 px-3 py-2 text-sm">{!! \Modules\Workspace\Services\Mentions::render($c->body, $members) !!}</div>
@@ -150,7 +150,7 @@
                     @foreach($members as $m)
                         <label class="flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 text-sm hover:bg-slate-50 has-[:checked]:bg-sky-50">
                             <input form="task-form-{{ $task->id }}" type="checkbox" name="assignees[]" value="{{ $m->id }}" @checked($task->assignees->contains($m)) class="size-4 accent-sky-600">
-                            <x-avatar :name="$m->name" size="size-6" class="rounded-full text-[0.5rem]" /> <span class="truncate">{{ $m->name }}</span>
+                            <x-staff-avatar :user="$m" size="xs" /> <span class="truncate">{{ $m->name }}</span>
                         </label>
                     @endforeach
                 </div>
