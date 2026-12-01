@@ -3,7 +3,7 @@
 This follows the Build Plan (p.7, *Connecting the domain*) and adds the Laravel-specific steps.
 Placeholders in `UPPER_CASE` are values only the team has.
 
-## 0. Before you start
+## 0. Before you start: Read this
 
 - [ ] `deltainitiatives.com` registered in **Cloudflare** (Build Plan step 1).
 - [ ] Google Workspace set up with `hello@`, `ideas@`, `partners@`.
