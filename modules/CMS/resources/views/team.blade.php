@@ -15,6 +15,7 @@
 
             return (object) [
                 'slug' => \Illuminate\Support\Str::slug($m->name), 'name' => ($bn ? $m->name_bn : null) ?: $m->name,
+                'nameLang' => $bn && ! filled($m->name_bn) ? 'en' : null, 'roleLang' => $bn && ! filled($m->role_bn) ? 'en' : null,
                 'title' => $area ? trim($x[1]) : $role, 'area' => $area, 'founder' => $isFounder($m),
                 'photo' => $m->photoUrl(), 'bio' => ($bn ? $m->bio_bn : null) ?: $m->bio,
                 'bioLang' => $bn && ! filled($m->bio_bn) ? 'en' : null,
@@ -22,7 +23,7 @@
             ];
         });
     $tag = fn ($m) => $m->area ?: $m->title;
-    $groups = $members->groupBy($tag)->map->count();
+    $groups = $members->groupBy($tag);
     $areas = $members->pluck('area')->filter()->unique()->count();
 @endphp
 <x-layouts.public
@@ -65,8 +66,8 @@
                 @if($groups->count() > 1)
                     <div class="team-filters" role="group" aria-label="{{ $bn ? 'বিভাগ অনুযায়ী দেখুন' : 'Filter by area' }}" data-team-filters hidden>
                         <button type="button" data-team-filter="" aria-pressed="true">{{ $bn ? 'সবাই' : 'All' }} <span>{{ $num($members->count()) }}</span></button>
-                        @foreach($groups as $label => $count)
-                            <button type="button" data-team-filter="{{ $label }}" aria-pressed="false">{{ $label }} <span>{{ $num($count) }}</span></button>
+                        @foreach($groups as $label => $people)
+                            <button type="button" data-team-filter="{{ $label }}" aria-pressed="false"><bdi @if($people[0]->roleLang) lang="en" @endif>{{ $label }}</bdi> <span>{{ $num($people->count()) }}</span></button>
                         @endforeach
                     </div>
                 @endif
@@ -80,10 +81,10 @@
                                 @else
                                     <span class="team-initials" aria-hidden="true">{{ initials($m->name) }}</span>
                                 @endif
-                                <span class="team-tag">{{ $tag($m) }}</span>
+                                <span class="team-tag" @if($m->roleLang) lang="en" @endif>{{ $tag($m) }}</span>
                                 <span class="team-cap">
-                                    <span class="team-name">{{ $m->name }}</span>
-                                    <span class="team-role">{{ $m->title }}</span>
+                                    <span class="team-name" @if($m->nameLang) lang="en" @endif>{{ $m->name }}</span>
+                                    <span class="team-role" @if($m->roleLang) lang="en" @endif>{{ $m->title }}</span>
                                 </span>
                             </a>
                         </li>
@@ -94,16 +95,20 @@
 
         @foreach($members as $m)
             <dialog class="team-dialog" id="profile-{{ $m->slug }}" data-slug="{{ $m->slug }}" aria-labelledby="name-{{ $m->slug }}">
+                {{-- First in the window: it gets the focus, so the profile opens at the top, and it stays on screen while the bio scrolls. --}}
+                <button type="button" class="team-close" data-team-close autofocus aria-label="{{ $bn ? 'বন্ধ করুন' : 'Close' }}">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+                </button>
                 <div class="team-dialog-in">
                     @if($m->photo)
-                        <img src="{{ $m->photo }}" alt="{{ $m->name }}" width="960" height="1200" loading="lazy" decoding="async">
+                        <img src="{{ $m->photo }}" alt="{{ $m->name }}" @if($m->nameLang) lang="en" @endif width="960" height="1200" loading="lazy" decoding="async">
                     @else
                         <span class="team-initials" aria-hidden="true">{{ initials($m->name) }}</span>
                     @endif
                     <div class="team-dialog-copy">
-                        <p class="team-dialog-tag">{{ $tag($m) }}</p>
-                        <h2 id="name-{{ $m->slug }}">{{ $m->name }}</h2>
-                        <p class="team-dialog-role">{{ $m->title }} · {{ $bn ? 'ডেল্টা ইনিশিয়েটিভস' : 'Delta Initiatives' }}</p>
+                        <p class="team-dialog-tag" @if($m->roleLang) lang="en" @endif>{{ $tag($m) }}</p>
+                        <h2 id="name-{{ $m->slug }}" @if($m->nameLang) lang="en" @endif>{{ $m->name }}</h2>
+                        <p class="team-dialog-role"><span @if($m->roleLang) lang="en" @endif>{{ $m->title }}</span> · {{ $bn ? 'ডেল্টা ইনিশিয়েটিভস' : 'Delta Initiatives' }}</p>
                         @if(filled($m->bio))<p class="team-dialog-bio" @if($m->bioLang) lang="{{ $m->bioLang }}" @endif>{{ $m->bio }}</p>@endif
                         @if($m->links)
                             <ul class="team-links" role="list">
@@ -113,9 +118,6 @@
                             </ul>
                         @endif
                     </div>
-                    <button type="button" class="team-close" data-team-close aria-label="{{ $bn ? 'বন্ধ করুন' : 'Close' }}">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-                    </button>
                 </div>
             </dialog>
         @endforeach

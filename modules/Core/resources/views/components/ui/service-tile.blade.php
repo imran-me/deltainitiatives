@@ -25,4 +25,5 @@
     </{{ $heading }}>
     @if($outcome)<p class="mt-2">{{ $outcome }}</p>@endif
     <p class="micro mt-auto pt-4">{{ $bn ? 'ডেল্টা ট্যালেন্টের হাতে তৈরি' : 'Delivered by Delta talent' }}</p>
+    @if($href)<span class="tile-arrow" aria-hidden="true">→</span>@endif
 </article>

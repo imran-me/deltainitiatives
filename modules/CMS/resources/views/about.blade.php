@@ -64,11 +64,11 @@
         {{-- Four things, one loop: ruled rows, a link per row --}}
         <ul class="border-t border-[var(--border)]" role="list">
             @foreach($arms as [$en, $bnName, $enBody, $bnBody, $href])
-                <li class="group relative grid items-baseline gap-2 border-b border-[var(--border)] py-6 md:grid-cols-[4rem_12rem_minmax(0,1fr)_2rem] md:gap-6">
+                <li class="row-link group relative grid items-baseline gap-2 border-b border-[var(--border)] py-6 md:grid-cols-[4rem_12rem_minmax(0,1fr)_2rem] md:gap-6">
                     <p class="micro" lang="en">{{ sprintf('%02d', $loop->iteration) }}</p>
                     <h3 class="text-h3"><a href="{{ $href }}" class="after:absolute after:inset-0 hover:underline hover:underline-offset-4">{{ $bn ? $bnName : $en }}</a></h3>
                     <p class="text-[var(--text)]">{{ $bn ? $bnBody : $enBody }}</p>
-                    <span class="hidden text-xl text-[var(--heading)] transition group-hover:translate-x-1 md:block" aria-hidden="true">→</span>
+                    <span class="row-arrow hidden text-xl text-[var(--heading)] transition group-hover:translate-x-1 md:block" aria-hidden="true">→</span>
                 </li>
             @endforeach
         </ul>
@@ -120,7 +120,7 @@
                     @if($linksOf($founder))
                         <div class="mt-2 flex flex-wrap gap-4">
                             @foreach($linksOf($founder) as $label => $href)
-                                <a class="link inline-flex min-h-11 items-center text-small" href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
+                                <a class="link inline-flex min-h-11 min-w-11 items-center text-small" href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
                             @endforeach
                         </div>
                     @endif
@@ -146,7 +146,7 @@
                             @if($linksOf($member))
                                 <div class="mt-1 flex flex-wrap gap-4">
                                     @foreach($linksOf($member) as $label => $href)
-                                        <a class="link inline-flex min-h-11 items-center text-small" href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
+                                        <a class="link inline-flex min-h-11 min-w-11 items-center text-small" href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a>
                                     @endforeach
                                 </div>
                             @endif

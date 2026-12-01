@@ -29,7 +29,19 @@ class OurTeamPageTest extends TestCase
                 ->getContent();
             $this->assertSame(1, substr_count($html, 'team-card is-founder'));
             $this->assertSame(4, substr_count($html, 'data-team-open='));
+            // Close comes first in every profile window, so it opens at the top with Close on screen.
+            $this->assertSame(4, preg_match_all('/<dialog class="team-dialog"[^>]*>\s*<button type="button" class="team-close" data-team-close autofocus/', $html));
         }
+    }
+
+    public function test_english_wording_on_the_bangla_page_is_marked_as_english(): void
+    {
+        DB::table('team_members')->where('name', 'Md Jobair Hassan')->update(['name_bn' => null, 'role_bn' => null]);
+        // English first: the language set by a Bangla request stays on for the rest of a test.
+        $this->assertDoesNotMatchRegularExpression('/class="team-name"\s+lang="en"/', $this->get('/our-team')->assertOk()->getContent());
+        $html = preg_replace('/\s+/', ' ', $this->get('/bn/our-team')->assertOk()->getContent());
+        $this->assertStringContainsString('<span class="team-name" lang="en" >Md Jobair Hassan', $html);
+        $this->assertStringContainsString('<bdi lang="en" >Administration</bdi>', $html);
     }
 
     public function test_our_team_is_in_the_menu_and_the_sitemap(): void
