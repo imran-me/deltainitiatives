@@ -97,7 +97,8 @@ class FeedMembersTest extends TestCase
         $staff = $this->person('board_director', ['name' => 'Staff Person']);
         $this->actingAs($member);
 
-        foreach (['admin.dashboard', 'admin.directory.index', 'admin.messages.index', 'admin.spaces.index', 'admin.boards.index',
+        $this->get(route('admin.dashboard'))->assertRedirect(route('feed.index'));
+        foreach (['admin.directory.index', 'admin.messages.index', 'admin.spaces.index', 'admin.boards.index',
             'admin.meetings.index', 'admin.polls.index', 'admin.documents.index', 'admin.posts.queue', 'admin.users.index'] as $name) {
             $this->get(route($name))->assertForbidden();
         }

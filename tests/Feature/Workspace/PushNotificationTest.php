@@ -10,7 +10,7 @@ class PushNotificationTest extends WorkspaceTestCase
     public function test_a_device_can_subscribe_and_unsubscribe(): void
     {
         $user = $this->user('member');
-        $payload = ['endpoint' => 'https://push.example.test/device-1', 'keys' => ['p256dh' => 'pk', 'auth' => 'au'], 'contentEncoding' => 'aes128gcm'];
+        $payload = ['endpoint' => 'https://fcm.googleapis.com/fcm/send/device-1', 'keys' => ['p256dh' => 'pk', 'auth' => 'au'], 'contentEncoding' => 'aes128gcm'];
 
         $this->actingAs($user)->postJson(route('admin.push.subscribe'), $payload)->assertCreated();
         $this->actingAs($user)->postJson(route('admin.push.subscribe'), $payload)->assertCreated();
@@ -24,6 +24,24 @@ class PushNotificationTest extends WorkspaceTestCase
     {
         $this->postJson(route('admin.push.subscribe'), [])->assertUnauthorized();
         $this->actingAs($this->user('member'))->postJson(route('admin.push.subscribe'), ['endpoint' => 'nope'])->assertStatus(422);
+    }
+
+    public function test_only_the_browsers_own_alert_services_are_accepted(): void
+    {
+        foreach (['https://fcm.googleapis.com/fcm/send/x', 'https://updates.push.services.mozilla.com/wpush/v2/x',
+            'https://wns2-sg2p.notify.windows.com/w/?token=x', 'https://web.push.apple.com/x', 'https://FCM.googleapis.com:443/x'] as $good) {
+            $this->assertTrue(PushSubscription::isAlertService($good), $good);
+        }
+
+        $this->actingAs($this->user('member'));
+        foreach (['http://fcm.googleapis.com/x', 'https://127.0.0.1/x', 'https://localhost/x', 'https://169.254.169.254/latest/meta-data', 'https://example.com/x',
+            'https://fcm.googleapis.com.example.com/x', 'https://evilfcm.googleapis.com.test/x', 'https://notfcm.googleapis.com@127.0.0.1/x',
+            'https://fcm.googleapis.com@example.com/x', 'https://fcm.googleapis.com:8080/x', 'https://example.com/?fcm.googleapis.com',
+            'https://example.com\@fcm.googleapis.com/x', 'https://xfcm.googleapis.com/x'] as $bad) {
+            $this->assertFalse(PushSubscription::isAlertService($bad), $bad);
+            $this->postJson(route('admin.push.subscribe'), ['endpoint' => $bad, 'keys' => ['p256dh' => 'pk', 'auth' => 'au']])->assertStatus(422);
+        }
+        $this->assertSame(0, PushSubscription::query()->count());
     }
 
     public function test_users_cannot_remove_other_peoples_devices(): void

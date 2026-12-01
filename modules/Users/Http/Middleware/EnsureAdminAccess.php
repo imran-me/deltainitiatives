@@ -32,6 +32,11 @@ class EnsureAdminAccess
                 ->with('warning', 'Please choose a new password before continuing.');
         }
 
+        // The installed app and old links open /admin. People without a dashboard (Feed Members) go to their own page.
+        if ($request->routeIs('admin.dashboard') && ! $user->hasPermission('dashboard.view')) {
+            return redirect()->to($user->homeUrl());
+        }
+
         // "Online / last seen" for the team directory, written at most every 2 minutes.
         if (! $user->last_seen_at || $user->last_seen_at->lt(now()->subMinutes(2))) {
             $user->forceFill(['last_seen_at' => now()])->saveQuietly();
