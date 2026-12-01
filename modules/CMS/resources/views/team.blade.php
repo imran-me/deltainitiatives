@@ -17,7 +17,7 @@
                 'slug' => \Illuminate\Support\Str::slug($m->name), 'name' => ($bn ? $m->name_bn : null) ?: $m->name,
                 'nameLang' => $bn && ! filled($m->name_bn) ? 'en' : null, 'roleLang' => $bn && ! filled($m->role_bn) ? 'en' : null,
                 'title' => $area ? trim($x[1]) : $role, 'area' => $area, 'founder' => $isFounder($m),
-                'photo' => $m->photoUrl(), 'bio' => ($bn ? $m->bio_bn : null) ?: $m->bio,
+                'photo' => $m->photoUrl(), 'cardPhoto' => $isFounder($m) ? $m->widePhotoUrl() : $m->photoUrl(), 'bio' => ($bn ? $m->bio_bn : null) ?: $m->bio,
                 'bioLang' => $bn && ! filled($m->bio_bn) ? 'en' : null,
                 'links' => array_filter(['LinkedIn' => $m->linkedin_url, 'GitHub' => $m->github_url, 'Facebook' => $m->facebook_url, 'Portfolio' => $m->portfolio_url]),
             ];
@@ -76,8 +76,8 @@
                     @foreach($members as $m)
                         <li @class(['team-card', 'is-founder' => $m->founder]) data-team-group="{{ $tag($m) }}">
                             <a href="#{{ $m->slug }}" class="team-open" data-team-open="profile-{{ $m->slug }}" aria-haspopup="dialog">
-                                @if($m->photo)
-                                    <img src="{{ $m->photo }}" alt="" width="960" height="1200" decoding="async">
+                                @if($m->cardPhoto)
+                                    <img src="{{ $m->cardPhoto }}" alt="" @if($m->cardPhoto === $m->photo) width="960" height="1200" @else width="1248" height="1200" @endif decoding="async">
                                 @else
                                     <span class="team-initials" aria-hidden="true">{{ initials($m->name) }}</span>
                                 @endif
@@ -110,8 +110,10 @@
                         <h2 id="name-{{ $m->slug }}" @if($m->nameLang) lang="en" @endif>{{ $m->name }}</h2>
                         <p class="team-dialog-role"><span @if($m->roleLang) lang="en" @endif>{{ $m->title }}</span> · {{ $bn ? 'ডেল্টা ইনিশিয়েটিভস' : 'Delta Initiatives' }}</p>
                         @if(filled($m->bio))<p class="team-dialog-bio" @if($m->bioLang) lang="{{ $m->bioLang }}" @endif>{{ $m->bio }}</p>@endif
-                        @if($m->links)
+                        @php($ideasLink = $m->founder && ! $bn && ($founderIdeas ?? false))
+                        @if($m->links || $ideasLink)
                             <ul class="team-links" role="list">
+                                @if($ideasLink)<li><a href="{{ route('public-ideas.index') }}#founder">See founder's ideas</a></li>@endif
                                 @foreach($m->links as $label => $href)
                                     <li><a href="{{ $href }}" target="_blank" rel="noopener noreferrer">{{ $label }}</a></li>
                                 @endforeach

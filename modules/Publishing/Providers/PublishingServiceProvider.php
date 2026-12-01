@@ -14,6 +14,7 @@ use Modules\Publishing\Models\PublicIdea;
 use Modules\Core\Support\Sitemap;
 use Modules\Publishing\Admin\ArticleResource;
 use Modules\Publishing\Admin\ExpertApplicationResource;
+use Modules\Publishing\Admin\FounderIdeaResource;
 use Modules\Publishing\Admin\PersonResource;
 use Modules\Publishing\Admin\PublicIdeaResource;
 use Modules\Publishing\Admin\WorkedWithResource;
@@ -30,6 +31,7 @@ class PublishingServiceProvider extends ModuleServiceProvider
     protected array $resources = [
         ArticleResource::class,
         PublicIdeaResource::class,
+        FounderIdeaResource::class,
         PersonResource::class,
         WorkedWithResource::class,
         FeedPostResource::class,
@@ -65,7 +67,7 @@ class PublishingServiceProvider extends ModuleServiceProvider
             foreach (Article::query()->visible()->get(['slug', 'updated_at']) as $a) {
                 $entries[] = ['loc' => route('insights.show', $a->slug), 'lastmod' => $a->updated_at?->toAtomString(), 'changefreq' => 'monthly', 'priority' => 0.7];
             }
-            foreach (PublicIdea::query()->visible()->get(['slug', 'updated_at']) as $i) {
+            foreach (PublicIdea::query()->withPage()->get(['slug', 'updated_at']) as $i) {
                 $entries[] = ['loc' => route('public-ideas.show', $i->slug), 'lastmod' => $i->updated_at?->toAtomString(), 'changefreq' => 'monthly', 'priority' => 0.6];
             }
             foreach (Person::query()->published()->get(['slug']) as $p) {

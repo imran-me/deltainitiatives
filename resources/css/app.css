@@ -757,9 +757,15 @@
 .team-stats b { display: block; font-size: 2.25rem; line-height: 1.15; font-weight: 800; color: var(--heading); font-variant-numeric: tabular-nums; }
 .team-stats span { display: block; text-align: left; font-size: var(--text-small); color: var(--muted); }
 
-.team-faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; width: 100%; max-width: 22rem; margin-inline: auto; padding-bottom: 1.375rem; }
+.team-faces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; width: 100%; max-width: 22rem; margin-inline: auto; padding-bottom: 1.375rem; }
 .team-faces.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 35rem; }
-.team-faces span { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--team-corner); box-shadow: 0 0 0 4px var(--bg), 0 18px 40px -24px rgb(10 31 78 / 0.55); }
+.team-faces span { display: block; aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--team-corner); box-shadow: 0 0 0 5px var(--frame, var(--proof-rule)), 0 18px 40px -24px rgb(10 31 78 / 0.55); }
+/* A different border for each photo, in the logo's own colours (the first is Delta green). */
+.team-faces span:nth-child(6n + 2) { --frame: #26bde2; }
+.team-faces span:nth-child(6n + 3) { --frame: #fcc30b; }
+.team-faces span:nth-child(6n + 4) { --frame: var(--color-signal); }
+.team-faces span:nth-child(6n + 5) { --frame: #fd6925; }
+.team-faces span:nth-child(6n + 6) { --frame: #dd1367; }
 .team-faces:not(.is-three) span:nth-child(2n), .team-faces.is-three span:nth-child(3n + 2) { translate: 0 1.375rem; }
 .team-faces img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
 
@@ -785,7 +791,14 @@
     .team-hero-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
     .team-faces { margin-inline: auto 0; }
     .team-cards { --u: calc((100% - 3 * var(--team-gap)) / 4.3 - 0.1px); }
+    /* Five people: the founder and two, then two. One row of five when there is room (below). */
+    .team-cards:has(> :nth-child(5):last-child) { --u: calc((100% - 2 * var(--team-gap)) / 3.3 - 0.1px); }
 }
+@media (min-width: 80rem) {
+    .team-cards:has(> :nth-child(5):last-child) { --u: calc((100% - 4 * var(--team-gap)) / 5.3 - 0.1px); }
+}
+/* A short last row sits in the middle, except while a filter hides some cards. */
+@media (min-width: 40rem) { .team-cards:not(:has(> [hidden])) { justify-content: center; } }
 .team-open { container-type: inline-size; position: relative; display: block; width: 100%; height: 100%; overflow: hidden; border-radius: var(--team-corner); isolation: isolate; transition: transform 0.3s var(--ease-di), box-shadow 0.3s var(--ease-di); }
 .team-open img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transition: transform 0.7s var(--ease-di); }
 .team-open:hover, .team-open:focus-visible { transform: translateY(-6px); box-shadow: 0 0 0 3px var(--proof-rule), 0 24px 44px -20px rgb(10 31 78 / 0.5); }
@@ -796,14 +809,18 @@
 /* The fade belongs to the caption, so it stays below the face whatever the name's length. */
 .team-cap { position: absolute; inset: auto 0 0; z-index: 2; padding: 12cqw 0.875rem 0.875rem; background: linear-gradient(rgb(7 22 58 / 0), rgb(7 22 58 / 0.22) 5cqw, rgb(7 22 58 / 0.6) 12cqw, rgb(7 22 58 / 0.92)); color: var(--color-paper); }
 .team-name { display: block; font-size: 1.25rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; text-wrap: balance; }
-.team-card.is-founder .team-name { font-size: 1.625rem; }
 .team-role { display: block; margin-top: 0.125rem; font-size: 0.875rem; }
+/* Long names get a little smaller on narrow cards, so the fade stays below the chin. */
+.team-card.is-founder .team-name { font-size: clamp(1.25rem, 9cqw, 1.625rem); }
+@media (width < 40rem) { .team-card:not(.is-founder) .team-name { font-size: min(1.25rem, 6.6cqw); } }
 :lang(bn) .team-name { line-height: 1.4; letter-spacing: 0; }
 .team-initials { display: grid; place-items: center; width: 100%; height: 100%; min-height: 14rem; background: var(--color-ink-900); color: var(--color-paper); font-size: 4rem; font-weight: 800; }
 
 .team-dialog { width: min(51.25rem, calc(100vw - 2rem)); max-width: none; max-height: calc(100dvh - 2rem); margin: auto; padding: 0; border: 0; border-radius: 2rem; overflow: auto; overscroll-behavior: contain; background: var(--surface); color: var(--text); box-shadow: 0 24px 48px -20px rgb(7 22 58 / 0.45); }
 /* The page stays still behind an open profile. The scrollbar's space is always kept on this page, so vw sizes never change and nothing jumps. */
 html:has(.team-dialog) { scrollbar-gutter: stable; }
+/* That space is dimmed together with the page. */
+html:has(.team-dialog[open]) { background-color: color-mix(in srgb, rgb(7 22 58) 60%, var(--bg)); }
 body:has(.team-dialog[open]) { overflow: hidden; }
 .team-dialog::backdrop { background: rgb(7 22 58 / 0.6); }
 .team-dialog[open] { animation: team-in 0.5s var(--ease-di); }
@@ -832,6 +849,51 @@ body:has(.team-dialog[open]) { overflow: hidden; }
     .team-open, .team-open img, .team-filters button, .team-links a { transition: none; }
     .team-open:hover, .team-open:focus-visible, .team-open:hover img, .team-open:focus-visible img { transform: none; }
     .team-dialog[open] { animation: none; }
+}
+
+/* Founder's ideas (/ideas#founder). Place unlayered, after the Team rules.
+   Two columns from 48rem. An odd last card (1, 3, 5...) becomes one wide row, so there is never a gap. */
+.founder-list { display: grid; gap: 1.5rem; }
+.founder-list > li { display: grid; min-width: 0; }
+.founder-card { display: grid; grid-template-rows: auto 1fr; min-width: 0; overflow: hidden; }
+/* Plates stay the same in light and dark mode. */
+.founder-plate { display: grid; place-items: center; align-content: center; gap: 1.25rem; min-width: 0; min-height: 19rem; margin: 0; padding: 1.5rem; background: var(--color-ink-900); color: var(--color-paper); box-shadow: 0 0 0 1px var(--border); }
+.founder-plate.is-logo { background: var(--color-paper); }
+.founder-plate.is-bhaba-jay { background: #063c43; } /* brand deep teal: the reverse logo's own ground */
+.founder-plate img { display: block; width: auto; height: auto; max-width: min(100%, 15rem); max-height: 14rem; }
+.founder-plate figcaption { color: var(--color-mist); text-align: center; }
+.founder-name { max-width: 100%; font-size: var(--text-h2); font-weight: 800; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+/* Hollow squares: this is how EON is designed to work, not proof. */
+.founder-steps { display: grid; gap: 0.875rem; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.founder-steps li { position: relative; display: grid; grid-template-columns: 2.25rem auto; gap: 1rem; align-items: center; font-size: 1.125rem; font-weight: 700; line-height: 1.3; counter-increment: step; }
+.founder-steps li::before { content: counter(step, decimal-leading-zero); display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1.5px solid var(--color-mist); font: 500 var(--text-micro)/1 var(--font-mono); }
+.founder-steps li:not(:last-child)::after { content: ''; position: absolute; left: 1.125rem; top: 100%; width: 1.5px; height: 0.875rem; background: var(--color-mist); }
+.founder-body { display: flex; flex-direction: column; min-width: 0; padding: 1.5rem; overflow-wrap: anywhere; }
+.founder-tagline { margin-top: 0.5rem; font-size: 1.125rem; font-weight: 600; line-height: 1.45; color: var(--heading); }
+.founder-facts { display: grid; gap: 0.75rem; margin: 1.25rem 0; }
+.founder-facts dt { font-size: var(--text-small); color: var(--muted); }
+.founder-facts dd { margin: 0; }
+/* Fingerprint: the full value, the day it was made, and the text to check it with. */
+.founder-print { margin-bottom: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: var(--text-small); }
+.founder-print-label { color: var(--muted); }
+.founder-print code { display: block; margin: 0.25rem 0 0.375rem; font: 500 0.8125rem/1.6 var(--font-mono); color: var(--heading); overflow-wrap: anywhere; }
+.founder-print summary { display: flex; align-items: center; gap: 0.5rem; width: fit-content; min-height: 2.75rem; padding-block: 0.5rem; color: var(--link); font-weight: 600; cursor: pointer; list-style: none; }
+.founder-print summary::-webkit-details-marker { display: none; }
+.founder-print summary::before { content: '+'; font: 500 1.125rem/1 var(--font-mono); }
+.founder-print details[open] summary::before { content: '\2212'; }
+.founder-print summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.founder-print pre { padding: 0.875rem; border: 1px solid var(--border); border-radius: 0.5rem; background: var(--surface-alt); color: var(--text); font: 400 0.8125rem/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.founder-go { display: inline-block; align-self: flex-start; padding-block: 0.625rem; margin-top: auto; }
+/* Labels sit beside the text only where the card is wide enough. */
+@media (30rem <= width < 48rem) or (width >= 64rem) {
+    .founder-facts > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: 0.75rem; align-items: baseline; }
+}
+@media (min-width: 48rem) {
+    .founder-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .founder-list > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    .founder-list > li:last-child:nth-child(odd) .founder-card { grid-template: auto / repeat(2, minmax(0, 1fr)); }
+    .founder-list > li:last-child:nth-child(odd) .founder-body { justify-content: center; padding: 2rem; }
+    .founder-list > li:last-child:nth-child(odd) .founder-go { margin-top: 0; }
 }
 
 /* ---------- Small touches on links and cards (creative review, 1 Dec 2026) ---------- */

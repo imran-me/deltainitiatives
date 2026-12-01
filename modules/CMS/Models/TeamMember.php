@@ -27,6 +27,16 @@ class TeamMember extends Model
         });
     }
 
+    /** A wider version for the founder's big card ("name-wide.webp" beside "name.webp"), or the normal photo. */
+    public function widePhotoUrl(): ?string
+    {
+        $wide = preg_replace('/\.webp$/', '-wide.webp', (string) $this->photo_path);
+
+        return $wide !== $this->photo_path && str_starts_with($wide, 'images/') && is_file(public_path($wide))
+            ? asset($wide).'?v='.filemtime(public_path($wide))
+            : $this->photoUrl();
+    }
+
     public function photoUrl(): ?string
     {
         if (! $this->photo_path) {
