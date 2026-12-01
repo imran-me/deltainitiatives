@@ -114,4 +114,15 @@ class MeetingsTest extends WorkspaceTestCase
         $this->actingAs($director)->get(route('admin.search', ['q' => 'narwhal']))->assertSee('Narwhal strategy')->assertSee('Narwhal budget');
         $this->actingAs($outsider)->get(route('admin.search', ['q' => 'narwhal']))->assertDontSee('Narwhal');
     }
+
+    public function test_the_organiser_is_already_invited_on_a_new_meeting(): void
+    {
+        $director = $this->user('board_director');
+        $other = $this->user('board_director');
+
+        $html = $this->actingAs($director)->get(route('admin.meetings.create'))->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/value="'.$director->id.'"\s+checked/', $html);
+        $this->assertDoesNotMatchRegularExpression('/value="'.$other->id.'"\s+checked/', $html);
+    }
 }

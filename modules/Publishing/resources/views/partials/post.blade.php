@@ -99,7 +99,7 @@
             </span>
             {{ $t('Likes and support:', 'পছন্দ ও সমর্থন:') }} <b data-total class="font-semibold text-[var(--text)]">{{ bn_digits($total) }}</b>
         </span>
-        <button type="button" class="feed-count" data-open-comments><span data-comment-count>{{ bn_digits($commentCount) }}</span> {{ $t('comments', 'মন্তব্য') }}</button>
+        <button type="button" class="feed-count" data-open-comments><span data-comment-count>{{ bn_digits($commentCount) }}</span> <span data-comment-word data-one="{{ $t('comment', 'মন্তব্য') }}" data-many="{{ $t('comments', 'মন্তব্য') }}">{{ $t($commentCount === 1 ? 'comment' : 'comments', 'মন্তব্য') }}</span></button>
     </div>
 
     <div class="mx-3 mt-2 flex flex-wrap items-center gap-1 border-t border-[var(--border)] py-1.5" role="group" aria-label="{{ $t('Reactions', 'প্রতিক্রিয়া') }}">

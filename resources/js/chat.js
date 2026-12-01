@@ -3,6 +3,8 @@
  * pasted / dropped images, and a chat list that refreshes itself.
  * Text is always set with textContent; only m.html (escaped on the server) uses innerHTML.
  */
+import { decodeMentions, encodeMentions, mentionList } from './mentions.js';
+
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => Array.from(root.querySelectorAll(s));
 const IMAGES = ['image/png', 'image/jpeg', 'image/webp'];
@@ -442,7 +444,7 @@ export function initChat(api, refreshList) {
             editing = { id: m.id, draft: box.value };
             replyId.value = '';
             setBar('Editing your message', plain(m));
-            box.value = m.body;
+            box.value = decodeMentions(m.body ?? '', mentionList(box));
             grow();
             box.focus();
         },
@@ -594,7 +596,7 @@ export function initChat(api, refreshList) {
         e.preventDefault();
         const text = box.value.trim();
         if (editing) {
-            if (text) saveEdit(text);
+            if (text) saveEdit(encodeMentions(text, mentionList(box)));
             return;
         }
         const file = fileInput.files[0] ?? null;

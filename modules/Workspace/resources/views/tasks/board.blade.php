@@ -29,6 +29,7 @@
     .kbc-col { --tk-card-w: 283px; --tk-card-min-h: 112px; --tk-pad: 10px; width: calc(var(--tk-card-w) + 44px); }
     .kbc-col .task-list { scrollbar-gutter: stable; scrollbar-width: thin; scrollbar-color: #cbd5e0 #f7fafc; }
     .tk-card { width: var(--tk-card-w, 283px); min-height: var(--tk-card-min-h, 112px); padding: var(--tk-pad, 10px); display: flex; flex-direction: column; position: relative; }
+    .tk-card.hidden { display: none; }
     .kbc-col .tk-card { box-shadow: 0 6.3px 7px -2px rgba(17,21,45,.22), 0 1.8px 2.5px rgba(17,21,45,.105); transition: top .3s cubic-bezier(.22,.8,.28,1), box-shadow .3s cubic-bezier(.22,.8,.28,1), border-color .3s cubic-bezier(.22,.8,.28,1); top: 0; }
     .kbc-col .tk-card:hover { top: -3.5px; box-shadow: 0 14px 19px -12px rgba(17,21,45,.35), 0 3.5px 6px -3px rgba(17,21,45,.12); }
     .kbc-col .tk-card.tk-dragging, .kbc-col .tk-card.tk-dragging:hover { top: 0; }
@@ -232,7 +233,7 @@
                             </div>
                         </article>
                     @endforeach
-                    @if($column->tasks->isEmpty())<p data-empty class="px-2 py-6 text-center text-[11px] text-gray-400">No tasks here yet</p>@endif
+                    <p data-empty @class(['px-2 py-6 text-center text-xs text-gray-600', 'hidden' => $column->tasks->isNotEmpty()])>No tasks here yet</p>
                 </div>
             </section>
         @endforeach

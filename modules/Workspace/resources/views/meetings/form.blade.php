@@ -17,7 +17,7 @@
                 <fieldset class="sm:col-span-2">
                     <legend class="text-sm font-medium text-navy-800">Invitees</legend>
                     <div class="mt-2 flex flex-wrap gap-2">
-                        @php($chosen = old('invitees', $meeting->exists ? $meeting->invitees->pluck('id')->all() : []))
+                        @php($chosen = old('invitees', $meeting->exists ? $meeting->invitees->pluck('id')->all() : [auth()->id()]))
                         @foreach($people as $p)
                             <label class="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm ring-1 ring-navy-200 has-[:checked]:bg-river-50 has-[:checked]:ring-river-500"><input type="checkbox" name="invitees[]" value="{{ $p->id }}" @checked(in_array($p->id, $chosen)) class="accent-river-600"> {{ $p->name }}</label>
                         @endforeach

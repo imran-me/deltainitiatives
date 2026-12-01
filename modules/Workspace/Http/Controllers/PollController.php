@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Modules\Users\Models\User;
 use Modules\Workspace\Models\Poll;
@@ -32,7 +33,7 @@ class PollController extends Controller
 
     public function create(): View
     {
-        return view('workspace::polls.form', ['people' => $this->voters(), 'roles' => $this->votingRoles()]);
+        return view('workspace::polls.form', ['people' => $this->voters(), 'roles' => $this->votingRoles(), 'counts' => $this->voters()->countBy('role')]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -43,21 +44,27 @@ class PollController extends Controller
             'type' => ['required', Rule::in(['resolution', 'poll'])],
             'options' => ['nullable', 'string', 'max:2000'],
             'audience' => ['required', Rule::in(['role', 'users'])],
-            'audience_role' => ['nullable', Rule::in(array_keys($this->votingRoles()))],
-            'voters' => ['nullable', 'array'],
+            'audience_role' => ['nullable', 'required_if:audience,role', Rule::in(array_keys($this->votingRoles()))],
+            'voters' => ['nullable', 'required_if:audience,users', 'array'],
             'voters.*' => ['integer', 'exists:users,id'],
             'deadline_at' => ['required', 'date'],
             'quorum' => ['nullable', 'integer', 'min:0', 'max:1000'],
+        ], [
+            'audience_role.required_if' => 'Choose who can vote.',
+            'voters.required_if' => 'Choose at least one person who can vote.',
         ]);
 
         $deadline = Carbon::parse($data['deadline_at'], 'Asia/Dhaka')->utc();
-        abort_if($deadline->isPast(), 422, 'The deadline must be in the future.');
+        if ($deadline->isPast()) {
+            throw ValidationException::withMessages(['deadline_at' => 'The deadline must be in the future.']);
+        }
 
         $options = $data['type'] === 'resolution'
             ? Poll::RESOLUTION_OPTIONS
             : array_values(array_unique(array_filter(array_map(fn ($l) => mb_substr(trim($l), 0, 120), explode("\n", (string) ($data['options'] ?? ''))))));
-        abort_if($data['type'] === 'poll' && (count($options) < 2 || count($options) > 8), 422, 'A poll needs between 2 and 8 options, one per line.');
-        abort_if($data['audience'] === 'role' && blank($data['audience_role'] ?? null), 422, 'Choose the voting role.');
+        if ($data['type'] === 'poll' && (count($options) < 2 || count($options) > 8)) {
+            throw ValidationException::withMessages(['options' => 'A poll needs between 2 and 8 options, one per line.']);
+        }
 
         $poll = Poll::query()->create([
             'title' => $data['title'], 'description' => $data['description'] ?? null, 'type' => $data['type'], 'options' => $options,
@@ -126,6 +133,8 @@ class PollController extends Controller
     protected function votingRoles(): array
     {
         return collect(config('users.roles'))->filter(fn ($r) => in_array('polls.vote', $r['permissions'], true) || in_array('*', $r['permissions'], true))
-            ->map(fn ($r) => $r['label'])->all();
+            ->map(fn ($r) => $r['label'])
+            // Co-founders are first, so they are the default. Super Admin used to be, and then nobody else could vote.
+            ->sortBy(fn ($label, $key) => $key !== 'board_director')->all();
     }
 }

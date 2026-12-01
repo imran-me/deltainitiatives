@@ -117,7 +117,10 @@ function start() {
         .observe(list, { childList: true });
 
     /* ---------- Comments ---------- */
-    const setCount = (post, n) => $$('[data-comment-count]', post).forEach((el) => { el.textContent = digits(n); });
+    const setCount = (post, n) => {
+        $$('[data-comment-count]', post).forEach((el) => { el.textContent = digits(n); });
+        $$('[data-comment-word]', post).forEach((el) => { el.textContent = Number(n) === 1 ? el.dataset.one : el.dataset.many; });
+    };
     const openComments = (post) => {
         $('[data-comments]', post).open = true;
         const box = $('[data-comment-form] textarea', post) ?? $('.c-form input[name="name"]', post);

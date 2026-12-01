@@ -29,7 +29,7 @@
     <aside data-admin-sidebar class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col bg-navy-950 text-white transition-transform duration-300 lg:translate-x-0" aria-label="Admin navigation">
         <div class="flex h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 px-5">
             <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3">
-                <x-delta-mark class="h-7 w-auto" />
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-white"><x-delta-mark class="h-7 w-auto" /></span>
                 <span class="text-[0.7rem] leading-tight tracking-[0.28em]"><span class="font-bold">DELTA</span><br><span class="text-river-400">ADMIN</span></span>
             </a>
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs text-white/60 ring-1 ring-white/15 hover:text-white hover:ring-white/30">

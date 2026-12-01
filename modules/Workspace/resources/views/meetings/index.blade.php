@@ -1,5 +1,5 @@
 <x-admin::layout title="Meetings">
-    <x-admin::page-header title="Meetings" description="Co-founder and team meetings you are invited to. Times are Bangladesh time.">
+    <x-admin::page-header title="Meetings" :description="(auth()->user()->can('meetings.manage') ? 'All co-founder and team meetings.' : 'Meetings you are invited to.').' Times are Bangladesh time.'">
         @can('meetings.manage')<x-button variant="dark" size="sm" icon-left="plus" :href="route('admin.meetings.create')">Schedule a meeting</x-button>@endcan
     </x-admin::page-header>
 

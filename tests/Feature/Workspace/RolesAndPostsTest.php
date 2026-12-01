@@ -123,4 +123,16 @@ class RolesAndPostsTest extends WorkspaceTestCase
         $this->assertGreaterThan(0, FeedPost::query()->visible()->count());
         $this->assertSame(0, FeedPost::query()->where('status', '!=', 'approved')->count());
     }
+
+    public function test_my_posts_says_when_an_approved_post_was_taken_off_the_feed(): void
+    {
+        $director = $this->user('board_director');
+        $post = \Modules\Publishing\Models\FeedPost::query()->create([
+            'body' => 'Field day photos', 'status' => 'approved', 'submitted_by' => $director->id, 'is_published' => true, 'published_at' => now(),
+        ]);
+
+        $this->actingAs($director)->get(route('admin.posts.index'))->assertOk()->assertSee('Approved')->assertDontSee('Taken off the feed');
+        $post->update(['is_published' => false]);
+        $this->actingAs($director)->get(route('admin.posts.index'))->assertOk()->assertSee('Taken off the feed');
+    }
 }
