@@ -23,7 +23,7 @@ class User extends Authenticatable
     ];
 
     /** Roles a person may ask for on the public "Request access" form. */
-    public const REQUESTABLE_ROLES = ['member', 'board_director', 'editor', 'reviewer', 'community'];
+    public const REQUESTABLE_ROLES = ['feed_member', 'member', 'board_director', 'editor', 'reviewer', 'community'];
 
     public function reviewer(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
@@ -46,6 +46,24 @@ class User extends Authenticatable
         return $this->photo_path && \Illuminate\Support\Facades\Route::has('admin.directory.photo')
             ? route('admin.directory.photo', ['user' => $this->id, 'v' => substr(md5($this->photo_path), 0, 8)])
             : null;
+    }
+
+    /** The photo this person chose for the public feed. Never the private staff photo. */
+    public function publicPhotoUrl(): ?string
+    {
+        return $this->public_photo_path && \Illuminate\Support\Facades\Route::has('feed.photo')
+            ? route('feed.photo', ['user' => $this->id, 'v' => substr(md5($this->public_photo_path), 0, 8)])
+            : null;
+    }
+
+    /** Where this person goes after signing in. Feed Members have no dashboard. */
+    public function homeUrl(): string
+    {
+        return match (true) {
+            $this->hasPermission('dashboard.view') => route('admin.dashboard'),
+            (bool) $this->must_change_password => route('admin.profile.edit'),
+            default => route('feed.index'),
+        };
     }
 
     public function isPending(): bool

@@ -1,8 +1,15 @@
 {{-- One feed post as a social card. Reactions post to feed.react via site-r3.js (keeps .post / data-react / data-n / data-total);
-     comments post to feed.comment and are held for moderation. Colours come from the site tokens, so light + dark both work. --}}
+     members' comments go live at once, visitors' comments are held for moderation (feed.js, FeedCommentController).
+     People's own words sit between user markers (see TextOverrides). Colours come from the site tokens, so light + dark both work. --}}
 @php
     $counts = $post->reactionCounts();
-    $comments = $post->approvedComments;
+    $viewer ??= \Modules\Publishing\Support\FeedViewer::from(request());
+    $comments = $post->threads($viewer)->limit(3)->get();
+    $threads = $post->threads($viewer)->count();
+    $commentCount = $post->commentCount();
+    $person = $post->as_member ? $post->submitter : null;
+    $mine = $post->reactions->pluck('type')->all();
+    $q = app()->getLocale() === 'bn' ? ['lang' => 'bn'] : [];
     $bn = app()->getLocale() === 'bn';
     $t = fn ($en, $b) => $bn ? $b : $en;
     $reactLabels = ['like' => 'পছন্দ', 'insightful' => 'অন্তর্দৃষ্টি', 'support' => 'সমর্থন'];
@@ -15,13 +22,31 @@
     $total = array_sum($counts);
     $shareUrl = localized_route('feed.index').'#post-'.$post->id;
 @endphp
-<article class="post overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_2px_rgb(10_31_78/0.06)]" id="post-{{ $post->id }}" data-post="{{ $post->id }}" data-react-url="{{ route('feed.react', $post) }}">
+<article class="post feed-card" id="post-{{ $post->id }}" data-post="{{ $post->id }}" data-react-url="{{ route('feed.react', $post) }}">
     <header class="flex items-center gap-3 px-5 pt-4">
-        <span class="post-av grid size-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[var(--border)]" aria-hidden="true"><x-delta-mark loading="lazy" class="size-7" /></span>
-        <div class="min-w-0 leading-tight">
-            <b class="block text-[0.95rem] text-[var(--heading)]">{{ $t('Delta Initiatives', 'ডেল্টা ইনিশিয়েটিভস') }}@if($post->is_demo) <span class="ml-1 rounded-full bg-[var(--surface-alt)] px-2 py-0.5 align-middle text-[0.65rem] font-semibold uppercase tracking-wide text-[var(--muted)] ring-1 ring-[var(--border)]">{{ $t('Sample post', 'নমুনা পোস্ট') }}</span>@endif</b>
+        @if($post->as_member)
+            @include('publishing::feed.avatar', ['person' => $person, 'name' => $person?->name ?? $t('Former member', 'প্রাক্তন সদস্য')])
+        @else
+            <span class="post-av grid size-11 shrink-0 place-items-center rounded-full bg-white ring-1 ring-[var(--border)]" aria-hidden="true"><x-delta-mark loading="lazy" class="size-7" /></span>
+        @endif
+        <div class="min-w-0 flex-1 leading-tight">
+            @if($post->as_member)
+                <b class="block text-[0.95rem] text-[var(--heading)] wrap-anywhere"><!--user-->{{ $person?->name ?? $t('Former member', 'প্রাক্তন সদস্য') }}<!--/user--></b>
+                @if($person?->public_headline)<span class="block text-xs leading-snug text-[var(--muted)]"><!--user-->{{ $person->public_headline }}<!--/user--></span>@endif
+            @else
+                <b class="block text-[0.95rem] text-[var(--heading)]">{{ $t('Delta Initiatives', 'ডেল্টা ইনিশিয়েটিভস') }}@if($post->is_demo) <span class="ml-1 rounded-full bg-[var(--surface-alt)] px-2 py-0.5 align-middle text-[0.65rem] font-semibold uppercase tracking-wide text-[var(--muted)] ring-1 ring-[var(--border)]">{{ $t('Sample post', 'নমুনা পোস্ট') }}</span>@endif</b>
+            @endif
             <time class="text-xs text-[var(--muted)]" datetime="{{ $post->published_at?->toIso8601String() }}" title="{{ bn_digits($post->published_at?->format('j M Y, H:i')) }}">{{ bn_digits($post->published_at?->diffForHumans()) }} · {{ localized_date($post->published_at) }}</time>
         </div>
+        @if($viewer->owns($post) || $viewer->canModerate())
+            <details class="feed-menu" data-menu>
+                <summary aria-label="{{ $t('Post options', 'পোস্টের অপশন') }}">⋯</summary>
+                <div>
+                    @if($viewer->owns($post))<button type="button" data-post-action="{{ route('feed.destroy', [$post] + $q) }}" data-method="DELETE" data-ask="deletePost">{{ $t('Delete post', 'পোস্ট মুছুন') }}</button>@endif
+                    @if($viewer->canModerate())<button type="button" data-post-action="{{ route('feed.hide', [$post] + $q) }}" data-method="POST" data-ask="hidePost">{{ $t('Take off the feed', 'ফিড থেকে সরান') }}</button>@endif
+                </div>
+            </details>
+        @endif
     </header>
 
     @php
@@ -38,12 +63,24 @@
         }
     @endphp
     @if($post->body)
-        <div class="post-body whitespace-pre-line px-5 pt-3 text-[0.97rem] leading-relaxed text-[var(--text)]">{{ $bodyText }}</div>
+        <div class="post-body feed-text" data-clamp><!--user-->{{ \Modules\Publishing\Models\FeedPost::rich($bodyText) }}<!--/user--></div>
     @endif
 
     @if($post->image_key || $post->image_path)
         <div class="mt-3 bg-[var(--surface-alt)]">
             <x-publishing::picture :image="$post->image_key" :upload="$post->image_path" sizes="(max-width: 760px) 100vw, 680px" class="post-pic block max-h-[34rem] w-full object-cover" />
+        </div>
+    @endif
+
+    @if($post->media->isNotEmpty())
+        <div class="feed-media" data-media="{{ $post->media->count() }}">
+            @foreach($post->media as $media)
+                @if($media->type === 'video')
+                    <video src="{{ $media->url() }}#t=0.1" controls playsinline muted preload="metadata" data-auto aria-label="{{ $t('Video in this post', 'এই পোস্টের ভিডিও') }}"></video>
+                @else
+                    <a href="{{ $media->url() }}" data-photo><img src="{{ $media->url() }}" alt="{{ $t('Photo in this post', 'এই পোস্টের ছবি') }}" width="{{ $media->width ?: 1200 }}" height="{{ $media->height ?: 900 }}" loading="lazy" decoding="async"></a>
+                @endif
+            @endforeach
         </div>
     @endif
 
@@ -60,19 +97,23 @@
                 <span class="grid size-[1.15rem] place-items-center rounded-full bg-[var(--proof-rule)] text-white ring-2 ring-[var(--surface)]"><svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor">{!! $reactIcons['like'] !!}</svg></span>
                 <span class="grid size-[1.15rem] place-items-center rounded-full bg-[var(--color-green-600)] text-white ring-2 ring-[var(--surface)]"><svg class="size-2.5" viewBox="0 0 24 24" fill="currentColor">{!! $reactIcons['support'] !!}</svg></span>
             </span>
-            <b data-total class="font-semibold text-[var(--text)]">{{ bn_digits($total) }}</b> {{ $t('likes and support', 'পছন্দ ও সমর্থন') }}
+            {{ $t('Likes and support:', 'পছন্দ ও সমর্থন:') }} <b data-total class="font-semibold text-[var(--text)]">{{ bn_digits($total) }}</b>
         </span>
-        <span>{{ bn_digits($comments->count()) }} {{ $t($comments->count() === 1 ? 'comment' : 'comments', 'মন্তব্য') }}</span>
+        <button type="button" class="feed-count" data-open-comments><span data-comment-count>{{ bn_digits($commentCount) }}</span> {{ $t('comments', 'মন্তব্য') }}</button>
     </div>
 
     <div class="mx-3 mt-2 flex flex-wrap items-center gap-1 border-t border-[var(--border)] py-1.5" role="group" aria-label="{{ $t('Reactions', 'প্রতিক্রিয়া') }}">
         @foreach(\Modules\Publishing\Models\FeedPost::REACTIONS as $type => $label)
-            <button type="button" data-react="{{ $type }}" aria-pressed="false"
+            <button type="button" data-react="{{ $type }}" aria-pressed="{{ in_array($type, $mine, true) ? 'true' : 'false' }}"
                     class="inline-flex min-h-11 flex-1 basis-2/5 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm sm:basis-0 font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)] aria-pressed:text-[var(--link)] aria-pressed:[&_svg]:text-[var(--proof-rule)] disabled:opacity-60">
                 <svg class="size-[1.15rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $reactIcons[$type] !!}</svg>
                 <span>{{ $bn ? $reactLabels[$type] : $label }}</span> <b data-n class="text-xs font-semibold tabular-nums">{{ ($counts[$type] ?? 0) > 0 ? bn_digits($counts[$type]) : '' }}</b>
             </button>
         @endforeach
+        <button type="button" data-open-comments class="inline-flex min-h-11 flex-1 basis-2/5 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm sm:basis-0 font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)]">
+            <svg class="size-[1.15rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"/></svg>
+            {{ $t('Comment', 'মন্তব্য') }}
+        </button>
         <a href="{{ $shareUrl }}" data-copy-link data-url="{{ $shareUrl }}"
            class="share-copy inline-flex min-h-11 flex-1 basis-2/5 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-sm sm:basis-0 font-semibold text-[var(--muted)] transition hover:bg-[var(--surface-alt)]">
             <svg class="size-[1.15rem] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7M16 6l-4-4-4 4M12 2v13"/></svg>
@@ -80,21 +121,42 @@
         </a>
     </div>
 
-    <details class="comments group border-t border-[var(--border)] bg-[var(--surface-alt)] px-5 py-1" @if($formErr) open @endif>
+    <details class="comments group border-t border-[var(--border)] px-4 py-1 sm:px-5" data-comments @if($formErr) open @endif>
         <summary class="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-semibold text-[var(--heading)]">
             <svg class="size-4 transition group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-            {{ $t('Comments', 'মন্তব্য') }} ({{ bn_digits($comments->count()) }})
+            <span>{{ $t('Comments', 'মন্তব্য') }} (<span data-comment-count>{{ bn_digits($commentCount) }}</span>)</span>
         </summary>
-        @if($comments->isNotEmpty())
-            <ul class="c-list mt-3 space-y-2.5">
-                @foreach($comments as $comment)
-                    <li class="flex gap-2.5">
-                        <span class="grid size-8 shrink-0 place-items-center rounded-full bg-[var(--surface)] text-[0.7rem] font-semibold text-[var(--heading)] ring-1 ring-[var(--border)]">{{ initials($comment->name) }}</span>
-                        <div class="rounded-2xl rounded-tl-sm bg-[var(--surface)] px-3 py-2 text-sm ring-1 ring-[var(--border)]"><b class="block text-[var(--heading)]">{{ $comment->name }}</b><span class="text-[var(--text)]">{{ $comment->body }}</span></div>
-                    </li>
-                @endforeach
-            </ul>
+        @if($viewer->user)
+            <form class="feed-reply" data-comment-form action="{{ route('feed.comments.store', [$post] + $q) }}">
+                @include('publishing::feed.avatar', ['person' => $viewer->user, 'name' => $viewer->user->name])
+                <div class="min-w-0 flex-1">
+                    <label class="sr-only" for="c-m-{{ $post->id }}">{{ $t('Comment', 'মন্তব্য') }}</label>
+                    <textarea id="c-m-{{ $post->id }}" name="body" rows="1" maxlength="1000" data-grow placeholder="{{ $t('Add a comment…', 'মন্তব্য লিখুন…') }}"></textarea>
+                    <p class="feed-error" data-error role="alert" hidden></p>
+                </div>
+                <button class="btn btn-primary" disabled>{{ $t('Post', 'পোস্ট') }}</button>
+            </form>
         @endif
+
+        <div class="feed-sort" data-sort-box data-url="{{ route('feed.comments', [$post] + $q) }}" @if($threads < 2) hidden @endif>
+            <label for="c-s-{{ $post->id }}">{{ $t('Sort by', 'সাজান') }}</label>
+            <select id="c-s-{{ $post->id }}" data-sort>
+                <option value="top">{{ $t('Most liked', 'সবচেয়ে পছন্দের') }}</option>
+                <option value="new">{{ $t('Newest', 'সবচেয়ে নতুন') }}</option>
+            </select>
+        </div>
+        <ul class="feed-thread" role="list" data-thread>
+            @foreach($comments as $comment)
+                @include('publishing::feed.comment')
+            @endforeach
+        </ul>
+        @if($threads > $comments->count())
+            <button type="button" class="feed-text-btn" data-more-comments>{{ $t('Show more comments', 'আরও মন্তব্য দেখুন') }}</button>
+        @endif
+
+        @unless($viewer->user)
+        <div class="feed-guest">
+            <p><a class="link" href="{{ route('feed.sign-in', $q) }}">{{ $t('Sign in', 'সাইন ইন') }}</a> {{ $t('or', 'অথবা') }} <a class="link" href="{{ route('admin.register', ['join' => 'feed']) }}">{{ $t('register', 'রেজিস্টার') }}</a> {{ $t('to reply. Or comment as a guest:', 'করে উত্তর দিন। অথবা অতিথি হিসেবে মন্তব্য করুন:') }}</p>
         <form method="POST" action="{{ route('feed.comment', $post) }}" class="c-form mt-4 space-y-3 pb-2" data-guard novalidate>
             @csrf
             <x-honeypot />
@@ -112,5 +174,7 @@
                 <p class="text-xs text-[var(--muted)]">{{ $t('Comments appear after a moderator approves them.', 'মডারেটর অনুমোদনের পর মন্তব্য প্রকাশিত হয়।') }}</p>
             </div>
         </form>
+        </div>
+        @endunless
     </details>
 </article>

@@ -30,7 +30,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('admin.login'));
-        $middleware->redirectUsersTo(fn () => route('admin.dashboard'));
+        $middleware->redirectUsersTo(fn ($request) => $request->user()?->homeUrl() ?? route('admin.dashboard'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

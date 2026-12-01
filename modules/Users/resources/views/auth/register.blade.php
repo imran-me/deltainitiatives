@@ -11,7 +11,7 @@
         <div>
             <label for="requested_role" class="block text-sm font-medium text-navy-800">I am joining as <span class="text-red-600">*</span></label>
             <select id="requested_role" name="requested_role" required class="field-control">
-                @foreach($roles as $key => $label)<option value="{{ $key }}" @selected(old('requested_role', 'member') === $key)>{{ $label }}</option>@endforeach
+                @foreach($roles as $key => $label)<option value="{{ $key }}" @selected(old('requested_role', $suggested ?? 'member') === $key)>{{ $label }}</option>@endforeach
             </select>
             @error('requested_role')<p class="mt-1 text-sm text-red-700">{{ $message }}</p>@enderror
         </div>

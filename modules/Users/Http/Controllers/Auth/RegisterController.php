@@ -23,10 +23,14 @@ class RegisterController extends Controller
     public function create(): View|RedirectResponse
     {
         if (Auth::check()) {
-            return redirect()->route('admin.dashboard');
+            return redirect()->to(Auth::user()->homeUrl());
         }
 
-        return view('users::auth.register', ['roles' => $this->roleOptions()]);
+        // The feed's "Register" link suggests Feed Member; whoever approves the request still decides the role.
+        return view('users::auth.register', [
+            'roles' => $this->roleOptions(),
+            'suggested' => request()->query('join') === 'feed' ? 'feed_member' : 'member',
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

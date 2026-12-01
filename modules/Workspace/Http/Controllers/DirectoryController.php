@@ -15,7 +15,7 @@ class DirectoryController extends Controller
 {
     public function index(Request $request): View
     {
-        $people = User::query()->active()
+        $people = User::query()->active()->withPermission('dashboard.view')
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w
                 ->where('name', 'like', '%'.$request->input('q').'%')->orWhere('title', 'like', '%'.$request->input('q').'%')))
             ->orderBy('name')->get();

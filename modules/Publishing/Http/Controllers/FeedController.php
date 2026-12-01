@@ -2,17 +2,17 @@
 
 namespace Modules\Publishing\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Controller;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
-use Modules\Publishing\Http\Requests\FeedCommentRequest;
-use Modules\Publishing\Models\FeedComment;
+use Modules\Publishing\Models\FeedAnnouncement;
 use Modules\Publishing\Models\FeedPost;
+use Modules\Publishing\Support\FeedViewer;
 
 class FeedController extends Controller
 {
@@ -20,33 +20,52 @@ class FeedController extends Controller
 
     public function index(Request $request): View
     {
-        $posts = FeedPost::query()->visible()->real()
-            ->with('approvedComments')
+        return $this->page($request, 'publishing::feed.index');
+    }
+
+    public function indexBn(Request $request): View
+    {
+        return $this->page($request, 'publishing::feed.bn');
+    }
+
+    protected function page(Request $request, string $view): View
+    {
+        $viewer = FeedViewer::from($request);
+        $posts = self::forViewer(FeedPost::query()->visible()->real(), $viewer)
             ->orderByDesc('published_at')->orderByDesc('id')
             ->paginate(self::PER_PAGE);
 
         // Infinite scroll asks for the next page as an HTML fragment.
         if ($request->boolean('partial') || $request->ajax()) {
-            return view('publishing::feed.page', ['posts' => $posts]);
+            return view('publishing::feed.page', ['posts' => $posts, 'viewer' => $viewer]);
         }
 
-        return view('publishing::feed.index', ['posts' => $posts]);
+        return view($view, [
+            'posts' => $posts, 'viewer' => $viewer,
+            'announcements' => FeedAnnouncement::current(app()->getLocale()),
+        ]);
     }
 
-    public function indexBn(): View
+    /** Loads what a post card shows, including this viewer's own reactions. */
+    protected static function forViewer(Builder $query, FeedViewer $viewer): Builder
     {
-        $posts = FeedPost::query()->visible()->real()->with('approvedComments')
-            ->orderByDesc('published_at')->orderByDesc('id')->paginate(self::PER_PAGE);
+        return $query->with(['media', 'submitter', 'reactions' => fn ($q) => $q->where('visitor', $viewer->key)]);
+    }
 
-        return view('publishing::feed.bn', ['posts' => $posts]);
+    /** One post card, for a post that was just published. */
+    public static function postHtml(FeedPost $post, FeedViewer $viewer): string
+    {
+        $post = self::forViewer(FeedPost::query()->whereKey($post->id), $viewer)->firstOrFail();
+
+        return view('publishing::partials.post', ['post' => $post, 'viewer' => $viewer])->render();
     }
 
     public function react(Request $request, FeedPost $post): JsonResponse
     {
-        abort_unless($post->is_published && $post->published_at && $post->published_at->isPast(), 404);
+        abort_unless($post->isPublic(), 404);
 
         $data = $request->validate(['type' => ['required', Rule::in(array_keys(FeedPost::REACTIONS))]]);
-        $visitor = $this->visitor($request);
+        $visitor = FeedViewer::from($request)->key;
 
         $existing = $post->reactions()->where('type', $data['type'])->where('visitor', $visitor)->first();
 
@@ -65,34 +84,10 @@ class FeedController extends Controller
         return response()->json(['reacted' => $reacted, 'counts' => $post->reactionCounts()]);
     }
 
-    public function comment(FeedCommentRequest $request, FeedPost $post): RedirectResponse
-    {
-        abort_unless($post->is_published && $post->published_at && $post->published_at->isPast(), 404);
-
-        $data = $request->payload();
-
-        FeedComment::query()->create([
-            'feed_post_id' => $post->id,
-            'name' => trim($data['name']),
-            'body' => trim($data['body']),
-            'status' => 'pending',
-            'visitor' => $this->visitor($request),
-        ]);
-
-        return redirect()->to(route('feed.index').'#post-'.$post->id)
-            ->with('success', 'Thank you. Your comment will appear after a moderator approves it.');
-    }
-
     public function latest(): JsonResponse
     {
         $latest = Cache::remember('feed.latest', 300, fn () => FeedPost::query()->visible()->real()->max('published_at'));
 
         return response()->json(['latest' => $latest ? \Illuminate\Support\Carbon::parse($latest)->toIso8601String() : null]);
-    }
-
-    /** Anonymous, non-reversible visitor key for de-duplicating reactions. */
-    protected function visitor(Request $request): string
-    {
-        return hash('sha256', $request->ip().'|'.substr((string) $request->userAgent(), 0, 200).'|'.config('app.key'));
     }
 }

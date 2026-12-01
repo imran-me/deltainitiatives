@@ -33,7 +33,7 @@ class Round10Test extends TestCase
         FeedPost::create(['body' => 'পরীক্ষা', 'published_at' => now()->subDay(), 'is_published' => true, 'is_demo' => false]);
         $this->get('/bn/feed')->assertOk()
             ->assertSee('মন্তব্য করুন')->assertSee('পছন্দ')->assertSee('শেয়ার')
-            ->assertSee('মন্তব্য (০)', false)->assertDontSee('Post comment');
+            ->assertSee('মন্তব্য (<span data-comment-count>০</span>)', false)->assertDontSee('Post comment');
         app()->setLocale('en');
         $this->get('/feed')->assertOk()->assertSee('Post comment');
     }

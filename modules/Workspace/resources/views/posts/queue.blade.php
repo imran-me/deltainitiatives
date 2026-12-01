@@ -5,6 +5,13 @@
         @forelse($pending as $post)
             <x-admin::panel :title="'From '.($post->submitter?->name ?? 'a former user')" :description="$post->submitted_at?->diffForHumans()">
                 <p class="text-sm leading-relaxed whitespace-pre-line text-navy-900">{{ $post->body }}</p>
+                @foreach($post->media as $media)
+                    @if($media->type === 'video')
+                        <video class="mt-3 max-h-96 max-w-full rounded-lg bg-black" src="{{ $media->url() }}" controls preload="metadata" playsinline></video>
+                    @else
+                        <img class="mt-3 max-h-96 max-w-full rounded-lg" src="{{ $media->url() }}" alt="Photo in this post" loading="lazy">
+                    @endif
+                @endforeach
                 @if($post->link_url)<p class="mt-2 text-xs text-navy-500">Link: {{ $post->link_title ?: $post->link_url }}</p>@endif
                 <div class="mt-5 grid gap-4 border-t border-navy-100 pt-4 md:grid-cols-2">
                     <form method="POST" action="{{ route('admin.posts.approve', $post) }}">@csrf
