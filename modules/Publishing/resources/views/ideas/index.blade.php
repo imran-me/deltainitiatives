@@ -2,6 +2,10 @@
 @php
     $t = 'ideaportal::ideas.public.';
     $loc = app()->getLocale() === 'bn' ? 'bn' : 'en';
+    // On the Bangla page, the intro changes only together with the approved founder wording.
+    $showFounder = $founderIdeas->isNotEmpty();
+    $intro = ['lead' => ($showFounder ? $founderWords['hero'] ?? null : null) ?: __($t.'lead'),
+        'meta' => ($showFounder ? $founderWords['meta'] ?? null : null) ?: __($t.'meta_description')];
     $filtered = $filters['sector'] !== '' || $filters['stage'] !== '' || $filters['sdg'] > 0;
     $sectorOptions = collect($sectors)->map(fn ($s) => $s[$loc] ?? $s['en'])->all();
     $sdgOptions = collect($sdgs)->map(fn ($s, $n) => 'SDG '.$n.' · '.($s[$loc] ?? $s['en']))->all();
@@ -10,15 +14,20 @@
         array_map(fn ($s) => ['value' => $s, 'label' => __('ideaportal::ideas.stages.'.$s), 'stage' => $s], $stages),
     );
 @endphp
-<x-layouts.public :title="__($t.'meta_title')" :description="__($t.'meta_description')">
+<x-layouts.public :title="__($t.'meta_title')" :description="$intro['meta']">
     <x-ui.page-hero
         :eyebrow="__($t.'eyebrow')"
         :title="__($t.'title')"
-        :lead="__($t.'lead')"
+        :lead="$intro['lead']"
         :ctas="[
             ['label' => __($t.'submit'), 'href' => localized_route('ideas.create')],
             ['label' => __($t.'judge'), 'href' => route('ideas.how-we-judge'), 'variant' => 'secondary'],
         ]" />
+
+    {{-- With no public ideas yet, the founder's ideas open the page; later, the submitted ideas come first. --}}
+    @if($showFounder && $total === 0)
+        @include('publishing::ideas.founder')
+    @endif
 
     <x-ui.section tone="mist" id="ideas">
         @if($total > 0)
@@ -62,6 +71,10 @@
     </x-ui.section>
 
     <x-ui.trust-band />
+
+    @if($showFounder && $total > 0)
+        @include('publishing::ideas.founder')
+    @endif
 
     <x-ui.section tone="navy" id="your-turn" :eyebrow="__($t.'turn_eyebrow')" :title="__($t.'turn_title')" :lead="__($t.'turn_body')">
         <div class="btns items-center">

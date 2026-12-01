@@ -99,10 +99,10 @@ return [
 
     'public' => [
         'meta_title' => 'Ideas',
-        'meta_description' => 'Ideas that passed the Real-Problem Test, each credited to the person who had it.',
+        'meta_description' => 'Submitted ideas that passed the Real-Problem Test, each credited to the person who had it.',
         'eyebrow' => 'Ideas',
         'title' => 'Ideas with a buyer.',
-        'lead' => 'Every idea here passed our Real-Problem Test. Each one is credited to the person who had it.',
+        'lead' => 'Every submitted idea here passed our Real-Problem Test. Each one is credited to the person who had it.',
         'submit' => 'Submit an idea',
         'judge' => 'How we judge',
         'filters' => 'Filter ideas',

@@ -351,11 +351,18 @@ function initTeam() {
     }
 
     const clearHash = () => history.replaceState(null, '', location.pathname + location.search);
+    // A broken address such as #%E0%A4 must not stop the page's scripts.
+    const hashSlug = () => {
+        try { return decodeURIComponent(location.hash.slice(1)); } catch { return ''; }
+    };
     const openFromHash = () => {
-        const slug = decodeURIComponent(location.hash.slice(1));
+        const slug = hashSlug();
         const target = $$('dialog[data-slug]').find((d) => d.dataset.slug === slug);
         $$('dialog[data-slug][open]').forEach((d) => d !== target && d.close());
-        if (target && !target.open) target.showModal();
+        if (!target || target.open) return;
+        // Focus the person's card first, so closing the profile returns there.
+        $$('[data-team-open]').find((a) => a.dataset.teamOpen === target.id)?.focus({ preventScroll: true });
+        target.showModal();
     };
 
     $$('[data-team-open]').forEach((link) => link.addEventListener('click', (e) => {
@@ -369,7 +376,7 @@ function initTeam() {
         $('[data-team-close]', dialog)?.addEventListener('click', () => dialog.close());
         dialog.addEventListener('click', (e) => e.target === dialog && dialog.close());
         dialog.addEventListener('close', () => {
-            if (decodeURIComponent(location.hash.slice(1)) === dialog.dataset.slug) clearHash();
+            if (hashSlug() === dialog.dataset.slug) clearHash();
         });
     });
     window.addEventListener('hashchange', openFromHash);

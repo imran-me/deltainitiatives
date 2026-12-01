@@ -64,7 +64,7 @@
                         $title = ($bn ? $service->title_bn : null) ?: $service->title_en ?: $service->title;
                         $outcome = ($bn ? $service->outcome_bn : null) ?: $service->outcome_en ?: $service->outcome;
                     @endphp
-                    <li class="group relative grid items-center gap-4 border-b border-[var(--border)] py-6 md:grid-cols-[3rem_minmax(0,1fr)_auto_2rem]" data-reveal>
+                    <li class="row-link group relative grid items-center gap-4 border-b border-[var(--border)] py-6 md:grid-cols-[3rem_minmax(0,1fr)_auto_2rem]" data-reveal>
                         <span class="grid size-12 place-items-center bg-[var(--surface)] text-[var(--heading)] ring-1 ring-[var(--border)]" aria-hidden="true">
                             @if($service->icon)<x-icon :name="$service->icon" :stroke="1.5" class="size-6" />@else<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4 21 20H3Z"/></svg>@endif
                         </span>
@@ -76,7 +76,7 @@
                             <span class="chip chip-ink">Project</span>
                             <span class="chip chip-ink">Monthly</span>
                         </div>
-                        <span class="hidden text-xl text-[var(--heading)] transition group-hover:translate-x-1 md:block" aria-hidden="true">→</span>
+                        <span class="row-arrow hidden text-xl text-[var(--heading)] transition group-hover:translate-x-1 md:block" aria-hidden="true">→</span>
                     </li>
                 @endforeach
             </ul>

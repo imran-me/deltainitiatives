@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use Modules\IdeaPortal\Models\IdeaSubmission;
+use Modules\Publishing\Models\FounderIdea;
 use Modules\Publishing\Models\PublicIdea;
 
 /**
@@ -19,8 +20,7 @@ class PublicIdeaController extends Controller
     /** Published + consented + public stage. */
     protected function visible(): Builder
     {
-        return PublicIdea::query()->visible()
-            ->whereHas('submission', fn (Builder $q) => $q->publiclyVisible())
+        return PublicIdea::query()->withPage()
             ->with(['submission.authors']);
     }
 
@@ -50,6 +50,9 @@ class PublicIdeaController extends Controller
         return view('publishing::ideas.index', [
             'ideas' => $ideas,
             'total' => $total,
+            // The founder's own ideas: not judged, not filtered, no receipts. Shown in their own section.
+            'founderIdeas' => FounderIdea::shownIn(app()->getLocale()),
+            'founderWords' => FounderIdea::wording(app()->getLocale()),
             'filters' => ['sector' => $sector, 'stage' => $stage, 'sdg' => $sdg],
             'sectors' => $sectors,
             'sdgs' => $sdgs,

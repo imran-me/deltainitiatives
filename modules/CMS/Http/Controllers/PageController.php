@@ -6,6 +6,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use Modules\CMS\Models\CoreValue;
 use Modules\CMS\Models\TeamMember;
+use Modules\Publishing\Models\FounderIdea;
 
 class PageController extends Controller
 {
@@ -17,7 +18,10 @@ class PageController extends Controller
     /** /our-team and /bn/our-team: the published team from Admin → Team. */
     public function team(): View
     {
-        return view('cms::team', ['team' => TeamMember::query()->published()->ordered()->where('group', 'team')->get()]);
+        return view('cms::team', [
+            'team' => TeamMember::query()->published()->ordered()->where('group', 'team')->get(),
+            'founderIdeas' => FounderIdea::shownIn(app()->getLocale())->isNotEmpty(),
+        ]);
     }
 
     public function about(): View

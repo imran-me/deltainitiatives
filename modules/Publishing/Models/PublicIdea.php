@@ -57,6 +57,12 @@ class PublicIdea extends Model
         return $query->where('is_published', true);
     }
 
+    /** Has its own public page: published, and its submission agreed and is at a public stage. */
+    public function scopeWithPage(Builder $query): Builder
+    {
+        return $query->visible()->whereHas('submission', fn (Builder $q) => $q->publiclyVisible());
+    }
+
     public function stageName(): string
     {
         return self::STAGES[min(max((int) $this->stage, 0), 4)];

@@ -7,6 +7,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use Modules\Publishing\Models\Article;
 use Modules\Publishing\Models\Person;
+use Modules\Publishing\Models\FounderIdea;
 use Modules\Publishing\Models\PublicIdea;
 
 class ContentController extends Controller
@@ -108,10 +109,14 @@ class ContentController extends Controller
 
         if (mb_strlen($q) >= 2) {
             $like = '%'.addcslashes($q, '%_'.chr(92)).'%';
-            $groups['Ideas'] = PublicIdea::query()->visible()
+            $groups['Ideas'] = PublicIdea::query()->withPage()
                 ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('problem', 'like', $like)->orWhere('solution', 'like', $like))
                 ->orderBy('title')->limit(10)->get()
                 ->map(fn ($i) => ['title' => $i->title, 'meta' => $i->areaName(), 'url' => route('public-ideas.show', $i)]);
+            $groups['Ideas'] = FounderIdea::shownIn('en')
+                ->filter(fn ($i) => mb_stripos($i->name.' '.$i->tagline.' '.$i->solution.' '.$i->problem, $q) !== false)
+                ->map(fn ($i) => ['title' => $i->name, 'meta' => "Founder's idea", 'url' => route('public-ideas.index').'#idea-'.$i->slug])
+                ->concat($groups['Ideas'])->values();
             $groups['Insights'] = Article::query()->visible()
                 ->where(fn ($w) => $w->where('title', 'like', $like)->orWhere('summary', 'like', $like)->orWhere('tags', 'like', $like))
                 ->orderByDesc('published_at')->limit(10)->get()
