@@ -55,7 +55,8 @@ class NotificationController extends Controller
     public function subscribe(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'endpoint' => ['required', 'url', 'max:2000'],
+            'endpoint' => ['required', 'url:https', 'max:2000', fn (string $attribute, mixed $value, \Closure $fail) => PushSubscription::isAlertService((string) $value)
+                ? null : $fail('Alerts are not supported in this browser.')],
             'keys.p256dh' => ['required', 'string', 'max:255'],
             'keys.auth' => ['required', 'string', 'max:255'],
             'contentEncoding' => ['nullable', 'in:aesgcm,aes128gcm'],

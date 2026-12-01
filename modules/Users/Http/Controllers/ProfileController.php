@@ -59,6 +59,6 @@ class ProfileController extends Controller
 
         audit('user.password_changed', $user, 'Changed own password');
 
-        return redirect()->route('admin.dashboard')->with('success', 'Password updated. Other sessions have been signed out.');
+        return redirect()->to($user->homeUrl())->with('success', 'Password updated. Other sessions have been signed out.');
     }
 }

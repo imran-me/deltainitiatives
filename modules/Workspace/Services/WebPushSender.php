@@ -19,7 +19,8 @@ class WebPushSender implements PushSender
 
     public function send(PushSubscription $subscription, array $payload): ?bool
     {
-        if (! $this->configured()) {
+        // Also covers addresses saved before this rule: they are skipped, never contacted.
+        if (! $this->configured() || ! PushSubscription::isAlertService($subscription->endpoint)) {
             return null;
         }
 

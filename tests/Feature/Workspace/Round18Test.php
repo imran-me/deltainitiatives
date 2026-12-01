@@ -66,7 +66,8 @@ class Round18Test extends WorkspaceTestCase
         $messages = app('mail.manager')->mailer('array')->getSymfonyTransport()->messages();
         $this->assertCount(1, $messages);
         $this->assertSame($on->email, $messages[0]->getEnvelope()->getRecipients()[0]->getAddress());
-        $this->assertStringContainsString('File report', $messages[0]->getOriginalMessage()->getBody()->bodyToString());
+        // The real text: the encoded form breaks long lines, which split these words for some name lengths.
+        $this->assertStringContainsString('File report', (string) $messages[0]->getOriginalMessage()->getTextBody());
     }
 
     public function test_digest_preference_can_be_switched_on(): void
