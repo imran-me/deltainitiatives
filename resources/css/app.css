@@ -1149,3 +1149,659 @@ body:has(.team-dialog[open]) { overflow: hidden; }
 .alerts-steps[open] summary::after, .profile-role[open] summary::after { content: '−'; }
 .alerts-steps ol { list-style: decimal; margin-left: 1.25rem; padding-bottom: 0.75rem; font-size: 0.875rem; line-height: 1.6; color: var(--color-navy-700); }
 .alerts-steps li + li { margin-top: 0.375rem; }
+
+/* ---------- Services: sticky stacked folders (<x-ui.service-stack>) ----------
+   The same scroll motion as the portfolio "Achievements": every card is sticky below the header,
+   each card's tab sits one step further right so the tabs line up as the cards pile up, and a
+   covered card fades toward the page. app.js (initServiceStacks) sets --svc-h (equal heights),
+   --svc-top (where cards stick) and each card's --dim. */
+.svc-stack {
+    --svc-pc: var(--surface);
+    --svc-rim: color-mix(in srgb, var(--heading) 16%, var(--border));
+    --svc-sh: rgb(10 31 78 / 0.12);
+    --svc-grid: rgb(10 31 78 / 0.045);
+    --svc-accent: linear-gradient(90deg, var(--color-ink-900) 0%, var(--color-green-600) 100%);
+    --svc-fade: var(--bg); /* what a covered card fades toward: the section background */
+    --svc-tab-h: 2.125rem;
+    --svc-tab-x: 1.125rem;
+    --svc-tab-gap: 0.375rem;
+    --svc-tab-w: min(12.5rem, (100% - 2 * var(--svc-tab-x) - (var(--svc-n, 6) - 1) * var(--svc-tab-gap)) / var(--svc-n, 6));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.5rem, 6vh, 4.5rem);
+}
+.tone-mist .svc-stack { --svc-fade: var(--surface-alt); }
+
+:root[data-theme='dark'] .svc-stack {
+    --svc-rim: rgb(220 232 247 / 0.2);
+    --svc-sh: rgb(0 0 0 / 0.42);
+    --svc-grid: rgb(220 232 247 / 0.05);
+    --svc-accent: linear-gradient(90deg, var(--color-mist) 0%, var(--color-green-400) 100%);
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) .svc-stack {
+        --svc-rim: rgb(220 232 247 / 0.2);
+        --svc-sh: rgb(0 0 0 / 0.42);
+        --svc-grid: rgb(220 232 247 / 0.05);
+        --svc-accent: linear-gradient(90deg, var(--color-mist) 0%, var(--color-green-400) 100%);
+    }
+}
+
+.svc-item {
+    position: sticky;
+    top: var(--svc-top, 5.5rem);
+    padding-top: var(--svc-tab-h);
+}
+
+/* Folder tab: one step further right per card, so stacked cards show a row of tabs. */
+.svc-tab {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: calc(var(--svc-tab-x) + var(--i, 0) * (var(--svc-tab-w) + var(--svc-tab-gap)));
+    width: var(--svc-tab-w);
+    height: calc(var(--svc-tab-h) + 1px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--svc-rim);
+    border-bottom: 0;
+    border-radius: 10px 10px 0 0;
+    background: var(--svc-accent) top / 100% 3px no-repeat, var(--svc-pc);
+    color: var(--heading);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+}
+.svc-tab b {
+    flex-shrink: 0;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--proof-label);
+}
+.svc-tab > span { overflow: hidden; text-overflow: ellipsis; }
+/* the tab's feet curve into the card, rim included */
+.svc-tab::before,
+.svc-tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 11px;
+    height: 11px;
+}
+.svc-tab::before {
+    right: calc(100% - 1px);
+    background: radial-gradient(circle at 0 0, transparent 9.6px, var(--svc-rim) 10px, var(--svc-rim) 10.6px, var(--svc-pc) 11px);
+}
+.svc-tab::after {
+    left: calc(100% - 1px);
+    background: radial-gradient(circle at 100% 0, transparent 9.6px, var(--svc-rim) 10px, var(--svc-rim) 10.6px, var(--svc-pc) 11px);
+}
+
+.svc-body {
+    position: relative;
+    min-height: var(--svc-h, 0px);
+    padding: clamp(1.125rem, 2.4vw, 1.75rem);
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    gap: clamp(1.25rem, 2.8vw, 2.25rem);
+    align-items: center;
+    border-radius: 22px;
+    background-color: var(--svc-pc);
+    background-image:
+        linear-gradient(var(--svc-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--svc-grid) 1px, transparent 1px);
+    background-size: 26px 26px;
+    box-shadow: inset 0 0 0 1px var(--svc-rim), 0 -6px 16px var(--svc-sh);
+}
+/* covered cards fade toward the page background; the tab row stays bright */
+.svc-body::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--svc-fade);
+    opacity: var(--dim, 0);
+    pointer-events: none;
+    will-change: opacity;
+}
+
+/* Picture of the service (mirrors .acf-media) */
+.svc-media {
+    padding: 0.5rem;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+}
+.svc-media img,
+.svc-media-icon {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 10px;
+}
+.svc-media-icon {
+    display: grid;
+    place-items: center;
+    color: var(--heading);
+    background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--color-green-600) 14%, transparent) 0%, transparent 66%);
+}
+
+/* Right column (mirrors .acf-content) */
+.svc-content { min-width: 0; }
+
+.svc-head-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.625rem;
+}
+
+.svc-stage {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--proof-label);
+}
+
+.svc-chips { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.svc-mini-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--heading);
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+}
+
+.svc-title {
+    font-size: clamp(1.4rem, 1.15rem + 1.2vw, 2rem);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--heading);
+    margin: 0 0 0.625rem;
+}
+
+.svc-outcome {
+    font-size: var(--text-lead);
+    line-height: 1.5;
+    font-weight: 500;
+    color: var(--text);
+    margin: 0 0 1.25rem;
+}
+
+.svc-sub {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--proof-label);
+    margin-bottom: 0.75rem;
+}
+.svc-sub-meta {
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+}
+
+.svc-points {
+    list-style: none;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    display: grid;
+    gap: 0.5rem;
+}
+.svc-points li {
+    position: relative;
+    padding-left: 1.125rem;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text);
+}
+.svc-points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.58em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--proof-rule);
+}
+
+.svc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.875rem 1.25rem;
+}
+
+.svc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.375rem;
+    border-radius: 999px;
+    border: 1px solid var(--svc-rim);
+    background: transparent;
+    color: var(--heading);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+    transition: border-color 220ms var(--ease-di), background-color 220ms var(--ease-di), color 220ms var(--ease-di), transform 220ms var(--ease-di);
+}
+.svc-btn:hover {
+    border-color: var(--color-green-600);
+    background: var(--color-green-600);
+    color: var(--color-paper);
+    transform: translateY(-2px);
+}
+.svc-btn svg { transition: transform 220ms var(--ease-di); }
+.svc-btn:hover svg { transform: translateX(4px); }
+
+.svc-link-secondary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--link);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    transition: color 180ms var(--ease-di);
+}
+.svc-link-secondary:hover { color: var(--heading); }
+
+@media (max-width: 56rem) {
+    .svc-body {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        align-items: start;
+        border-radius: 18px;
+        padding: 0.875rem;
+    }
+    .svc-media img,
+    .svc-media-icon { aspect-ratio: 16 / 9; }
+    .svc-outcome { font-size: 1.0625rem; margin-bottom: 1rem; }
+}
+
+/* number-only tabs on small screens, like the portfolio */
+@media (max-width: 47.5rem) {
+    .svc-stack {
+        --svc-tab-h: 1.875rem;
+        --svc-tab-x: 0.75rem;
+        --svc-tab-gap: 0.25rem;
+        --svc-tab-w: min(2.75rem, (100% - 2 * var(--svc-tab-x) - (var(--svc-n, 6) - 1) * var(--svc-tab-gap)) / var(--svc-n, 6));
+    }
+    .svc-tab { padding-inline: 0.25rem; gap: 0; }
+    .svc-tab > span { display: none; }
+    .svc-points { gap: 0.375rem; margin-bottom: 1.125rem; }
+    .svc-points li { font-size: 0.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .svc-btn, .svc-btn svg { transition: none; }
+    .svc-btn:hover, .svc-btn:hover svg { transform: none; }
+}
+
+/* ------------------------------------------------------------------
+ | Deliverable folders: <x-ui.folder> inside <ol class="folders" data-folders>
+ | (services/show "What you get"). A green back with a tab, three paper
+ | pages and a frosted front pocket that carries the title.
+ | Open (.is-open, set by initFolders in app.js: mouse pointing, tap, or
+ | Enter on the title) the pocket tips forward 64deg and the pages rise
+ | and fan out above the folder as readable cards; the other folders
+ | fade back. Geometry is in cqi of the folder (the container), so one
+ | set of numbers works at every size: body 100 x 80, page 54 x 66.
+ | Motion follows a spring (damping 0.75, about 0.65 s); the pocket
+ | bounces once when it shuts. Pages go out staggered left to right.
+ * ------------------------------------------------------------------ */
+@layer components {
+    .folders {
+        --ease-folder: linear(0, 0.026, 0.09, 0.178, 0.279, 0.384, 0.483, 0.58, 0.667, 0.744, 0.81, 0.865, 0.909, 0.945, 0.973, 0.993, 1.008, 1.018, 1.024, 1.027, 1.028, 1.026, 1.021, 1.015, 1.01, 1.006, 1.003, 1.001, 1);
+        --ease-folder-shut: linear(0, 0.021, 0.073, 0.147, 0.232, 0.325, 0.416, 0.507, 0.59, 0.666, 0.736, 0.795, 0.847, 0.89, 0.927, 0.955, 0.978, 0.995, 0.997, 0.994, 0.991, 0.992, 0.994, 0.996, 0.998, 1);
+        --folder-time: 640ms;
+        position: relative; /* offsetParent for the folders (app.js measures them) */
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 3rem 1.5rem;
+        padding-top: 3rem; /* room for the pages when a folder opens */
+    }
+
+    /* Below desktop: one row that scrolls sideways, a folder and a half per screen, so the
+       pages stay big enough to read when they fan out. Padding holds the risen pages inside
+       the scroller; the negative margin gives that space back to the heading above. */
+    @media (width < 64rem) {
+        .folders {
+            display: flex;
+            gap: 1rem;
+            margin: -4.5rem -1rem 0;
+            padding: 6.5rem 1rem 1.5rem;
+            overflow-x: auto;
+            overflow-y: hidden;
+            overscroll-behavior-x: contain;
+            scroll-snap-type: x mandatory;
+            scroll-padding-inline: 1rem;
+            scrollbar-width: none;
+        }
+        .folders::-webkit-scrollbar { display: none; }
+        .folders > .folder { flex: 0 0 min(64%, 16.25rem); scroll-snap-align: center; }
+    }
+    @media (48rem <= width < 64rem) {
+        .folders { margin-inline: -1.5rem; padding-inline: 1.5rem; scroll-padding-inline: 1.5rem; }
+        .folders > .folder { flex-basis: 17.5rem; }
+    }
+
+    .folder {
+        --folder: var(--color-green-700);
+        --folder-tab-h: 2.125rem;
+        --folder-cap: 1.5rem;
+        container-type: inline-size;
+        position: relative;
+        padding-top: var(--folder-tab-h);
+        -webkit-tap-highlight-color: transparent;
+    }
+    .folder.is-open { z-index: 20; }
+
+    /* --fx / --fy: pointer position over the open folder (-1..1), set by app.js. */
+    .folder-body {
+        position: relative;
+        aspect-ratio: 5 / 4;
+        border-radius: 1rem;
+        background: var(--folder);
+        box-shadow: 0 22px 34px -20px rgb(10 31 78 / 0.5), 0 2px 4px rgb(10 31 78 / 0.08);
+        transform: perspective(1400px) rotateX(calc(var(--fy, 0) * -2.8deg)) rotateY(calc(var(--fx, 0) * 3.5deg));
+        transition:
+            transform 360ms var(--ease-di),
+            translate var(--folder-time) var(--ease-folder),
+            scale var(--folder-time) var(--ease-folder),
+            opacity 320ms var(--ease-di),
+            box-shadow 420ms var(--ease-di);
+    }
+    .folder.is-open .folder-body {
+        box-shadow: 0 30px 44px -22px rgb(10 31 78 / 0.55), 0 2px 4px rgb(10 31 78 / 0.08);
+    }
+
+    /* The other folders step back while one is open (desktop: they also slide aside, as far
+       as the screen allows: app.js sets --slide-before / --slide-after). */
+    .folders.has-open > .folder:not(.is-open) .folder-body { opacity: 0.4; }
+    @media (width >= 64rem) {
+        .folders.has-open > .folder[data-side='before'] .folder-body { translate: var(--slide-before, -72px) 0; scale: 0.92; }
+        .folders.has-open > .folder[data-side='after'] .folder-body { translate: var(--slide-after, 72px) 0; scale: 0.92; }
+    }
+
+    /* Tab: a flat middle plus two curved caps (masks), so the shape never stretches. */
+    .folder-tab {
+        position: absolute;
+        bottom: calc(100% - 1px); /* overlap the back by a pixel: no seam */
+        left: 50%;
+        translate: -50% 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: calc(50% - 2 * var(--folder-cap));
+        height: var(--folder-tab-h);
+        padding-inline: 0.25rem;
+        background: var(--folder);
+        color: var(--color-paper);
+        font-family: var(--font-mono);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        white-space: nowrap;
+    }
+    .folder-tab::before,
+    .folder-tab::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        width: calc(var(--folder-cap) + 1px);
+        height: 100%;
+        background: var(--folder);
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34C6 34 8.5 31 9.6 26.5L14.4 7.5C15.6 2.8 18.5 0 24 0H25V34Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 25 34' preserveAspectRatio='none'%3E%3Cpath d='M0 34C6 34 8.5 31 9.6 26.5L14.4 7.5C15.6 2.8 18.5 0 24 0H25V34Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+    }
+    .folder-tab::before { right: calc(100% - 1px); }
+    .folder-tab::after { left: calc(100% - 1px); transform: scaleX(-1); }
+    /* Narrow folders: a smaller tab so it keeps the reference proportions. */
+    @container (width < 15rem) {
+        .folder-tab { height: 1.75rem; min-width: 0; padding-inline: 0.125rem; font-size: 0.6875rem; }
+        .folder-tab::before, .folder-tab::after { width: calc(1rem + 1px); }
+    }
+
+    /* Pages. Each sits on the same base box (centred, its foot just above the folder's
+       floor) and is placed by --x/--y/--r/--s: resting inside, or fanned out when open.
+       --k orders the stagger; --spread-dx (app.js) keeps the fan on screen at the edges. */
+    .folder-pages { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+    .folder-page {
+        --s: 1;
+        --lift: 0;
+        position: absolute;
+        left: 23cqi;
+        top: 11.8cqi;
+        display: flex;
+        flex-direction: column;
+        width: 54cqi;
+        height: 66cqi;
+        padding: 3.4cqi 3.4cqi 3.8cqi;
+        border-radius: 1.8cqi;
+        background: var(--color-paper);
+        color: var(--color-ink-900);
+        box-shadow:
+            0 1px 2px rgb(10 31 78 / 0.16),
+            0 calc(3px + var(--lift) * 14px) calc(8px + var(--lift) * 26px) calc(-5px - var(--lift) * 8px) rgb(10 31 78 / calc(0.3 + var(--lift) * 0.2));
+        transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s));
+        transition:
+            transform var(--folder-time) var(--ease-folder) calc(var(--k) * 30ms),
+            translate 260ms var(--ease-di),
+            scale 260ms var(--ease-di),
+            box-shadow 320ms var(--ease-di);
+    }
+    .folder-page-left { --k: 0; --x: -17cqi; --y: -4cqi; --r: -3.5deg; z-index: 2; }
+    .folder-page-center { --k: 1; --x: 0cqi; --y: -8cqi; --r: 0.5deg; z-index: 1; }
+    .folder-page-right { --k: 2; --x: 16cqi; --y: 0cqi; --r: 3deg; z-index: 3; }
+
+    /* Open: centres 56.1cqi apart at 94%, just above the folder's top edge (reference spread). */
+    .folder.is-open .folder-page {
+        --s: 0.94;
+        --lift: 0.25;
+        transition-delay: calc(50ms + var(--k) * 45ms), 0s, 0s, 0s;
+    }
+    .folder.is-open .folder-page-left { --x: calc(-56.1cqi + var(--spread-dx, 0px)); --y: -44.7cqi; --r: 2.2deg; }
+    .folder.is-open .folder-page-center { --x: var(--spread-dx, 0px); --y: -48.6cqi; --r: -2.75deg; }
+    .folder.is-open .folder-page-right { --x: calc(56.1cqi + var(--spread-dx, 0px)); --y: -43.6cqi; --r: 1.65deg; }
+    .folder.is-open.is-settled .folder-page { transition-delay: 0s; }
+
+    @media (hover: hover) and (pointer: fine) {
+        .folder.is-open .folder-page:hover { --lift: 1; z-index: 5; translate: 0 -2.7cqi; scale: 1.05; }
+        .folder.is-open .folder-pages:has(.folder-page-left:hover) .folder-page-center,
+        .folder.is-open .folder-pages:has(.folder-page-center:hover) .folder-page-right { translate: 2.6cqi 0; }
+        .folder.is-open .folder-pages:has(.folder-page-center:hover) .folder-page-left,
+        .folder.is-open .folder-pages:has(.folder-page-right:hover) .folder-page-center { translate: -2.6cqi 0; }
+    }
+
+    .folder-page-art {
+        display: block;
+        flex: none;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 120 / 56;
+        border-radius: 1.2cqi;
+        background: var(--color-mist-50);
+        box-shadow: inset 0 0 0 1px var(--color-ink-100);
+    }
+    .folder-page-title {
+        margin-top: 2.6cqi;
+        color: var(--color-ink-900);
+        font-size: 4.9cqi;
+        font-weight: 700;
+        line-height: 1.27;
+        letter-spacing: -0.01em;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    .folder-page-meta {
+        margin-top: 0.9cqi;
+        color: var(--color-ink-400);
+        font-size: 3.6cqi;
+        line-height: 1.3;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    /* Faint body text: makes the card read as a page, and fills what the title leaves. */
+    .folder-page-lines {
+        --line: linear-gradient(var(--color-ink-100), var(--color-ink-100));
+        flex: 1 1 0;
+        min-height: 0;
+        margin-block: 2.6cqi 2.2cqi;
+        background:
+            var(--line) 0 0 / 100% 0.9cqi no-repeat,
+            var(--line) 0 3.2cqi / 88% 0.9cqi no-repeat,
+            var(--line) 0 6.4cqi / 94% 0.9cqi no-repeat,
+            var(--line) 0 9.6cqi / 58% 0.9cqi no-repeat;
+    }
+    .folder-page-tag {
+        align-self: flex-start;
+        padding: 0.9cqi 2.2cqi;
+        border-radius: 1.3cqi;
+        background: var(--color-green-600);
+        color: var(--color-paper);
+        font-family: var(--font-mono);
+        font-size: 3.1cqi;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: 0.02em;
+    }
+    .folder-page-tag:lang(bn) { font-family: var(--font-bangla); }
+
+    .folder-ink-accent { stroke: var(--color-green-600); }
+    .folder-ink-mint { stroke: var(--color-green-400); }
+    .folder-ink-paper { stroke: var(--color-paper); }
+    .folder-fill-accent { fill: var(--color-green-400); }
+    .folder-fill-green { fill: var(--color-green-600); }
+    .folder-fill-paper { fill: var(--color-paper); }
+    .folder-page text { fill: currentColor; stroke: none; font-family: var(--font-mono); font-weight: 700; }
+    .folder-page .folder-text-sans { font-family: var(--font-sans); }
+    .folder-page .folder-text-bn { font-family: var(--font-bangla); font-weight: 600; }
+    .folder-page .folder-text-accent { fill: var(--color-green-600); }
+    .folder-page .folder-text-mint { fill: var(--color-green-400); }
+    .folder-page .folder-text-paper { fill: var(--color-paper); }
+
+    /* Frosted front pocket. Open, it swings down and forward about its bottom edge, the
+       way a sleeve's front falls open; it waits for the pages before it shuts again. */
+    .folder-pocket {
+        position: absolute;
+        inset: 34% 0 0;
+        z-index: 6;
+        display: flex;
+        align-items: flex-end;
+        padding: 0.875rem 1rem 1rem;
+        border-radius: 1rem;
+        background: linear-gradient(180deg,
+            color-mix(in srgb, var(--color-paper) 42%, transparent),
+            color-mix(in srgb, var(--color-green-50) 66%, transparent));
+        -webkit-backdrop-filter: blur(12px) saturate(1.2);
+        backdrop-filter: blur(12px) saturate(1.2);
+        box-shadow:
+            inset 0 1px 0 color-mix(in srgb, var(--color-paper) 80%, transparent),
+            inset 0 -22px 34px -26px rgb(0 64 47 / 0.55), /* the green back bleeding through, as in a real frosted sleeve */
+            0 -10px 18px -12px rgb(0 64 47 / 0.35);
+        transform: perspective(1400px) rotateX(0deg);
+        transform-origin: 50% 100%;
+        transition: transform var(--folder-time) var(--ease-folder-shut) 165ms;
+    }
+    /* Shade on the tipped pocket: it faces away from the light once it falls open. */
+    .folder-pocket::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: linear-gradient(180deg, rgb(0 64 47 / 0.28), rgb(0 64 47 / 0.12));
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 360ms var(--ease-di) 165ms;
+    }
+    .folder.is-open .folder-pocket {
+        transform: perspective(1400px) rotateX(-64deg);
+        transition: transform var(--folder-time) var(--ease-folder);
+    }
+    .folder.is-open .folder-pocket::after { opacity: 1; transition-delay: 0s; }
+    @container (width < 15rem) {
+        .folder-pocket { padding: 0.625rem 0.75rem 0.75rem; }
+    }
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .folder-pocket { background: color-mix(in srgb, var(--color-green-50) 95%, transparent); }
+    }
+
+    /* The title is the folder's button. Always dark ink: the pocket stays light in dark mode.
+       It fades as the pocket tips (as on the reference), and comes back as it shuts. */
+    .folder-title {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--color-ink-900);
+        font: inherit;
+        font-size: clamp(0.875rem, 0.55rem + 3.6cqi, 1.125rem);
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: left;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+        transition: opacity 220ms var(--ease-di) 260ms;
+    }
+    .folder.is-open .folder-title { opacity: 0; transition-delay: 0s; }
+    .folder-title:focus-visible { outline: none; }
+    .folder-pocket:has(.folder-title:focus-visible) {
+        outline: 3px solid var(--focus, var(--color-green-600));
+        outline-offset: 3px;
+    }
+
+    .folders-hint {
+        margin-top: 1.25rem;
+        color: var(--muted);
+        font-family: var(--font-mono);
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-align: center;
+    }
+    .folders-hint-point, .folders-hint-swipe { display: none; }
+    @media (hover: hover) and (pointer: fine) {
+        .folders-hint-point { display: inline; }
+        .folders-hint-tap { display: none; }
+    }
+    @media (width < 64rem) {
+        .folders-hint { margin-top: 0.5rem; }
+        .folders-hint-swipe { display: inline; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .folder-body, .folder-page, .folder-pocket, .folder-pocket::after, .folder-title { transition: none; }
+        .folder-body { transform: none; }
+    }
+}

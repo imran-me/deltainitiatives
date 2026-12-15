@@ -14,14 +14,17 @@
 
     @if($deliverables)
         <x-ui.section tone="mist" id="deliverables" eyebrow="Deliverables" title="What you get">
-            <ol class="grid gap-4 sm:grid-cols-2" role="list">
+            <ol class="folders" role="list" data-folders>
                 @foreach($deliverables as $item)
-                    <li class="card flex items-start gap-4 p-5" data-reveal>
-                        <span class="micro" lang="en">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span>
-                        <span class="font-semibold text-[var(--heading)]">{{ $item }}</span>
-                    </li>
+                    <x-ui.folder :title="$item" :number="$loop->iteration" :total="$loop->count" data-reveal />
                 @endforeach
             </ol>
+            {{-- Visual instruction only: the pages are always in the list for screen readers. --}}
+            <p class="folders-hint" aria-hidden="true">
+                <span class="folders-hint-point">Point at a folder to open it.</span>
+                <span class="folders-hint-tap">Tap a folder to open it.</span>
+                <span class="folders-hint-swipe">Swipe for more.</span>
+            </p>
         </x-ui.section>
     @endif
 

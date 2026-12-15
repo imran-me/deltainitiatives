@@ -110,18 +110,15 @@
 <x-ui.section id="build" :eyebrow="$bn ? 'ডেল্টা বিল্ড' : 'Delta Build'"
     :title="$bn ? 'আইডিয়ার পেছনের মানুষেরাই আপনার জন্য গড়ে।' : 'The people behind the ideas build for you.'"
     :lead="$bn ? 'ফ্রিল্যান্সার নয়, একটি প্রতিষ্ঠান হিসেবে আমাদের নিন। যাচাই করা শিক্ষার্থী ট্যালেন্ট, ডেল্টার ব্যবস্থাপনা ও মান-যাচাইসহ।' : 'Hire us as a company, not a freelancer. Vetted student talent, managed and quality-checked by Delta.'">
-    <div @class(['grid gap-8', 'lg:grid-cols-[1fr_1.4fr] lg:items-center' => $teamPhoto])>
-        @if($teamPhoto)
+    @if($teamPhoto)
+        <div class="mb-12 max-w-md">
             <x-ui.delta-window :img="asset($teamPhoto)" :alt="$bn ? 'ডেল্টা টিম' : 'The Delta Initiatives team'" />
-        @endif
-        @if($services->isNotEmpty())
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                @foreach($services as $service)
-                    <x-ui.service-tile :service="$service" />
-                @endforeach
-            </div>
-        @endif
-    </div>
+        </div>
+    @endif
+    @if($services->isNotEmpty())
+        {{-- Same stacked folders as /services: they pile up as you scroll. --}}
+        <x-ui.service-stack :services="$services" />
+    @endif
 
     @if($marketplaces)
         <p class="micro mt-8" lang="en">ALSO ON {{ strtoupper(implode(' · ', array_keys($marketplaces))) }}, AS A COMPANY</p>
