@@ -383,6 +383,201 @@ function initTeam() {
     openFromHash();
 }
 
+/* ---------- Services: sticky stacked folders (<x-ui.service-stack>) ----------
+   Same motion as the portfolio "Achievements": cards get one equal height, stick below the header,
+   and each card fades as the next one slides over it. */
+function initServiceStacks() {
+    $$('[data-svc-stack]').forEach((stack) => {
+        const items = $$('.svc-item', stack);
+        if (items.length < 2) return;
+        const last = items.map(() => '');
+        let ticking = false;
+
+        const update = () => {
+            ticking = false;
+            let covered = 0;
+            for (let i = items.length - 1; i >= 0; i--) {
+                const dim = Math.min(0.55, covered * 0.45).toFixed(3);
+                if (last[i] !== dim) { items[i].style.setProperty('--dim', dim); last[i] = dim; }
+                if (i > 0) {
+                    const prev = items[i - 1].getBoundingClientRect();
+                    const cur = items[i].getBoundingClientRect();
+                    covered += Math.min(1, Math.max(0, (prev.bottom - cur.top) / Math.max(prev.height, 1)));
+                }
+            }
+        };
+
+        const size = () => {
+            stack.style.removeProperty('--svc-h');
+            stack.style.removeProperty('--svc-top');
+            items.forEach((item, i) => { item.style.removeProperty('--dim'); last[i] = ''; });
+            let h = 0;
+            items.forEach((item) => {
+                const body = $('.svc-body', item);
+                if (body && body.offsetHeight > h) h = body.offsetHeight;
+            });
+            const tab = $('.svc-tab', items[0]);
+            const tabH = tab ? tab.offsetHeight : 34;
+            const header = $('[data-site-header]');
+            let top = (header ? header.offsetHeight : 64) + 12;
+            // A card taller than the screen sticks once its bottom is in view, so nothing ends up hidden under the next card.
+            const room = window.innerHeight - 12;
+            if (top + tabH + h > room) top = room - tabH - h;
+            stack.style.setProperty('--svc-h', `${h}px`);
+            stack.style.setProperty('--svc-top', `${top}px`);
+            update();
+        };
+
+        const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', size, { passive: true });
+        window.addEventListener('load', size);
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(size);
+        size();
+    });
+}
+
+/* ---------- Deliverable folders (<x-ui.folder> in <ol data-folders>) ----------
+   One folder open at a time. A mouse opens a folder by pointing at it (and tilts it a little with the
+   pointer); touch opens and closes it with a tap, a tap elsewhere closes it; the keyboard uses the
+   title button (Enter / Space, Escape). The CSS does the motion off .is-open, .is-settled (the pages
+   have finished fanning out, so hovering them reacts at once), data-side on the other folders and
+   --spread-dx, which nudges the fanned pages back on screen at the edges. */
+function initFolders() {
+    const lists = $$('[data-folders]');
+    if (!lists.length) return;
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+    lists.forEach((list) => {
+        const folders = $$('[data-folder]', list);
+        let hovered = null;
+        let pinned = null;
+        let current = null;
+        let leaveTimer = 0;
+        let settleTimer = 0;
+        let lastPointer = 'mouse';
+
+        // Where a folder sits on screen, from layout (ignores the slide the CSS may be animating).
+        const leftOf = (folder, box) => box.left + list.clientLeft + folder.offsetLeft - list.scrollLeft;
+
+        const place = (folder) => {
+            const box = list.getBoundingClientRect();
+            let minX = 8;
+            let maxX = document.documentElement.clientWidth - 8;
+            if (getComputedStyle(list).overflowX !== 'visible') {
+                minX = Math.max(minX, box.left + 4);
+                maxX = Math.min(maxX, box.right - 4);
+            }
+            // The pages reach about a third of a folder past each side (0.34 of its width).
+            const w = folder.offsetWidth;
+            const x = leftOf(folder, box);
+            const reach = w * 0.34;
+            let dx = 0;
+            if (x - reach < minX) dx = minX - (x - reach);
+            else if (x + w + reach > maxX) dx = maxX - (x + w + reach);
+            folder.style.setProperty('--spread-dx', `${Math.round(dx)}px`);
+
+            // The other folders slide aside up to 72px (desktop), shrunk to 92%, but never off screen.
+            const at = folders.indexOf(folder);
+            let before = 72;
+            let after = 72;
+            folders.forEach((f, i) => {
+                const fx = leftOf(f, box);
+                const inset = f.offsetWidth * 0.04;
+                if (i < at) before = Math.min(before, fx + inset - minX);
+                if (i > at) after = Math.min(after, maxX - (fx + f.offsetWidth - inset));
+            });
+            list.style.setProperty('--slide-before', `${-Math.max(0, Math.round(before))}px`);
+            list.style.setProperty('--slide-after', `${Math.max(0, Math.round(after))}px`);
+        };
+
+        const untilt = (folder) => {
+            folder.style.removeProperty('--fx');
+            folder.style.removeProperty('--fy');
+        };
+
+        const render = () => {
+            const open = hovered || pinned;
+            if (open === current) return;
+            current = open;
+            clearTimeout(settleTimer);
+            if (open) place(open);
+            const at = folders.indexOf(open);
+            folders.forEach((folder, i) => {
+                const isOpen = folder === open;
+                folder.classList.toggle('is-open', isOpen);
+                folder.classList.remove('is-settled');
+                if (!open || isOpen) delete folder.dataset.side;
+                else folder.dataset.side = i < at ? 'before' : 'after';
+                if (!isOpen) untilt(folder);
+                $('[data-folder-toggle]', folder)?.setAttribute('aria-expanded', String(isOpen));
+            });
+            list.classList.toggle('has-open', Boolean(open));
+            if (open) settleTimer = setTimeout(() => open.classList.add('is-settled'), 700);
+        };
+
+        folders.forEach((folder) => {
+            folder.addEventListener('pointerenter', (e) => {
+                if (e.pointerType !== 'mouse' || !fine.matches) return;
+                clearTimeout(leaveTimer);
+                if (pinned && pinned !== folder) pinned = null;
+                hovered = folder;
+                render();
+            });
+            folder.addEventListener('pointerleave', (e) => {
+                if (e.pointerType !== 'mouse') return;
+                untilt(folder);
+                clearTimeout(leaveTimer);
+                // A short grace period, so crossing the gap to the next folder does not snap everything shut first.
+                leaveTimer = setTimeout(() => {
+                    if (hovered === folder) hovered = null;
+                    if (pinned === folder) pinned = null;
+                    render();
+                }, 90);
+            });
+            folder.addEventListener('pointermove', (e) => {
+                if (e.pointerType !== 'mouse' || still.matches || folder !== current) return;
+                const r = folder.getBoundingClientRect();
+                folder.style.setProperty('--fx', clamp(((e.clientX - r.left) / r.width) * 2 - 1, -1.5, 1.5).toFixed(3));
+                folder.style.setProperty('--fy', clamp(((e.clientY - r.top) / r.height) * 2 - 1, -1.5, 1.5).toFixed(3));
+            });
+            folder.addEventListener('pointerdown', (e) => { lastPointer = e.pointerType; });
+            folder.addEventListener('click', (e) => {
+                const keyboard = e.detail === 0;
+                if (keyboard && !e.target.closest('[data-folder-toggle]')) return;
+                // With a mouse, pointing already opened it.
+                if (!keyboard && lastPointer === 'mouse' && fine.matches) return;
+                // Tapping a page of the open folder keeps it open (to read it).
+                if (!keyboard && current === folder && e.target.closest('.folder-page')) return;
+                pinned = pinned === folder ? null : folder;
+                if (!pinned && hovered === folder) hovered = null;
+                render();
+            });
+        });
+
+        document.addEventListener('pointerdown', (e) => {
+            if (pinned && !pinned.contains(e.target)) { pinned = null; render(); }
+        });
+        list.addEventListener('focusout', (e) => {
+            if (pinned && e.relatedTarget && !pinned.contains(e.relatedTarget)) { pinned = null; render(); }
+        });
+        list.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && current) { pinned = null; hovered = null; render(); }
+        });
+
+        let ticking = false;
+        const replace = () => {
+            if (ticking || !current) return;
+            ticking = true;
+            requestAnimationFrame(() => { ticking = false; if (current) place(current); });
+        };
+        list.addEventListener('scroll', replace, { passive: true });
+        window.addEventListener('resize', replace, { passive: true });
+    });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     initTheme();
@@ -402,4 +597,6 @@ document.addEventListener('DOMContentLoaded', () => {
     initFlash();
     initPreselect();
     initTeam();
+    initServiceStacks();
+    initFolders();
 });

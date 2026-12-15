@@ -57,30 +57,9 @@
 
     <x-ui.section tone="mist" id="lines" eyebrow="Service lines" title="What we build">
         @if($services->isNotEmpty())
-            <ul class="border-t border-[var(--border)]" role="list">
-                @foreach($services as $service)
-                    @php
-                        $bn = app()->getLocale() === 'bn';
-                        $title = ($bn ? $service->title_bn : null) ?: $service->title_en ?: $service->title;
-                        $outcome = ($bn ? $service->outcome_bn : null) ?: $service->outcome_en ?: $service->outcome;
-                    @endphp
-                    <li class="row-link group relative grid items-center gap-4 border-b border-[var(--border)] py-6 md:grid-cols-[3rem_minmax(0,1fr)_auto_2rem]" data-reveal>
-                        <span class="grid size-12 place-items-center bg-[var(--surface)] text-[var(--heading)] ring-1 ring-[var(--border)]" aria-hidden="true">
-                            @if($service->icon)<x-icon :name="$service->icon" :stroke="1.5" class="size-6" />@else<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4 21 20H3Z"/></svg>@endif
-                        </span>
-                        <div class="min-w-0">
-                            <h3 class="text-[1.1875rem] font-bold leading-snug text-[var(--heading)]"><a href="{{ route('services.show', $service->slug) }}" class="card-link after:absolute after:inset-0 hover:underline hover:underline-offset-4">{{ $title }}</a></h3>
-                            @if($outcome)<p class="mt-1 text-[var(--text)]">{{ $outcome }}</p>@endif
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            <span class="chip chip-ink">Project</span>
-                            <span class="chip chip-ink">Monthly</span>
-                        </div>
-                        <span class="row-arrow hidden text-xl text-[var(--heading)] transition group-hover:translate-x-1 md:block" aria-hidden="true">→</span>
-                    </li>
-                @endforeach
-            </ul>
-            <p class="micro mt-4">Every line is delivered by Delta talent, managed by Delta.</p>
+            {{-- Stacked folders that pile up on scroll (same motion as the portfolio Achievements). --}}
+            <x-ui.service-stack :services="$services" />
+            <p class="micro mt-6">Every line is delivered by Delta talent, managed by Delta.</p>
         @else
             <x-ui.empty-state title="Our service lines are being set up." body="Tell us what you need and we will reply with a team and a fixed quote." cta="Get a fixed quote" :href="route('hire')" />
         @endif

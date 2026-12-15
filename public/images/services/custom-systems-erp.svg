@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" width="640" height="400">
+  <!-- Delta Build: custom systems & ERP. Stock, people and accounts feeding one dashboard. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f7fc"/><stop offset="1" stop-color="#dce8f7"/></linearGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#0a1f4e" stroke-opacity=".05"/></pattern>
+  </defs>
+  <rect width="640" height="400" fill="url(#bg)"/>
+  <rect width="640" height="400" fill="url(#grid)"/>
+  <circle cx="320" cy="180" r="160" fill="#c9e3d9" opacity=".45"/>
+  <rect y="316" width="640" height="84" fill="#c3cedd" opacity=".55"/>
+  <rect y="316" width="640" height="4" fill="#94a5bd" opacity=".55"/>
+
+  <!-- links into the one system -->
+  <g fill="none" stroke="#3a9a7c" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 8">
+    <path d="M150 230C160 200 160 190 172 180"/>
+    <path d="M512 112C498 112 492 116 482 120"/>
+    <path d="M506 228C496 224 490 218 482 212"/>
+  </g>
+
+  <!-- dashboard monitor -->
+  <ellipse cx="320" cy="319" rx="70" ry="5" fill="#0a1f4e" opacity=".12"/>
+  <g transform="translate(160 52)">
+    <path d="M146 200h28l6 54h-40z" fill="#c3cedd"/>
+    <rect x="112" y="254" width="96" height="10" rx="5" fill="#94a5bd"/>
+    <rect width="320" height="200" rx="12" fill="#0a1f4e"/>
+    <rect x="10" y="10" width="300" height="172" rx="5" fill="#fff"/>
+    <path d="M15 10h59v172H15a5 5 0 0 1-5-5V15a5 5 0 0 1 5-5z" fill="#f3f7fc"/>
+    <path d="M30 20l8 13H22z" fill="#006a4e"/>
+    <rect x="14" y="56" width="56" height="16" rx="4" fill="#e8f3ef"/>
+    <g fill="#c3cedd"><rect x="20" y="44" width="40" height="6" rx="3"/><rect x="20" y="80" width="44" height="6" rx="3"/><rect x="20" y="98" width="36" height="6" rx="3"/><rect x="20" y="116" width="42" height="6" rx="3"/></g>
+    <rect x="20" y="61" width="38" height="6" rx="3" fill="#006a4e"/>
+    <g>
+      <rect x="86" y="20" width="66" height="44" rx="6" fill="#f3f7fc" stroke="#e1e7ef"/>
+      <rect x="94" y="29" width="30" height="4" rx="2" fill="#94a5bd"/><rect x="94" y="39" width="40" height="9" rx="3" fill="#0a1f4e"/><rect x="94" y="53" width="20" height="4" rx="2" fill="#3a9a7c"/>
+      <rect x="160" y="20" width="66" height="44" rx="6" fill="#f3f7fc" stroke="#e1e7ef"/>
+      <rect x="168" y="29" width="30" height="4" rx="2" fill="#94a5bd"/><rect x="168" y="39" width="34" height="9" rx="3" fill="#0a1f4e"/><rect x="168" y="53" width="24" height="4" rx="2" fill="#3a9a7c"/>
+      <rect x="234" y="20" width="66" height="44" rx="6" fill="#e8f3ef" stroke="#c9e3d9"/>
+      <rect x="242" y="29" width="30" height="4" rx="2" fill="#546a88"/><rect x="242" y="39" width="44" height="9" rx="3" fill="#006a4e"/><rect x="242" y="53" width="18" height="4" rx="2" fill="#f42a41"/>
+    </g>
+    <rect x="86" y="74" width="140" height="98" rx="6" fill="#fff" stroke="#e1e7ef"/>
+    <g fill="#c9e3d9"><rect x="100" y="128" width="14" height="34" rx="2"/><rect x="122" y="112" width="14" height="50" rx="2"/><rect x="144" y="120" width="14" height="42" rx="2"/><rect x="166" y="100" width="14" height="62" rx="2"/></g>
+    <rect x="188" y="88" width="14" height="74" rx="2" fill="#006a4e"/>
+    <path d="M107 118l22-14 22 8 22-18 22-12" fill="none" stroke="#3a9a7c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="268" cy="104" r="22" fill="none" stroke="#e1e7ef" stroke-width="10"/>
+    <circle cx="268" cy="104" r="22" fill="none" stroke="#006a4e" stroke-width="10" stroke-dasharray="76 139" transform="rotate(-90 268 104)"/>
+    <circle cx="268" cy="104" r="22" fill="none" stroke="#3a9a7c" stroke-width="10" stroke-dasharray="34 139" stroke-dashoffset="-76" transform="rotate(-90 268 104)"/>
+    <rect x="238" y="140" width="62" height="5" rx="2.5" fill="#c3cedd"/><rect x="238" y="152" width="48" height="5" rx="2.5" fill="#c3cedd"/><rect x="238" y="164" width="56" height="5" rx="2.5" fill="#c3cedd"/>
+  </g>
+
+  <!-- stock: boxes with a barcode -->
+  <ellipse cx="96" cy="319" rx="66" ry="5" fill="#0a1f4e" opacity=".12"/>
+  <g>
+    <rect x="52" y="204" width="48" height="48" rx="4" fill="#8cc2ad"/>
+    <rect x="71" y="204" width="10" height="48" fill="#3a9a7c" opacity=".55"/>
+    <rect x="34" y="252" width="66" height="64" rx="4" fill="#c9e3d9" stroke="#8cc2ad" stroke-width="2"/>
+    <rect x="61" y="252" width="12" height="64" fill="#8cc2ad" opacity=".6"/>
+    <rect x="42" y="284" width="24" height="18" rx="2" fill="#fff"/>
+    <path d="M46 288v10M49 288v10M53 288v10M55 288v10M59 288v10M62 288v10" stroke="#0a1f4e" stroke-width="1.5"/>
+    <rect x="102" y="268" width="56" height="48" rx="4" fill="#e8f3ef" stroke="#8cc2ad" stroke-width="2"/>
+    <rect x="124" y="268" width="12" height="48" fill="#c9e3d9"/>
+  </g>
+
+  <!-- accounts: a receipt in taka -->
+  <g transform="translate(516 36) rotate(5)">
+    <path d="M0 0h84v104l-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6z" fill="#fff" stroke="#c3cedd" stroke-width="2" stroke-linejoin="round"/>
+    <rect x="12" y="14" width="40" height="6" rx="3" fill="#0a1f4e"/>
+    <g fill="#c3cedd"><rect x="12" y="30" width="60" height="4" rx="2"/><rect x="12" y="40" width="48" height="4" rx="2"/><rect x="12" y="50" width="56" height="4" rx="2"/></g>
+    <path d="M12 62h60" stroke="#94a5bd" stroke-width="1.5" stroke-dasharray="3 3"/>
+    <text x="72" y="84" text-anchor="end" font-family="Montserrat, 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="700" fill="#006a4e">৳ 24,500</text>
+  </g>
+
+  <!-- people: a tablet with the staff list -->
+  <ellipse cx="560" cy="319" rx="56" ry="5" fill="#0a1f4e" opacity=".12"/>
+  <g transform="translate(504 176)">
+    <rect width="112" height="140" rx="12" fill="#1c3150"/>
+    <rect x="7" y="9" width="98" height="122" rx="6" fill="#fff"/>
+    <g>
+      <circle cx="24" cy="30" r="9" fill="#dce8f7"/><circle cx="24" cy="27" r="3.5" fill="#0a1f4e"/><path d="M17.5 35.5a6.5 5 0 0 1 13 0" fill="#0a1f4e"/>
+      <rect x="38" y="24" width="42" height="5" rx="2.5" fill="#0a1f4e"/><rect x="38" y="33" width="28" height="4" rx="2" fill="#94a5bd"/><circle cx="92" cy="30" r="5" fill="#3a9a7c"/>
+      <circle cx="24" cy="58" r="9" fill="#c9e3d9"/><circle cx="24" cy="55" r="3.5" fill="#0a1f4e"/><path d="M17.5 63.5a6.5 5 0 0 1 13 0" fill="#0a1f4e"/>
+      <rect x="38" y="52" width="36" height="5" rx="2.5" fill="#0a1f4e"/><rect x="38" y="61" width="30" height="4" rx="2" fill="#94a5bd"/><circle cx="92" cy="58" r="5" fill="#3a9a7c"/>
+      <circle cx="24" cy="86" r="9" fill="#dce8f7"/><circle cx="24" cy="83" r="3.5" fill="#0a1f4e"/><path d="M17.5 91.5a6.5 5 0 0 1 13 0" fill="#0a1f4e"/>
+      <rect x="38" y="80" width="44" height="5" rx="2.5" fill="#0a1f4e"/><rect x="38" y="89" width="24" height="4" rx="2" fill="#94a5bd"/><circle cx="92" cy="86" r="5" fill="#c3cedd"/>
+      <rect x="15" y="106" width="82" height="16" rx="8" fill="#006a4e"/>
+    </g>
+  </g>
+</svg>
